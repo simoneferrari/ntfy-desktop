@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Connections;
@@ -47,12 +48,12 @@ public sealed partial class FeedViewModel : ObservableObject
     public ObservableCollection<HistoryMessage> Messages { get; } = [];
 
     public string Title =>
-        CurrentTopicId is null ? "All topics" : TopicName() ?? "Topic";
+        CurrentTopicId is null ? Loc.T("nav.allTopics") : TopicName() ?? Loc.T("feed.topicFallback");
 
     public string Subtitle =>
         CurrentTopicId is null
-            ? "Messages from every subscribed topic."
-            : $"Messages from {TopicName() ?? "this topic"}.";
+            ? Loc.T("feed.subtitle.allTopics")
+            : Loc.T("feed.subtitle.topic", TopicName() ?? Loc.T("feed.thisTopic"));
 
     private string? TopicName() =>
         CurrentTopicId is { } id ? _settings.GetTopicById(id)?.EffectiveDisplayName : null;
@@ -87,6 +88,13 @@ public sealed partial class FeedViewModel : ObservableObject
         bus.Subscribe<TopicNotificationsStatusChanged>(this,
             e => { if (e.TopicId == CurrentTopicId) RefreshReconnectVisibility(); }, ThreadOption.UIThread);
         bus.Subscribe<NotificationsStatusChanged>(this, _ => RefreshReconnectVisibility(), ThreadOption.UIThread);
+
+        // Header text is computed, not bound through {loc:Tr} — re-raise it on a language switch.
+        LocalizationManager.Instance.LanguageChanged += () =>
+        {
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Subtitle));
+        };
 
         _ = ReloadAsync();
     }

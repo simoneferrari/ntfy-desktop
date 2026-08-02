@@ -6,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Extensions.DependencyInjection;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Features.Connections;
 using NtfyDesktop.Features.Connections.Events;
@@ -683,7 +684,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
         }
     }
 
@@ -691,10 +692,10 @@ public partial class MainWindow
     {
         var box = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Server not configured",
-            Content = "Set a valid server URL in Settings before adding topics.",
-            PrimaryButtonText = "Open Settings",
-            CloseButtonText = "Cancel"
+            Title = Loc.T("topics.noServer.title"),
+            Content = Loc.T("topics.noServer.body"),
+            PrimaryButtonText = Loc.T("topics.noServer.openSettings"),
+            CloseButtonText = Loc.T("common.cancel")
         };
 
         var result = await box.ShowDialogAsync();
@@ -724,7 +725,7 @@ public partial class MainWindow
 
         var markAllRead = new System.Windows.Controls.MenuItem
         {
-            Header = "Mark all read",
+            Header = Loc.T("topics.markAllRead"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Checkmark24, FontSize = 14 },
             IsEnabled = _unread.Total > 0,
         };
@@ -746,7 +747,7 @@ public partial class MainWindow
         // paused — the global flag overrides per-topic state.
         var pauseItem = new System.Windows.Controls.MenuItem
         {
-            Header = isTopicSpecificallyPaused ? "Resume notifications" : "Pause notifications",
+            Header = Loc.T(isTopicSpecificallyPaused ? "notifications.resume" : "notifications.pause"),
             Icon = new SymbolIcon
             {
                 Symbol = isTopicSpecificallyPaused ? SymbolRegular.Play24 : SymbolRegular.Pause24,
@@ -754,9 +755,7 @@ public partial class MainWindow
                 FontSize = 14,
             },
             IsEnabled = !globallyPaused,
-            ToolTip = globallyPaused
-                ? "Notifications are paused globally — use the title-bar Resume button."
-                : null,
+            ToolTip = globallyPaused ? Loc.T("topics.pausedGlobally") : null,
         };
         pauseItem.Click += (_, _) =>
         {
@@ -768,7 +767,7 @@ public partial class MainWindow
         // there's no live socket to reconnect).
         var reconnectItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Reconnect",
+            Header = Loc.T("common.reconnect"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowSync24, FontSize = 14 },
             IsEnabled = isEnabled,
         };
@@ -778,7 +777,7 @@ public partial class MainWindow
         // it back up. Same persistence path as the editor dialog.
         var enableItem = new System.Windows.Controls.MenuItem
         {
-            Header = isEnabled ? "Disable" : "Enable",
+            Header = Loc.T(isEnabled ? "topics.disable" : "topics.enable"),
             Icon = new SymbolIcon
             {
                 Symbol = isEnabled ? SymbolRegular.Prohibited24 : SymbolRegular.CheckmarkCircle24,
@@ -790,7 +789,7 @@ public partial class MainWindow
         // Mark this topic's messages read. Disabled when it has no unread.
         var markReadItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Mark as read",
+            Header = Loc.T("topics.markAsRead"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Checkmark24, FontSize = 14 },
             IsEnabled = _unread.CountFor(topicId) > 0,
         };
@@ -798,7 +797,7 @@ public partial class MainWindow
 
         var editItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Edit",
+            Header = Loc.T("common.edit"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Edit24, FontSize = 14 },
         };
         editItem.Click += (_, _) =>
@@ -811,13 +810,13 @@ public partial class MainWindow
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Unexpected error: " + ex.Message);
+                MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
             }
         };
 
         var draftRulesItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Draft rules from this topic…",
+            Header = Loc.T("topics.draftRules"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Sparkle24, FontSize = 14 },
         };
         draftRulesItem.Click += (_, _) =>
@@ -830,13 +829,13 @@ public partial class MainWindow
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Unexpected error: " + ex.Message);
+                MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
             }
         };
 
         var moveUp = new System.Windows.Controls.MenuItem
         {
-            Header = "Move up",
+            Header = Loc.T("topics.moveUp"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowUp24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveTopicWithinGroup(topic, -1),
         };
@@ -844,7 +843,7 @@ public partial class MainWindow
 
         var moveDown = new System.Windows.Controls.MenuItem
         {
-            Header = "Move down",
+            Header = Loc.T("topics.moveDown"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowDown24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveTopicWithinGroup(topic, +1),
         };
@@ -854,7 +853,7 @@ public partial class MainWindow
 
         var removeItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Remove",
+            Header = Loc.T("common.remove"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Delete24, FontSize = 14 },
         };
         removeItem.Click += async (_, _) => await RemoveTopicWithPromptAsync(topic);
@@ -886,7 +885,7 @@ public partial class MainWindow
 
         var root = new System.Windows.Controls.MenuItem
         {
-            Header = "Move to group",
+            Header = Loc.T("topics.moveToGroup"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.FolderArrowRight24, FontSize = 14 },
         };
 
@@ -906,7 +905,7 @@ public partial class MainWindow
 
         var ungrouped = new System.Windows.Controls.MenuItem
         {
-            Header = "Ungrouped",
+            Header = Loc.T("topics.ungrouped"),
             IsChecked = current.Length == 0,
         };
         ungrouped.Click += (_, _) => _topics.Arrangement.MoveTopicToGroup(topic, null);
@@ -922,7 +921,7 @@ public partial class MainWindow
 
         var up = new System.Windows.Controls.MenuItem
         {
-            Header = "Move up",
+            Header = Loc.T("topics.moveUp"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowUp24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveGroup(groupName, -1),
         };
@@ -930,7 +929,7 @@ public partial class MainWindow
 
         var down = new System.Windows.Controls.MenuItem
         {
-            Header = "Move down",
+            Header = Loc.T("topics.moveDown"),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowDown24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveGroup(groupName, +1),
         };
@@ -947,12 +946,11 @@ public partial class MainWindow
     {
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Remove topic",
-            Content = $"Remove “{topic.EffectiveDisplayName}”?\n\n" +
-                      "Keep its message history (still browsable under “All topics”), or delete it too?",
-            PrimaryButtonText = "Keep history",
-            SecondaryButtonText = "Delete history",
-            CloseButtonText = "Cancel",
+            Title = Loc.T("topics.remove.title"),
+            Content = Loc.T("topics.remove.body", topic.EffectiveDisplayName),
+            PrimaryButtonText = Loc.T("history.keep"),
+            SecondaryButtonText = Loc.T("history.delete"),
+            CloseButtonText = Loc.T("common.cancel"),
         };
 
         bool deleteHistory;
@@ -1085,11 +1083,11 @@ public partial class MainWindow
     {
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Unsaved changes",
-            Content = "You have unsaved changes in Settings. Save them, discard them, or stay on the page?",
-            PrimaryButtonText = "Save",
-            SecondaryButtonText = "Discard",
-            CloseButtonText = "Cancel",
+            Title = Loc.T("settings.unsavedPrompt.title"),
+            Content = Loc.T("settings.unsavedPrompt.body"),
+            PrimaryButtonText = Loc.T("common.save"),
+            SecondaryButtonText = Loc.T("common.discard"),
+            CloseButtonText = Loc.T("common.cancel"),
         };
 
         var result = await dialog.ShowDialogAsync();

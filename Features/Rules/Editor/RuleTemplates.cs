@@ -1,3 +1,4 @@
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Rules.Model;
 
@@ -11,12 +12,9 @@ public static class RuleTemplates
 
     public static IReadOnlyList<Template> All { get; } =
     [
-        new("suppress-success", "Suppress noisy successes",
-            "Hide routine “success/OK” messages (no toast, hidden from feed)."),
-        new("pair-problem-resolved", "Pair problem ↔ resolved",
-            "Fold a PROBLEM and its matching RESOLVED out of the feed once paired."),
-        new("heartbeat", "Heartbeat (alert if it stops)",
-            "Alert when an expected recurring message stops arriving."),
+        new("suppress-success", Loc.T("rules.template.suppressSuccess"), Loc.T("rules.template.suppressSuccess.description")),
+        new("pair-problem-resolved", Loc.T("rules.template.pairProblemResolved"), Loc.T("rules.template.pairProblemResolved.description")),
+        new("heartbeat", Loc.T("rules.template.heartbeat"), Loc.T("rules.template.heartbeat.description")),
     ];
 
     public static RuleViewModel Create(string key) => key switch
@@ -35,7 +33,7 @@ public static class RuleTemplates
             When = { TitleMode = MatchMode.Contains, TitleRegex = "success" },
             EveryAmount = 24, EveryUnit = DurationUnit.Hours,
             GraceAmount = 1, GraceUnit = DurationUnit.Hours,
-            AbsencePriority = Priority.High, AbsenceTitle = "Heartbeat missed",
+            AbsencePriority = Priority.High, AbsenceTitle = Loc.T("rules.template.heartbeatAlertTitle"),
         },
         _ => new MatchRuleViewModel // "suppress-success"
         {

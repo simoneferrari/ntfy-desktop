@@ -21,6 +21,9 @@ Everything lives under `Features/<Name>/`, each folder registering its own servi
 ```
 NtfyDesktop/
   App.xaml.cs                   — host build, DataPath, tray wiring
+  Core/
+    Messaging/                  — in-process event bus
+    Localization/               — language catalogue + string tables
   Domain/
     NtfyMessage.cs, Priority.cs — cross-feature types
   Features/
@@ -127,6 +130,35 @@ The notification rule engine (`Features/Rules/`) suppresses noise, folds paired 
 `RebuildTopicItems` lays out the dynamic topic items by `TopicSettings.GroupName`: ungrouped topics first at the top level, then one collapsible folder per group (a non-navigating `NavigationViewItem` with the group's topics as child `MenuItems`). Folders carry an aggregate unread badge and persist their expand/collapse state in `AppSettings.CollapsedGroups` (watched via a `DependencyPropertyDescriptor` on `IsExpanded`, detached on `Unloaded`). With zero groups this is just a flat alphabetical list. Which server a topic is on is shown only as a subtitle, gated by `AppSettings.ShowServerLabel` (the old by-server *grouping* was replaced by user groups; the legacy `RailServerDisplay` enum survives only to migrate into `ShowServerLabel`).
 
 `TrayIconHost` drives the tray icon colour from `ConnectionStatus` only. The tooltip composes all three axes ("connected, notifications paused, N unread") — the unread total comes from `UnreadTracker.Total`. (An on-icon count badge was tried but dropped: illegible at the tray's effective 16px size.)
+
+## Localisation
+
+`Core/Localization` holds one flat JSON file per language (`Strings/<code>.json`), embedded as a
+resource. `LocalizationManager` is a singleton because XAML has to reach it without a
+DataContext.
+
+- **XAML** uses `{loc:Tr some.key}`. The markup extension expands to a *binding* against
+  `LocalizationManager.Revision`, not to a plain string — that's what makes a language change
+  apply in place instead of on restart.
+- **Code** uses `Loc.T(key)` / `Loc.T(key, args)` / `Loc.Plural(key, count, args)`. Values read
+  this way are snapshots, so anything computed once (a view model's status line, the tray menu)
+  also subscribes to `LocalizationManager.LanguageChanged` and re-raises. **A handler that throws
+  stops the ones registered after it**, and WPF swallows exceptions thrown from a binding setter,
+  so the symptom is a half-translated window with no error — keep handlers trivial.
+- **Enums** bound straight into combo boxes render through implicit `DataTemplate`s in `App.xaml`
+  keyed `enum.<Type>.<Value>`, so no call site changes.
+- **Plurals** are objects keyed by CLDR category (`one`/`few`/`many`/…); `PluralRules` picks the
+  category and an absent one falls back to `other`. This is why counts don't use `StringFormat`.
+- **Resolution**: `AppSettings.Language` empty means "follow Windows" —
+  `AppLanguages.Detect` walks the culture's tag → parent → any shipped variant of the same
+  language, so `pt-PT` lands on `pt-BR` rather than English. Chinese is chosen by script, not
+  region. Applied in `App.OnStartup` after the host is built but before anything is resolved
+  from it, since view models and the tray read their text at construction time.
+- A file in `<data folder>\lang\<code>.json` is layered over the embedded one (same idea as
+  `providers.json`), so a user can fix a string — or add a language — without a rebuild.
+
+`TranslationFileTests` fails the build if a shipped language drifts from `en.json` or carries
+plural forms its language can't produce.
 
 ## Messaging (event bus)
 

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Features.Connections.Events;
 using NtfyDesktop.Features.History;
@@ -49,6 +50,10 @@ public sealed partial class ConnectionsViewModel : ObservableObject
         bus.Subscribe<TopicDeleted>(this, _ => Refresh(), ThreadOption.UIThread);
         bus.Subscribe<ServerDisplayChanged>(this, _ => Refresh(), ThreadOption.UIThread);
         bus.Subscribe<ServerDeleted>(this, _ => Refresh(), ThreadOption.UIThread);
+
+        // Rows carry their own status text, computed when the row was built — rebuild them so
+        // a language switch doesn't leave the page half-translated.
+        LocalizationManager.Instance.LanguageChanged += Refresh;
 
         Refresh();
     }

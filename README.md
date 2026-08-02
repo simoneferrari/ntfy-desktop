@@ -66,6 +66,7 @@ A Windows desktop client for [ntfy](https://ntfy.sh) — subscribe to topics acr
 **Application**
 - System tray with colour-coded connection status and unread count
 - Fluent UI (WPF-UI) that follows the system light/dark theme
+- Available in 16 languages, picked automatically from your Windows display language
 - Single-instance; runs in the background when closed
 - Custom data directory via `--data-path`
 
@@ -160,7 +161,27 @@ Planned, in rough order. Open an issue if you'd like to discuss priorities or pr
 **0.10 — Niche & nice-to-haves**
 - [ ] Windows Focus Assist integration
 - [ ] `ntfy://` URL scheme handler
-- [ ] Localisation
+- [x] Localisation — 16 languages, auto-detected from the Windows display language *(shipped early)*
+
+## Languages
+
+The interface ships in Czech, Dutch, English, French, German, Italian, Japanese, Korean, Polish,
+Portuguese (Brazil), Russian, Simplified Chinese, Spanish, Traditional Chinese, Turkish and
+Ukrainian. On first run it picks the closest match to your Windows display language — you only
+need **Settings → Appearance → Language** if you want something else. Changing it applies
+immediately, no restart.
+
+To correct a translation or add a language of your own, drop a JSON file into the `lang` folder
+of the data directory (`%AppData%\NtfyDesktop\lang\`, or `<your --data-path>\lang\`):
+
+- Name it after the language tag, e.g. `de.json` or `pt-PT.json`.
+- Copy [`Core/Localization/Strings/en.json`](Core/Localization/Strings/en.json) as the starting
+  point; any key you leave out falls back to English, so a partial file is fine.
+- A file for a language that isn't shipped appears in the picker under the name you give it in
+  `_meta.nativeName`.
+
+Restart the app to pick up a new file. Translations contributed back as a PR go in
+`Core/Localization/Strings/` — the test suite checks every file against `en.json`.
 
 ## Building from source
 

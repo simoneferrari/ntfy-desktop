@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using Microsoft.Extensions.Hosting;
 using NtfyDesktop.Domain;
@@ -77,13 +78,14 @@ public partial class App : Application
         // Surface anything fatal during startup instead of silently dying.
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(args.Exception.ToString(), $"{NAME} — unhandled exception",
+            MessageBox.Show(args.Exception.ToString(), Loc.T("app.error.unhandled", NAME),
                 MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             args.Handled = true;
             Shutdown(1);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-            System.Windows.MessageBox.Show(args.ExceptionObject?.ToString() ?? "Unknown", $"{NAME} — fatal",
+            System.Windows.MessageBox.Show(args.ExceptionObject?.ToString() ?? Loc.T("app.error.unknown"),
+                Loc.T("app.error.fatal", NAME),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
 
         _mutex = new Mutex(true, SingleInstanceMutexName(), out var isFirstInstance);
@@ -124,6 +126,15 @@ public partial class App : Application
         builder.Services.AddNtfyDesktop();
 
         _host = builder.Build();
+
+        // Language first: everything built from here on (hosted services, the tray menu, the
+        // main window) reads its text at construction time, so the language has to be settled
+        // before any of it exists. Building the host doesn't resolve anything yet, so this is
+        // the last point where nothing has been created. With no saved preference this detects
+        // the Windows display language, which is what makes a fresh install come up translated.
+        LocalizationManager.AttachWindowHook();
+        LocalizationManager.Instance.Initialize(
+            DataPath, _host.Services.GetRequiredService<AppSettings>().Language);
 
         _host.Services.UseMessaging();
 

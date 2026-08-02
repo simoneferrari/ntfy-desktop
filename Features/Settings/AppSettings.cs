@@ -239,6 +239,12 @@ public class AppSettings
     /// with more than one server). Replaces the old by-server grouping.</summary>
     public bool ShowServerLabel { get; set; } = true;
 
+    /// <summary>UI language as a BCP-47 code (see <see cref="Core.Localization.AppLanguages"/>),
+    /// or empty for "follow Windows". Empty is the default so a fresh install comes up in the
+    /// system language with nothing to configure; it stays empty until the user picks a
+    /// language explicitly, so the app keeps following Windows if that later changes.</summary>
+    public string Language { get; set; } = Core.Localization.AppLanguages.Auto;
+
     /// <summary>Periodically check GitHub Releases for a newer version and surface it
     /// via the in-app banner and a Windows notification. Updates are only downloaded
     /// when the user chooses to install. On by default; only has any effect in an

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Domain;
 
 namespace NtfyDesktop.Features.History;
@@ -57,8 +58,10 @@ public partial class HistoryMessage : ObservableObject
     {
         get
         {
-            var name = string.IsNullOrWhiteSpace(Attachment?.Name) ? "attachment" : Attachment!.Name!;
-            return Attachment?.Size is { } size && size > 0 ? $"{name} · {FormatSize(size)}" : name;
+            var name = string.IsNullOrWhiteSpace(Attachment?.Name) ? Loc.T("feed.attachment") : Attachment!.Name!;
+            return Attachment?.Size is { } size && size > 0
+                ? Loc.T("feed.attachmentWithSize", name, FormatSize(size))
+                : name;
         }
     }
 
@@ -72,11 +75,13 @@ public partial class HistoryMessage : ObservableObject
 
     private static string FormatSize(long bytes)
     {
-        string[] units = ["B", "KB", "MB", "GB"];
+        string[] unitKeys = ["unit.bytes", "unit.kilobytes", "unit.megabytes", "unit.gigabytes"];
         double size = bytes;
         var unit = 0;
-        while (size >= 1024 && unit < units.Length - 1) { size /= 1024; unit++; }
-        return unit == 0 ? $"{bytes} {units[unit]}" : $"{size:0.#} {units[unit]}";
+        while (size >= 1024 && unit < unitKeys.Length - 1) { size /= 1024; unit++; }
+        return unit == 0
+            ? $"{bytes} {Loc.T(unitKeys[unit])}"
+            : $"{size:0.#} {Loc.T(unitKeys[unit])}";
     }
 
     // Display-only fields populated by FeedViewModel from current settings (the

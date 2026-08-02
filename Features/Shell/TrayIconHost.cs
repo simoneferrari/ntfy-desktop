@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using H.NotifyIcon;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Connections;
 using NtfyDesktop.Features.Notifications;
 
@@ -14,7 +15,10 @@ namespace NtfyDesktop.Features.Shell;
 internal sealed class TrayIconHost : IDisposable
 {
     private readonly TaskbarIcon _icon;
-    private readonly MenuItem _pauseItem;
+
+    // Re-created by BuildContextMenu, because a language switch rebuilds the whole menu and a
+    // MenuItem can only belong to one menu at a time (WPF throws on reparenting a logical child).
+    private MenuItem _pauseItem = null!;
 
     // The icon currently handed to the tray. H.NotifyIcon disposes the icon it's
     // given when a new one replaces it, so we hand it a *fresh* icon each render
@@ -27,18 +31,20 @@ internal sealed class TrayIconHost : IDisposable
 
     public TrayIconHost(App app)
     {
-        _pauseItem = new MenuItem
-        {
-            Header = "Pause notifications",
-            Command = new RelayCommand(app.TogglePause),
-        };
-
         _icon = new TaskbarIcon
         {
             ToolTipText = App.NAME,
-            ContextMenu = BuildContextMenu(app, _pauseItem),
+            ContextMenu = BuildContextMenu(app),
             LeftClickCommand = new RelayCommand(app.ShowMainWindow),
             NoLeftClickDelay = true,
+        };
+
+        // The menu is built from plain strings, so a language switch has to rebuild it —
+        // Render() only refreshes the tooltip and the pause item's label.
+        LocalizationManager.Instance.LanguageChanged += () =>
+        {
+            _icon.ContextMenu = BuildContextMenu(app);
+            Render();
         };
 
         Render();
@@ -68,12 +74,12 @@ internal sealed class TrayIconHost : IDisposable
 
     private void Render()
     {
-        var (file, connectionWord) = _lastConnection switch
+        var (file, statusKey) = _lastConnection switch
         {
-            ConnectionStatus.Connected    => ("tray-connected.ico",    "connected"),
-            ConnectionStatus.Degraded     => ("tray-degraded.ico",     "reconnecting"),
-            ConnectionStatus.Disconnected => ("tray-disconnected.ico", "disconnected"),
-            _                             => ("tray-disconnected.ico", "—"),
+            ConnectionStatus.Connected    => ("tray-connected.ico",    "tray.status.connected"),
+            ConnectionStatus.Degraded     => ("tray-degraded.ico",     "tray.status.reconnecting"),
+            ConnectionStatus.Disconnected => ("tray-disconnected.ico", "tray.status.disconnected"),
+            _                             => ("tray-disconnected.ico", "status.unknown"),
         };
 
         // Fresh icon each time; dispose the one we previously handed off.
@@ -82,14 +88,19 @@ internal sealed class TrayIconHost : IDisposable
         _activeIcon?.Dispose();
         _activeIcon = fresh;
 
-        var unreadWord = _lastUnread > 0 ? $", {_lastUnread} unread" : string.Empty;
-        _icon.ToolTipText = _lastNotifications == NotificationStatus.Paused
-            ? $"{App.NAME} — {connectionWord}, notifications paused{unreadWord}"
-            : $"{App.NAME} — {connectionWord}{unreadWord}";
+        // Built from three parts (state, pause, unread) so a translation can order them
+        // naturally instead of being forced into the English "a, b, c" shape.
+        var state = Loc.T(statusKey);
+        if (_lastNotifications == NotificationStatus.Paused)
+            state = Loc.T("tray.tooltip.paused", state);
+        if (_lastUnread > 0)
+            state = Loc.Plural("tray.tooltip.unread", _lastUnread, state);
 
-        _pauseItem.Header = _lastNotifications == NotificationStatus.Paused
-            ? "Resume notifications"
-            : "Pause notifications";
+        _icon.ToolTipText = Loc.T("tray.tooltip", App.NAME, state);
+
+        _pauseItem.Header = Loc.T(_lastNotifications == NotificationStatus.Paused
+            ? "notifications.resume"
+            : "notifications.pause");
     }
 
     private static System.Drawing.Icon LoadIcon(string fileName)
@@ -100,25 +111,31 @@ internal sealed class TrayIconHost : IDisposable
         return new System.Drawing.Icon(stream, new System.Drawing.Size(32, 32));
     }
 
-    private static ContextMenu BuildContextMenu(App app, MenuItem pauseItem)
+    private ContextMenu BuildContextMenu(App app)
     {
-        var menu = new ContextMenu();
-        menu.Items.Add(new MenuItem { Header = "Show", Command = new RelayCommand(app.ShowMainWindow) });
+        _pauseItem = new MenuItem
+        {
+            Header = Loc.T("notifications.pause"),
+            Command = new RelayCommand(app.TogglePause),
+        };
+
+        var menu = new ContextMenu { FlowDirection = LocalizationManager.Instance.FlowDirection };
+        menu.Items.Add(new MenuItem { Header = Loc.T("tray.show"), Command = new RelayCommand(app.ShowMainWindow) });
         menu.Items.Add(new Separator());
-        menu.Items.Add(pauseItem);
+        menu.Items.Add(_pauseItem);
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "Disconnect all", Command = new RelayCommand(app.DisconnectAllConnections) });
-        menu.Items.Add(new MenuItem { Header = "Reconnect all",  Command = new RelayCommand(app.ReconnectAllConnections) });
+        menu.Items.Add(new MenuItem { Header = Loc.T("connections.disconnectAll"), Command = new RelayCommand(app.DisconnectAllConnections) });
+        menu.Items.Add(new MenuItem { Header = Loc.T("connections.reconnectAll"),  Command = new RelayCommand(app.ReconnectAllConnections) });
 
         // Manual update check — only when auto-update is operative (a Velopack install).
         if (app.UpdatesSupported)
         {
             menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = "Check for updates", Command = new RelayCommand(app.CheckForUpdates) });
+            menu.Items.Add(new MenuItem { Header = Loc.T("settings.checkNow.button"), Command = new RelayCommand(app.CheckForUpdates) });
         }
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = "Quit", Command = new RelayCommand(app.QuitApp) });
+        menu.Items.Add(new MenuItem { Header = Loc.T("tray.quit"), Command = new RelayCommand(app.QuitApp) });
         return menu;
     }
 

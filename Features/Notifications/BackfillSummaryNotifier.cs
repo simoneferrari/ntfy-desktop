@@ -1,3 +1,4 @@
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Settings;
 
 namespace NtfyDesktop.Features.Notifications;
@@ -45,7 +46,7 @@ public sealed class BackfillSummaryNotifier(AppSettings settings, ToastNotifier 
 
         var total = batch.Values.Sum();
         var topics = batch
-            .Select(kv => (Label: settings.GetTopicById(kv.Key)?.EffectiveDisplayName ?? "a topic", Count: kv.Value))
+            .Select(kv => (Label: settings.GetTopicById(kv.Key)?.EffectiveDisplayName ?? Loc.T("toast.backfill.unknownTopic"), Count: kv.Value))
             .OrderByDescending(t => t.Count)
             .ToList();
 

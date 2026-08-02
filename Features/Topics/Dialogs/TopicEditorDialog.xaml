@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:sys="clr-namespace:System;assembly=mscorlib"
                  xmlns:domain="clr-namespace:NtfyDesktop.Domain"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
                  Title="Topic"
                  Width="460"
                  SizeToContent="Height"
@@ -33,37 +34,37 @@
         <ui:TitleBar Grid.Row="0" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
 
         <StackPanel Grid.Row="1" Margin="24,8,24,24">
-            <ui:TextBlock FontTypography="Subtitle" Text="Server" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.server}" />
             <ComboBox Margin="0,4,0,16"
                       ItemsSource="{Binding AvailableServers}"
                       SelectedItem="{Binding SelectedServer}"
                       DisplayMemberPath="DisplayLabel" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="Topic" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.topic}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="e.g. alerts-prod"
+                        PlaceholderText="{loc:Tr topicEditor.topicPlaceholder}"
                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="Display name (optional)" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.displayName}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="Friendly label shown in the sidebar"
+                        PlaceholderText="{loc:Tr topicEditor.displayNamePlaceholder}"
                         Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="Group (optional)" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.group}" />
             <ComboBox Margin="0,4,0,16"
                       IsEditable="True"
                       ItemsSource="{Binding AvailableGroups}"
                       Text="{Binding GroupName, UpdateSourceTrigger=PropertyChanged}" />
 
             <ui:ToggleSwitch Margin="0,0,0,8"
-                             Content="Enabled (subscribe to this topic)"
+                             Content="{loc:Tr topicEditor.enabled}"
                              IsChecked="{Binding Enabled}" />
             <ui:ToggleSwitch Margin="0,0,0,16"
-                             Content="Pause notifications for this topic"
+                             Content="{loc:Tr topicEditor.paused}"
                              IsChecked="{Binding IsPaused}" />
 
             <ui:ToggleSwitch Margin="0,0,0,4"
-                             Content="Override minimum priority"
+                             Content="{loc:Tr topicEditor.overridePriority}"
                              IsChecked="{Binding HasMinPriority}" />
             <ComboBox Margin="0,0,0,16"
                       IsEnabled="{Binding HasMinPriority}"
@@ -71,11 +72,11 @@
                       SelectedItem="{Binding MinPriority}" />
 
             <ui:ToggleSwitch Margin="0,0,0,4"
-                             Content="Override active hours"
+                             Content="{loc:Tr topicEditor.overrideActiveHours}"
                              IsChecked="{Binding OverrideActiveHours}" />
             <StackPanel Visibility="{Binding OverrideActiveHours, Converter={StaticResource BoolToVis}}">
                 <ui:ToggleSwitch Margin="0,0,0,8"
-                                 Content="Only notify during active hours"
+                                 Content="{loc:Tr settings.activeHours.enable.title}"
                                  IsChecked="{Binding ActiveHoursEnabled}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -83,11 +84,11 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <ui:TextBlock Appearance="Tertiary" Text="Start (HH:mm)" />
+                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr topicEditor.start}" />
                         <ui:TextBox x:Name="StartBox" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                        <ui:TextBlock Appearance="Tertiary" Text="End (HH:mm)" />
+                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr topicEditor.end}" />
                         <ui:TextBox x:Name="EndBox" Margin="0,4,0,0" />
                     </StackPanel>
                 </Grid>
@@ -97,12 +98,12 @@
                         HorizontalAlignment="Right"
                         Margin="0,24,0,0">
                 <ui:Button Appearance="Secondary"
-                           Content="Cancel"
+                           Content="{loc:Tr common.cancel}"
                            Width="100"
                            Margin="0,0,8,0"
                            Click="OnCancelClicked" />
                 <ui:Button Appearance="Primary"
-                           Content="Save"
+                           Content="{loc:Tr common.save}"
                            Width="100"
                            Click="OnSaveClicked" />
             </StackPanel>

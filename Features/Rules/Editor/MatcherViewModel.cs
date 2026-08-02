@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Rules.Model;
 
@@ -49,11 +50,11 @@ public sealed partial class MatcherViewModel : ObservableObject
 
     public bool TryValidate(out string error)
     {
-        foreach (var (label, mode, text) in new[] { ("Title", TitleMode, TitleRegex), ("Body", BodyMode, BodyRegex) })
+        foreach (var (fieldKey, mode, text) in new[] { ("rules.title", TitleMode, TitleRegex), ("rules.body", BodyMode, BodyRegex) })
         {
             if (mode != MatchMode.Regex || string.IsNullOrEmpty(text)) continue;
             try { _ = Regex.Match("", text); }
-            catch (Exception ex) { error = $"{label} regex is invalid: {ex.Message}"; return false; }
+            catch (Exception ex) { error = Loc.T("rules.error.fieldRegexInvalid", Loc.T(fieldKey), ex.Message); return false; }
         }
         error = ""; return true;
     }

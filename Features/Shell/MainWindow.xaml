@@ -6,6 +6,7 @@
                  xmlns:feed="clr-namespace:NtfyDesktop.Features.Feed"
                  xmlns:views="clr-namespace:NtfyDesktop.Features.Settings"
                  xmlns:converters="clr-namespace:NtfyDesktop.Features.Shell.Converters"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
                  Title="ntfy Desktop"
                  Icon="pack://application:,,,/assets/app.ico"
                  Width="1000"
@@ -142,14 +143,14 @@
                                VerticalAlignment="Center"
                                Margin="0,0,10,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="BodyStrong" Text="Notifications are paused" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{loc:Tr main.paused.title}" />
                     <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                   FontTypography="Caption"
-                                  Text="Connections remain active and messages are still recorded — only toasts are suppressed." />
+                                  Text="{loc:Tr main.paused.body}" />
                 </StackPanel>
                 <ui:Button Grid.Column="2"
                            Appearance="Primary"
-                           Content="Resume notifications"
+                           Content="{loc:Tr notifications.resume}"
                            VerticalAlignment="Center"
                            Command="{Binding TogglePauseCommand}">
                     <ui:Button.Icon>
@@ -170,7 +171,7 @@
                            SelectionChanged="OnNavigationSelectionChanged">
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem x:Name="AllTopicsItem"
-                                       Content="All topics"
+                                       Content="{loc:Tr nav.allTopics}"
                                        TargetPageType="{x:Type feed:FeedPage}"
                                        Tag="">
                     <ui:NavigationViewItem.Icon>
@@ -180,7 +181,7 @@
                 <!-- "Add topic" action item. No TargetPageType — Click handler
                      opens the editor dialog and restores the prior selection. -->
                 <ui:NavigationViewItem x:Name="AddTopicItem"
-                                       Content="Add topic"
+                                       Content="{loc:Tr nav.addTopic}"
                                        HorizontalContentAlignment="Right"
                                        Click="OnAddTopicNavClicked">
                     <ui:NavigationViewItem.Icon>
@@ -191,13 +192,13 @@
             </ui:NavigationView.MenuItems>
 
             <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="Connections"
+                <ui:NavigationViewItem Content="{loc:Tr nav.connections}"
                                        TargetPageType="{x:Type connections:ConnectionsPage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="PlugConnected24" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem Content="Settings"
+                <ui:NavigationViewItem Content="{loc:Tr nav.settings}"
                                        TargetPageType="{x:Type views:SettingsPage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="Settings24" />

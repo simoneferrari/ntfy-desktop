@@ -85,10 +85,10 @@ public sealed record NtfyAction
         get
         {
             if (IsSupported) return null;
-            if (IsBroadcast) return "Broadcast actions are Android-only.";
-            if (IsView || IsHttp) return "This action has no valid http(s) URL.";
-            if (IsCopy) return "This action has nothing to copy.";
-            return "This action type isn't supported.";
+            if (IsBroadcast) return Core.Localization.Loc.T("action.disabled.broadcast");
+            if (IsView || IsHttp) return Core.Localization.Loc.T("action.disabled.noUrl");
+            if (IsCopy) return Core.Localization.Loc.T("action.disabled.nothingToCopy");
+            return Core.Localization.Loc.T("action.disabled.unsupported");
         }
     }
 }
