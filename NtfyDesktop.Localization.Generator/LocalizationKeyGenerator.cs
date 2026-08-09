@@ -74,7 +74,12 @@ public sealed class LocalizationKeyGenerator : IIncrementalGenerator
 
         if (!tables.TryGetValue(SourceFileName, out var source))
         {
-            if (files.Length > 0) context.ReportDiagnostic(Diagnostic.Create(MissingSourceFile, Location.None));
+            // Only when the file genuinely isn't there. If it was found and failed to parse,
+            // NTFYLOC001 has already said so with the offset, and adding "was not found" on top
+            // sends the author looking for a missing file that is sitting right in front of them.
+            var present = files.Any(f => string.Equals(f.Name, SourceFileName, StringComparison.OrdinalIgnoreCase));
+            if (files.Length > 0 && !present)
+                context.ReportDiagnostic(Diagnostic.Create(MissingSourceFile, Location.None));
             return;
         }
 
@@ -187,7 +192,7 @@ public sealed class LocalizationKeyGenerator : IIncrementalGenerator
             {
                 if (!string.IsNullOrWhiteSpace(child.Context))
                 {
-                    builder.Append(indent).Append("/// <summary>").Append(Escape(child.Context!)).AppendLine("</summary>");
+                    builder.Append(indent).Append("/// <summary>").Append(OneLine(child.Context!)).AppendLine("</summary>");
                 }
                 builder.Append(indent).Append("public ").Append(Hiding(pair.Key)).Append("const string ").Append(pair.Key)
                        .Append(" = \"").Append(child.Key).AppendLine("\";");
@@ -207,6 +212,15 @@ public sealed class LocalizationKeyGenerator : IIncrementalGenerator
     private static string Hiding(string name) =>
         name is "Equals" or "GetHashCode" or "GetType" or "ToString" or "ReferenceEquals"
             ? "new " : string.Empty;
+
+    /// <summary>
+    /// Makes a context note safe to sit inside a one-line <c>///</c> comment. Line breaks matter
+    /// as much as the angle brackets: a newline ends the comment, and the rest of the note is
+    /// then compiled as C#, so the build fails with CS0246 naming an English word as a type in a
+    /// generated file the author has never opened.
+    /// </summary>
+    private static string OneLine(string text) =>
+        Escape(text).Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ');
 
     private static string Escape(string text) =>
         text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");

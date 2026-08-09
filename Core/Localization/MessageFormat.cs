@@ -5,13 +5,15 @@ namespace NtfyDesktop.Core.Localization;
 
 /// <summary>
 /// Formats an ICU MessageFormat string. This is a deliberate subset — simple arguments,
-/// <c>plural</c>, <c>selectordinal</c> and <c>select</c>, nested to any depth, with <c>#</c>
-/// standing for the count — which is everything the UI actually needs.
+/// <c>plural</c> (with <c>offset:</c>), <c>selectordinal</c> and <c>select</c>, nested, with
+/// <c>#</c> standing for the count — which is everything the UI actually needs.
 ///
 /// It is hand-written rather than taken from a package because the full spec (date/time/number
-/// skeletons, currency, offsets) is an order of magnitude more surface than this app uses, and a
+/// skeletons, currency) is an order of magnitude more surface than this app uses, and a
 /// dependency is a poor trade for one feature. The subset is the interoperable part: these
-/// messages parse in any ICU implementation, so a translation platform reads them fine.
+/// messages parse in any ICU implementation, so a translation platform reads them fine — which
+/// only holds if the parts we do implement behave the way ICU says, so they are implemented
+/// properly rather than approximately.
 ///
 /// Arguments are positional to match the rest of the app, so a message names them by index:
 /// <code>{0, plural, one {# message} other {# messages}}</code>
@@ -31,7 +33,8 @@ public static class MessageFormat
         {
             var output = new StringBuilder(pattern.Length + 16);
             var position = 0;
-            AppendUntilBrace(pattern, ref position, output, args, languageCode, culture, closing: false, pluralValue: null);
+            AppendUntilBrace(pattern, ref position, output, args, languageCode, culture,
+                closing: false, pluralValue: null, depth: 0);
             return output.ToString();
         }
         catch (FormatException)
@@ -41,13 +44,24 @@ public static class MessageFormat
     }
 
     /// <summary>
+    /// How deep one message may nest. Rendering a branch recurses, and a translation file is
+    /// user-supplied, so without a ceiling a pattern of a few thousand nested groups overflows
+    /// the stack — which is not an exception, it is the process dying with no dialog and no log.
+    /// Real messages nest two or three deep.
+    /// </summary>
+    private const int MaxDepth = 32;
+
+    /// <summary>
     /// Consumes literal text and <c>{…}</c> groups into <paramref name="output"/>. Stops at the
     /// end of the pattern, or — when <paramref name="closing"/> — at the <c>}</c> that closes the
     /// enclosing group, which is what lets plural branches contain further placeholders.
     /// </summary>
     private static void AppendUntilBrace(string pattern, ref int position, StringBuilder output,
-        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, bool closing, double? pluralValue)
+        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, bool closing,
+        double? pluralValue, int depth)
     {
+        if (depth > MaxDepth) throw new FormatException("Nested too deeply.");
+
         while (position < pattern.Length)
         {
             var c = pattern[position];
@@ -83,14 +97,14 @@ public static class MessageFormat
             if (c != '{') { output.Append(c); position++; continue; }
 
             position++; // past '{'
-            AppendArgument(pattern, ref position, output, args, languageCode, culture);
+            AppendArgument(pattern, ref position, output, args, languageCode, culture, depth);
         }
 
         if (closing) throw new FormatException("Unclosed group.");
     }
 
     private static void AppendArgument(string pattern, ref int position, StringBuilder output,
-        IReadOnlyList<object?> args, string languageCode, CultureInfo culture)
+        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, int depth)
     {
         var name = ReadUntil(pattern, ref position, ',', '}').Trim();
 
@@ -108,12 +122,13 @@ public static class MessageFormat
             case "plural":
             case "selectordinal":
                 Expect(pattern, ref position, ',');
-                AppendPlural(pattern, ref position, output, args, languageCode, culture, Resolve(name, args));
+                AppendPlural(pattern, ref position, output, args, languageCode, culture,
+                    Resolve(name, args), ordinal: kind == "selectordinal", depth);
                 return;
 
             case "select":
                 Expect(pattern, ref position, ',');
-                AppendSelect(pattern, ref position, output, args, languageCode, culture, Resolve(name, args));
+                AppendSelect(pattern, ref position, output, args, languageCode, culture, Resolve(name, args), depth);
                 return;
 
             default:
@@ -126,15 +141,23 @@ public static class MessageFormat
     }
 
     private static void AppendPlural(string pattern, ref int position, StringBuilder output,
-        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, object? value)
+        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, object? value,
+        bool ordinal, int depth)
     {
         var count = ToNumber(value);
-        var category = count is null ? PluralRules.Other : PluralRules.Category(languageCode, (int)count.Value);
+        var offset = ReadOffset(pattern, ref position);
+
+        // ICU: the category and '#' see the count minus the offset, while an exact =N branch is
+        // matched against the count as passed. "one of {0}" phrasing depends on both halves.
+        var adjusted = count - offset;
+        var category = adjusted is null ? PluralRules.Other
+            : ordinal ? PluralRules.OrdinalCategory(languageCode, ToWhole(adjusted.Value))
+            : PluralRules.Category(languageCode, ToWhole(adjusted.Value));
 
         var branches = ReadBranches(pattern, ref position);
 
-        // Exact matches (=0, =1) win over the category, as ICU specifies.
-        var chosen = count is not null && branches.TryGetValue("=" + ((long)count.Value).ToString(CultureInfo.InvariantCulture), out var exact)
+        var chosen = count is not null
+            && branches.TryGetValue("=" + ToWhole(count.Value).ToString(CultureInfo.InvariantCulture), out var exact)
             ? exact
             : branches.TryGetValue(category, out var byCategory) ? byCategory
             : branches.TryGetValue(PluralRules.Other, out var other) ? other
@@ -143,11 +166,31 @@ public static class MessageFormat
         if (chosen is null) return;
 
         var branchPosition = 0;
-        AppendUntilBrace(chosen, ref branchPosition, output, args, languageCode, culture, closing: false, pluralValue: count);
+        AppendUntilBrace(chosen, ref branchPosition, output, args, languageCode, culture,
+            closing: false, pluralValue: adjusted, depth: depth + 1);
+    }
+
+    /// <summary>
+    /// Reads an ICU <c>offset:N</c> prefix if the branch list opens with one. Without this the
+    /// whole of <c>offset:1 =0 </c> is read as the first branch's key, which silently destroys
+    /// that branch and leaves <c>#</c> un-offset.
+    /// </summary>
+    private static double ReadOffset(string pattern, ref int position)
+    {
+        SkipWhitespace(pattern, ref position);
+
+        const string prefix = "offset:";
+        if (string.CompareOrdinal(pattern, position, prefix, 0, prefix.Length) != 0) return 0;
+
+        position += prefix.Length;
+        var digits = ReadUntilWhitespaceOrBrace(pattern, ref position);
+        return double.TryParse(digits, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            ? value
+            : throw new FormatException("Malformed plural offset.");
     }
 
     private static void AppendSelect(string pattern, ref int position, StringBuilder output,
-        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, object? value)
+        IReadOnlyList<object?> args, string languageCode, CultureInfo culture, object? value, int depth)
     {
         var branches = ReadBranches(pattern, ref position);
         var key = value?.ToString() ?? "other";
@@ -159,7 +202,8 @@ public static class MessageFormat
         if (chosen is null) return;
 
         var branchPosition = 0;
-        AppendUntilBrace(chosen, ref branchPosition, output, args, languageCode, culture, closing: false, pluralValue: null);
+        AppendUntilBrace(chosen, ref branchPosition, output, args, languageCode, culture,
+            closing: false, pluralValue: null, depth: depth + 1);
     }
 
     /// <summary>Reads <c>key {text} key {text} …}</c> up to and including the closing brace of
@@ -243,6 +287,23 @@ public static class MessageFormat
     {
         try { return value.ToDouble(CultureInfo.InvariantCulture); }
         catch (Exception e) when (e is FormatException or InvalidCastException or OverflowException) { return null; }
+    }
+
+    /// <summary>A count as a whole number, saturating rather than wrapping. A cast alone would
+    /// turn a value outside long's range into an arbitrary one, and plural rules would then be
+    /// picked from a number nobody passed.</summary>
+    private static long ToWhole(double value) =>
+        double.IsNaN(value) ? 0
+        : value >= long.MaxValue ? long.MaxValue
+        : value <= long.MinValue ? long.MinValue
+        : (long)value;
+
+    private static string ReadUntilWhitespaceOrBrace(string pattern, ref int position)
+    {
+        var start = position;
+        while (position < pattern.Length && !char.IsWhiteSpace(pattern[position])
+               && pattern[position] is not '{' and not '}') position++;
+        return pattern[start..position];
     }
 
     private static string ReadUntil(string pattern, ref int position, params char[] stops)

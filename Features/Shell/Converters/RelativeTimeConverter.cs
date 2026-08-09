@@ -24,7 +24,19 @@ public sealed class RelativeTimeConverter : IValueConverter
         // Older entries fall back to an absolute date. The pattern is translatable (day/month
         // order and separators differ), and it's formatted with the UI language's culture so
         // the month name matches the rest of the row rather than the regional settings.
-        return ts.LocalDateTime.ToString(Loc.T(LocKeys.Time.AbsoluteFormat), CultureInfo.CurrentUICulture);
+        //
+        // A user-supplied translation can carry a pattern .NET rejects (an unclosed quote, a
+        // stray "%"), and ToString throws on it. Everything else on this path swallows bad input
+        // deliberately, and an exception out of a converter while the feed renders takes the
+        // whole window down, so a broken pattern falls back to the English one.
+        try
+        {
+            return ts.LocalDateTime.ToString(Loc.T(LocKeys.Time.AbsoluteFormat), CultureInfo.CurrentUICulture);
+        }
+        catch (FormatException)
+        {
+            return ts.LocalDateTime.ToString(Loc.Base(LocKeys.Time.AbsoluteFormat), CultureInfo.CurrentUICulture);
+        }
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

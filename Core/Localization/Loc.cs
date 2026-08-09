@@ -23,6 +23,10 @@ public static class Loc
     public static string T(string key, params object?[] args) =>
         LocalizationManager.Instance.Format(key, args);
 
+    /// <summary>The English string for <paramref name="key"/>, whatever language is active. Only
+    /// for recovering from a translation that can't be used at all, not for ordinary lookup.</summary>
+    public static string Base(string key) => LocalizationManager.Instance.GetBase(key);
+
     /// <summary>The label for an enum value, e.g. <c>enum.Priority.Urgent</c>. Keeps every
     /// enum-to-text mapping in the translation files instead of scattered switch expressions.</summary>
     public static string Enum<TEnum>(TEnum value) where TEnum : struct, System.Enum =>

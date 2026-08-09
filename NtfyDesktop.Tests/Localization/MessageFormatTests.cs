@@ -93,4 +93,48 @@ public class MessageFormatTests
         var german = CultureInfo.GetCultureInfo("de-DE");
         Assert.Equal("1,5 MB", MessageFormat.Format("{0} MB", new object?[] { 1.5 }, "de", german));
     }
+
+    /// <summary>Ordinals are their own CLDR table. English cardinal has two forms, English
+    /// ordinal has four, so borrowing the cardinal rule here renders "2th".</summary>
+    [Theory]
+    [InlineData(1, "1st")]
+    [InlineData(2, "2nd")]
+    [InlineData(3, "3rd")]
+    [InlineData(4, "4th")]
+    [InlineData(11, "11th")]
+    [InlineData(12, "12th")]
+    [InlineData(13, "13th")]
+    [InlineData(21, "21st")]
+    [InlineData(22, "22nd")]
+    [InlineData(23, "23rd")]
+    public void PicksEnglishOrdinalForm(int count, string expected) =>
+        Assert.Equal(expected, En("{0, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}", count));
+
+    /// <summary>An offset shifts what the category and '#' see, while an exact =N branch still
+    /// matches the count as passed. This is the "you and 2 others" shape.</summary>
+    [Theory]
+    [InlineData(0, "nobody else")]
+    [InlineData(1, "you and 0 others")]
+    [InlineData(2, "you and 1 other")]
+    [InlineData(4, "you and 3 others")]
+    public void AppliesAPluralOffset(int count, string expected) =>
+        Assert.Equal(expected, En(
+            "{0, plural, offset:1 =0 {nobody else} one {you and # other} other {you and # others}}", count));
+
+    [Fact]
+    public void ACountAtTheEdgeOfTheNumericRangeDoesNotThrow() =>
+        Assert.Equal("many", Ru("{0, plural, one {one} few {few} many {many}}", int.MinValue));
+
+    /// <summary>A translation file is user-supplied, so a pathologically nested pattern must
+    /// degrade like any other malformed one instead of overflowing the stack, which is not an
+    /// exception but the process disappearing.</summary>
+    [Fact]
+    public void DeeplyNestedPatternDegradesInsteadOfCrashing()
+    {
+        var pattern = string.Concat(Enumerable.Repeat("{0, plural, other {", 500))
+                      + "#"
+                      + string.Concat(Enumerable.Repeat("}}", 500));
+
+        Assert.Equal(pattern, En(pattern, 1));
+    }
 }

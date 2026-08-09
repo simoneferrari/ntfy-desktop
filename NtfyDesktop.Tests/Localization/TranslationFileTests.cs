@@ -242,6 +242,29 @@ public class TranslationFileTests
         Assert.Contains(LocKeys.Rules.Apply.Confirm, keys.Keys);
     }
 
+    /// <summary>
+    /// Applying a language overwrites the process UI culture, so detection has to work from a
+    /// snapshot taken before that. Reading the live culture instead makes "Same as Windows" a
+    /// no-op that reports the language already in use and never returns to the system one.
+    /// </summary>
+    [Fact]
+    public void Detect_IgnoresTheLanguageTheAppItselfApplied()
+    {
+        AppLanguages.CaptureSystemCulture();
+        var system = AppLanguages.Detect().Code;
+
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(system == "ja" ? "ko-KR" : "ja-JP");
+        try
+        {
+            Assert.Equal(system, AppLanguages.Detect().Code);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
+    }
+
     [Theory]
     // Exact and parent matches.
     [InlineData("ru-RU", "ru")]

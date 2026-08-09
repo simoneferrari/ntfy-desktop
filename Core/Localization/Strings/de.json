@@ -115,10 +115,10 @@
   "Toast.UpdateFailed.Title": "Update-Prüfung fehlgeschlagen",
   "Toast.UpdateFailed.Body": "Bitte später erneut versuchen.",
   "Toast.Backfill.Title": "{0, plural, one {{0} Nachricht während deiner Abwesenheit} other {{0} Nachrichten während deiner Abwesenheit}}",
-  "Toast.Backfill.SingleTopic": "in {0}",
+  "Toast.Backfill.SingleTopic": "in: {0}",
   "Toast.Backfill.TopicCount": "{0} ({1})",
   "Toast.Backfill.More": ", +{0} weitere",
-  "Toast.Backfill.UnknownTopic": "einem Thema",
+  "Toast.Backfill.UnknownTopic": "Unbekanntes Thema",
   "Toast.Attribution": "{0} {1} · {2}",
 
   "Topics.NoServer.Title": "Server nicht eingerichtet",

@@ -92,6 +92,9 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     public void Initialize(string? userFolder, string? preference)
     {
         _initialized = true;
+        // Before anything can overwrite it: Apply below sets the process UI culture, and after
+        // that there is no way left to ask what Windows was actually set to.
+        AppLanguages.CaptureSystemCulture();
         _userFolder = userFolder is null ? null : Path.Combine(userFolder, UserFolderName);
         _base = Load(AppLanguages.BaseCode) ?? new Dictionary<string, string>(StringComparer.Ordinal);
         _available = BuildAvailable();
@@ -150,6 +153,15 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         if (_strings.TryGetValue(key, out var value)) return value;
         if (_base.TryGetValue(key, out var fallback)) return fallback;
         return key;
+    }
+
+    /// <summary>The English string for <paramref name="key"/>, ignoring the active language and
+    /// any user override. For the rare caller that has to recover from a translation being
+    /// unusable rather than merely wrong.</summary>
+    public string GetBase(string key)
+    {
+        EnsureInitialized();
+        return _base.TryGetValue(key, out var value) ? value : key;
     }
 
     /// <summary>

@@ -24,9 +24,9 @@ public static class PluralRules
     /// Unknown languages get the English two-form rule, which is the safest default: a
     /// translation that only defines <c>other</c> still resolves (see the lookup fallback).
     /// </summary>
-    public static string Category(string languageCode, int count)
+    public static string Category(string languageCode, long count)
     {
-        var n = Math.Abs(count);
+        var n = Magnitude(count);
         var lang = BaseLanguage(languageCode);
 
         return lang switch
@@ -70,14 +70,57 @@ public static class PluralRules
         };
     }
 
+    /// <summary>
+    /// The CLDR <em>ordinal</em> category for <paramref name="count"/> — what a
+    /// <c>selectordinal</c> message selects on. These are a different table from the cardinal
+    /// rules above, not a variation on them: English cardinal has two forms (1 / everything
+    /// else) while English ordinal has four (1st, 2nd, 3rd, 4th), so reusing the cardinal rule
+    /// would render "2th".
+    ///
+    /// Most languages have no ordinal distinction at all and take <c>other</c> throughout, which
+    /// is also the default for a language not listed here.
+    /// </summary>
+    public static string OrdinalCategory(string languageCode, long count)
+    {
+        var n = Magnitude(count);
+
+        return BaseLanguage(languageCode) switch
+        {
+            // 1st, 21st, 31st… / 2nd, 22nd… / 3rd, 23rd… / 4th, and the teens throughout.
+            "en" => n % 10 == 1 && n % 100 != 11 ? One
+                  : n % 10 == 2 && n % 100 != 12 ? Two
+                  : n % 10 == 3 && n % 100 != 13 ? Few
+                  : Other,
+
+            // Italian singles out the ordinals that take "-esimo" irregularly.
+            "it" => n is 8 or 11 or 80 or 800 ? Many : Other,
+
+            // Ukrainian: третій and its multiples take their own form.
+            "uk" => n % 10 == 3 && n % 100 != 13 ? Few : Other,
+
+            // French distinguishes premier from the rest.
+            "fr" => n == 1 ? One : Other,
+
+            _ => Other,
+        };
+    }
+
     /// <summary>Categories to try, in order, for a count — the exact one first, then the
     /// universal <c>other</c>. Lets a translator supply only the forms their language needs.</summary>
-    public static IEnumerable<string> CategoryChain(string languageCode, int count)
+    public static IEnumerable<string> CategoryChain(string languageCode, long count)
     {
         var category = Category(languageCode, count);
         yield return category;
         if (category != Other) yield return Other;
     }
+
+    /// <summary>
+    /// The count's distance from zero. Unsigned because <see cref="Math.Abs(long)"/> throws on
+    /// <see cref="long.MinValue"/>, and a formatter that throws on one input value is a formatter
+    /// that crashes a window (see <see cref="MessageFormat"/>, which promises never to throw).
+    /// </summary>
+    private static ulong Magnitude(long count) =>
+        count < 0 ? unchecked((ulong)-(count + 1)) + 1 : (ulong)count;
 
     private static string BaseLanguage(string code)
     {

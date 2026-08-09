@@ -90,16 +90,29 @@ public static class AppLanguages
     }
 
     /// <summary>
-    /// Best match for the current Windows UI language. CurrentUICulture is what the user's
-    /// display language actually resolves to for this process; InstalledUICulture is the
-    /// Windows install language and only used as a backstop (they differ when a user has
-    /// added a display language on top of a differently-localised Windows).
+    /// The process UI culture as it was before we touched it, which is the one Windows chose.
+    /// <see cref="LocalizationManager.Apply"/> overwrites <see cref="CultureInfo.CurrentUICulture"/>
+    /// with whatever language is now in use, so reading it later reports our own choice back to
+    /// us: "same as Windows" would never move off the current language and would name the wrong
+    /// one in the picker. Captured once, before the first apply.
+    /// </summary>
+    private static CultureInfo? _systemUiCulture;
+
+    /// <summary>Records the OS display language. Called by <see cref="LocalizationManager.Initialize"/>
+    /// before it applies anything; later calls are ignored so a second one can't capture a
+    /// culture we set ourselves.</summary>
+    public static void CaptureSystemCulture() => _systemUiCulture ??= CultureInfo.CurrentUICulture;
+
+    /// <summary>
+    /// Best match for the Windows UI language. The captured display language is tried first;
+    /// InstalledUICulture is the Windows install language and only a backstop (the two differ
+    /// when a user has added a display language on top of a differently-localised Windows).
     /// </summary>
     public static AppLanguage Detect(IReadOnlyList<AppLanguage>? available = null)
     {
         var pool = available ?? All;
 
-        foreach (var culture in new[] { CultureInfo.CurrentUICulture, CultureInfo.InstalledUICulture })
+        foreach (var culture in new[] { _systemUiCulture ?? CultureInfo.CurrentUICulture, CultureInfo.InstalledUICulture })
         {
             if (culture is null) continue;
             if (Match(culture, pool) is { } hit) return hit;
