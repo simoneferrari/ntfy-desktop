@@ -78,14 +78,14 @@ public partial class App : Application
         // Surface anything fatal during startup instead of silently dying.
         DispatcherUnhandledException += (_, args) =>
         {
-            MessageBox.Show(args.Exception.ToString(), Loc.T("app.error.unhandled", NAME),
+            MessageBox.Show(args.Exception.ToString(), Loc.T(LocKeys.App.Error.Unhandled, NAME),
                 MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
             args.Handled = true;
             Shutdown(1);
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
-            System.Windows.MessageBox.Show(args.ExceptionObject?.ToString() ?? Loc.T("app.error.unknown"),
-                Loc.T("app.error.fatal", NAME),
+            System.Windows.MessageBox.Show(args.ExceptionObject?.ToString() ?? Loc.T(LocKeys.App.Error.Unknown),
+                Loc.T(LocKeys.App.Error.Fatal, NAME),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
 
         _mutex = new Mutex(true, SingleInstanceMutexName(), out var isFirstInstance);

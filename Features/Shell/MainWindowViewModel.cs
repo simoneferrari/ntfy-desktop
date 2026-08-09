@@ -24,15 +24,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private ConnectionStatus _connectionStatus;
 
     [ObservableProperty]
-    private string _connectionStatusText = string.Empty;
+    private LocalizedText _connectionStatusText = LocalizedText.None;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseButtonLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
     private bool _isGloballyPaused;
 
-    public string PauseButtonLabel =>
-        Loc.T(IsGloballyPaused ? "notifications.resume" : "notifications.pause");
+    public LocalizedText PauseButtonLabel =>
+        IsGloballyPaused ? LocKeys.Notifications.Resume : LocKeys.Notifications.Pause;
 
     // When paused, the banner takes over as the resume entry point — the
     // title-bar button is hidden to avoid two redundant controls.
@@ -62,17 +62,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(UpdateBannerSubtext))]
     private int _downloadProgress;
 
-    public string UpdateBannerText => UpdateVersion.Length > 0
-        ? Loc.T("main.update.availableVersion", UpdateVersion)
-        : Loc.T("main.update.available");
+    public LocalizedText UpdateBannerText => UpdateVersion.Length > 0
+        ? LocalizedText.Of(LocKeys.Main.Update.AvailableVersion, UpdateVersion)
+        : LocKeys.Main.Update.Available;
 
     // While downloading, show live progress; otherwise the standing explanation.
-    public string UpdateBannerSubtext => IsApplyingUpdate
-        ? Loc.T("main.update.downloading", DownloadProgress)
-        : Loc.T("main.update.subtext");
+    public LocalizedText UpdateBannerSubtext => IsApplyingUpdate
+        ? LocalizedText.Of(LocKeys.Main.Update.Downloading, DownloadProgress)
+        : LocKeys.Main.Update.Subtext;
 
-    public string UpdateButtonLabel =>
-        Loc.T(IsApplyingUpdate ? "main.update.buttonBusy" : "main.update.button");
+    public LocalizedText UpdateButtonLabel =>
+        IsApplyingUpdate ? LocKeys.Main.Update.ButtonBusy : LocKeys.Main.Update.Button;
 
     public bool CanApplyUpdate => !IsApplyingUpdate;
 
@@ -101,17 +101,6 @@ public sealed partial class MainWindowViewModel : ObservableObject
             UpdateVersion = _updates.PendingVersion ?? "";
             IsUpdateAvailable = true;
         }
-
-        // The banner and status labels are computed strings, not {loc:Tr} bindings, so they
-        // need an explicit nudge when the language changes.
-        LocalizationManager.Instance.LanguageChanged += () =>
-        {
-            Refresh();
-            OnPropertyChanged(nameof(PauseButtonLabel));
-            OnPropertyChanged(nameof(UpdateBannerText));
-            OnPropertyChanged(nameof(UpdateBannerSubtext));
-            OnPropertyChanged(nameof(UpdateButtonLabel));
-        };
 
         Refresh();
     }
@@ -151,10 +140,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ConnectionStatus = _connections.GetConnectionStatus();
         ConnectionStatusText = ConnectionStatus switch
         {
-            ConnectionStatus.Connected    => Loc.T("status.connected"),
-            ConnectionStatus.Degraded     => Loc.T("status.reconnecting"),
-            ConnectionStatus.Disconnected => Loc.T("status.disconnected"),
-            _                             => Loc.T("status.unknown"),
+            ConnectionStatus.Connected    => LocKeys.Status.Connected,
+            ConnectionStatus.Degraded     => LocKeys.Status.Reconnecting,
+            ConnectionStatus.Disconnected => LocKeys.Status.Disconnected,
+            _                             => LocKeys.Status.Unknown,
         };
         IsGloballyPaused = _gate.IsGloballyPaused;
     }

@@ -14,8 +14,10 @@ public abstract partial class RuleViewModel : ObservableObject
     /// <summary>The rule type as stored in the pack format — an identifier, never shown as-is.</summary>
     public abstract string Kind { get; }
 
-    /// <summary>The rule type as displayed on the kind chip.</summary>
-    public string KindLabel => Loc.T($"rules.kind.{Kind}");
+    /// <summary>The rule type as displayed on the kind chip. The key is built from
+    /// <see cref="Kind"/>, so the three <c>Rules.Kind.*</c> messages have no compile-time
+    /// reference — TranslationFileTests pins them instead.</summary>
+    public LocalizedText KindLabel => new($"Rules.Kind.{Kind}");
 
     public abstract string Summary { get; }
     public abstract bool TryValidate(out string error);
@@ -51,12 +53,12 @@ public sealed partial class MatchRuleViewModel : RuleViewModel
     {
         if (!When.TryValidate(out error)) return false;
         if (!SuppressToast && string.IsNullOrWhiteSpace(TagValue))
-        { error = Loc.T("rules.error.matchNeedsAction"); return false; }
+        { error = Loc.T(LocKeys.Rules.Error.MatchNeedsAction); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [ToModelSafe()], [], [])).FirstOrDefault() ?? KindLabel;
+        PackSummarizer.Summarize(new RulePack("", [ToModelSafe()], [], [])).FirstOrDefault() ?? KindLabel.Resolve();
 
     private MatchRule ToModelSafe() => new(When.ToModel(),
         SuppressToast ? [new RuleAction(RuleActionKind.SuppressToast)] : []) { Id = Id, Enabled = Enabled };
@@ -129,14 +131,14 @@ public sealed partial class CorrelateRuleViewModel : RuleViewModel
         if (!Open.TryValidate(out error) || !Close.TryValidate(out error)) return false;
         var rx = EffectiveKeyRegex();
         if (string.IsNullOrWhiteSpace(rx))
-        { error = Loc.T("rules.error.correlateNeedsKey"); return false; }
+        { error = Loc.T(LocKeys.Rules.Error.CorrelateNeedsKey); return false; }
         try { _ = new System.Text.RegularExpressions.Regex(rx); }
-        catch (Exception ex) { error = Loc.T("rules.error.keyRegexInvalid", ex.Message); return false; }
+        catch (Exception ex) { error = Loc.T(LocKeys.Rules.Error.KeyRegexInvalid, ex.Message); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [], [ToModel()], [])).FirstOrDefault() ?? KindLabel;
+        PackSummarizer.Summarize(new RulePack("", [], [ToModel()], [])).FirstOrDefault() ?? KindLabel.Resolve();
 }
 
 /// <summary>Unit for the expect-rule duration pickers — keeps "every"/"grace" valid by
@@ -187,14 +189,14 @@ public sealed partial class ExpectRuleViewModel : RuleViewModel
     public override bool TryValidate(out string error)
     {
         if (!When.TryValidate(out error)) return false;
-        if (EveryAmount <= 0) { error = Loc.T("rules.error.everyPositive"); return false; }
-        if (GraceAmount < 0) { error = Loc.T("rules.error.graceNegative"); return false; }
-        if (string.IsNullOrWhiteSpace(AbsenceTitle)) { error = Loc.T("rules.error.expectNeedsTitle"); return false; }
+        if (EveryAmount <= 0) { error = Loc.T(LocKeys.Rules.Error.EveryPositive); return false; }
+        if (GraceAmount < 0) { error = Loc.T(LocKeys.Rules.Error.GraceNegative); return false; }
+        if (string.IsNullOrWhiteSpace(AbsenceTitle)) { error = Loc.T(LocKeys.Rules.Error.ExpectNeedsTitle); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [], [], [ToModel()])).FirstOrDefault() ?? KindLabel;
+        PackSummarizer.Summarize(new RulePack("", [], [], [ToModel()])).FirstOrDefault() ?? KindLabel.Resolve();
 
     private static TimeSpan ToSpan(int amount, DurationUnit unit) => unit switch
     {

@@ -50,11 +50,11 @@ public sealed partial class MatcherViewModel : ObservableObject
 
     public bool TryValidate(out string error)
     {
-        foreach (var (fieldKey, mode, text) in new[] { ("rules.title", TitleMode, TitleRegex), ("rules.body", BodyMode, BodyRegex) })
+        foreach (var (fieldKey, mode, text) in new[] { (LocKeys.Rules.Title, TitleMode, TitleRegex), (LocKeys.Rules.Body, BodyMode, BodyRegex) })
         {
             if (mode != MatchMode.Regex || string.IsNullOrEmpty(text)) continue;
             try { _ = Regex.Match("", text); }
-            catch (Exception ex) { error = Loc.T("rules.error.fieldRegexInvalid", Loc.T(fieldKey), ex.Message); return false; }
+            catch (Exception ex) { error = Loc.T(LocKeys.Rules.Error.FieldRegexInvalid, Loc.T(fieldKey), ex.Message); return false; }
         }
         error = ""; return true;
     }

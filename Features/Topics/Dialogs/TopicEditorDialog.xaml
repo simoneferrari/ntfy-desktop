@@ -34,37 +34,37 @@
         <ui:TitleBar Grid.Row="0" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
 
         <StackPanel Grid.Row="1" Margin="24,8,24,24">
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.server}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr TopicEditor.Server}" />
             <ComboBox Margin="0,4,0,16"
                       ItemsSource="{Binding AvailableServers}"
                       SelectedItem="{Binding SelectedServer}"
                       DisplayMemberPath="DisplayLabel" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.topic}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr TopicEditor.Topic}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="{loc:Tr topicEditor.topicPlaceholder}"
+                        PlaceholderText="{loc:Tr TopicEditor.TopicPlaceholder}"
                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.displayName}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr TopicEditor.DisplayName}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="{loc:Tr topicEditor.displayNamePlaceholder}"
+                        PlaceholderText="{loc:Tr TopicEditor.DisplayNamePlaceholder}"
                         Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr topicEditor.group}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr TopicEditor.Group}" />
             <ComboBox Margin="0,4,0,16"
                       IsEditable="True"
                       ItemsSource="{Binding AvailableGroups}"
                       Text="{Binding GroupName, UpdateSourceTrigger=PropertyChanged}" />
 
             <ui:ToggleSwitch Margin="0,0,0,8"
-                             Content="{loc:Tr topicEditor.enabled}"
+                             Content="{loc:Tr TopicEditor.Enabled}"
                              IsChecked="{Binding Enabled}" />
             <ui:ToggleSwitch Margin="0,0,0,16"
-                             Content="{loc:Tr topicEditor.paused}"
+                             Content="{loc:Tr TopicEditor.Paused}"
                              IsChecked="{Binding IsPaused}" />
 
             <ui:ToggleSwitch Margin="0,0,0,4"
-                             Content="{loc:Tr topicEditor.overridePriority}"
+                             Content="{loc:Tr TopicEditor.OverridePriority}"
                              IsChecked="{Binding HasMinPriority}" />
             <ComboBox Margin="0,0,0,16"
                       IsEnabled="{Binding HasMinPriority}"
@@ -72,11 +72,11 @@
                       SelectedItem="{Binding MinPriority}" />
 
             <ui:ToggleSwitch Margin="0,0,0,4"
-                             Content="{loc:Tr topicEditor.overrideActiveHours}"
+                             Content="{loc:Tr TopicEditor.OverrideActiveHours}"
                              IsChecked="{Binding OverrideActiveHours}" />
             <StackPanel Visibility="{Binding OverrideActiveHours, Converter={StaticResource BoolToVis}}">
                 <ui:ToggleSwitch Margin="0,0,0,8"
-                                 Content="{loc:Tr settings.activeHours.enable.title}"
+                                 Content="{loc:Tr Settings.ActiveHours.Enable.Title}"
                                  IsChecked="{Binding ActiveHoursEnabled}" />
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -84,11 +84,11 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,8,0">
-                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr topicEditor.start}" />
+                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr TopicEditor.Start}" />
                         <ui:TextBox x:Name="StartBox" Margin="0,4,0,0" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="8,0,0,0">
-                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr topicEditor.end}" />
+                        <ui:TextBlock Appearance="Tertiary" Text="{loc:Tr TopicEditor.End}" />
                         <ui:TextBox x:Name="EndBox" Margin="0,4,0,0" />
                     </StackPanel>
                 </Grid>
@@ -98,12 +98,12 @@
                         HorizontalAlignment="Right"
                         Margin="0,24,0,0">
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr common.cancel}"
+                           Content="{loc:Tr Common.Cancel}"
                            Width="100"
                            Margin="0,0,8,0"
                            Click="OnCancelClicked" />
                 <ui:Button Appearance="Primary"
-                           Content="{loc:Tr common.save}"
+                           Content="{loc:Tr Common.Save}"
                            Width="100"
                            Click="OnSaveClicked" />
             </StackPanel>

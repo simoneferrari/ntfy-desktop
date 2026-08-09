@@ -73,7 +73,7 @@ public sealed partial class DraftRulesViewModel(
     public void Initialize(Guid? topicId)
     {
         Topics.Clear();
-        Topics.Add(new TopicChoice(null, Loc.T("nav.allTopics")));
+        Topics.Add(new TopicChoice(null, Loc.T(LocKeys.Nav.AllTopics)));
         foreach (var t in settings.Topics)
             Topics.Add(new TopicChoice(t.Id, t.EffectiveDisplayName));
 
@@ -97,7 +97,7 @@ public sealed partial class DraftRulesViewModel(
         {
             var title = string.IsNullOrWhiteSpace(m.Title) ? m.Topic : m.Title!;
             var body = m.Body ?? string.Empty;
-            var display = string.IsNullOrEmpty(body) ? title : Loc.T("draft.sampleLine", title, body);
+            var display = string.IsNullOrEmpty(body) ? title : Loc.T(LocKeys.Draft.SampleLine, title, body);
             Samples.Add(new SampleVm
             {
                 Display = display.Length > 160 ? display[..160] + "…" : display,
@@ -134,7 +134,7 @@ public sealed partial class DraftRulesViewModel(
         var samples = GatherSamples();
         if (samples.Count == 0)
         {
-            ErrorText = Loc.T("draft.error.noSamples");
+            ErrorText = Loc.T(LocKeys.Draft.Error.NoSamples);
             return;
         }
 
@@ -146,7 +146,7 @@ public sealed partial class DraftRulesViewModel(
             var result = await draft.DraftAsync(samples, Intent, model, CancellationToken.None);
             if (!result.Ok)
             {
-                ErrorText = result.Error ?? Loc.T("draft.error.failed");
+                ErrorText = result.Error ?? Loc.T(LocKeys.Draft.Error.Failed);
                 return; // stay on the input step
             }
 
@@ -197,7 +197,7 @@ public sealed partial class DraftRulesViewModel(
     {
         if (string.IsNullOrWhiteSpace(DraftJson))
         {
-            ErrorText = Loc.T("draft.error.nothingToSave");
+            ErrorText = Loc.T(LocKeys.Draft.Error.NothingToSave);
             return false;
         }
 
@@ -205,7 +205,7 @@ public sealed partial class DraftRulesViewModel(
         try { name = new RulePackName(PackParser.Parse(DraftJson).Name); }
         catch (Exception ex)
         {
-            ErrorText = Loc.T("draft.error.invalidJson", ex.Message);
+            ErrorText = Loc.T(LocKeys.Draft.Error.InvalidJson, ex.Message);
             return false;
         }
 

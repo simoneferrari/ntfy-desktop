@@ -12,9 +12,9 @@ public static class RuleTemplates
 
     public static IReadOnlyList<Template> All { get; } =
     [
-        new("suppress-success", Loc.T("rules.template.suppressSuccess"), Loc.T("rules.template.suppressSuccess.description")),
-        new("pair-problem-resolved", Loc.T("rules.template.pairProblemResolved"), Loc.T("rules.template.pairProblemResolved.description")),
-        new("heartbeat", Loc.T("rules.template.heartbeat"), Loc.T("rules.template.heartbeat.description")),
+        new("suppress-success", Loc.T(LocKeys.Rules.Template.SuppressSuccess.Name), Loc.T(LocKeys.Rules.Template.SuppressSuccess.Description)),
+        new("pair-problem-resolved", Loc.T(LocKeys.Rules.Template.PairProblemResolved.Name), Loc.T(LocKeys.Rules.Template.PairProblemResolved.Description)),
+        new("heartbeat", Loc.T(LocKeys.Rules.Template.Heartbeat.Name), Loc.T(LocKeys.Rules.Template.Heartbeat.Description)),
     ];
 
     public static RuleViewModel Create(string key) => key switch
@@ -33,7 +33,7 @@ public static class RuleTemplates
             When = { TitleMode = MatchMode.Contains, TitleRegex = "success" },
             EveryAmount = 24, EveryUnit = DurationUnit.Hours,
             GraceAmount = 1, GraceUnit = DurationUnit.Hours,
-            AbsencePriority = Priority.High, AbsenceTitle = Loc.T("rules.template.heartbeatAlertTitle"),
+            AbsencePriority = Priority.High, AbsenceTitle = Loc.T(LocKeys.Rules.Template.HeartbeatAlertTitle),
         },
         _ => new MatchRuleViewModel // "suppress-success"
         {

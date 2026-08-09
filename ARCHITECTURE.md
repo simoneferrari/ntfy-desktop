@@ -137,28 +137,52 @@ The notification rule engine (`Features/Rules/`) suppresses noise, folds paired 
 resource. `LocalizationManager` is a singleton because XAML has to reach it without a
 DataContext.
 
-- **XAML** uses `{loc:Tr some.key}`. The markup extension expands to a *binding* against
+- **Keys** are dotted PascalCase (`Settings.Language.Title`) and are never written as string
+  literals in C#. A source generator turns `en.json` into `LocKeys`, so a call site says
+  `LocKeys.Settings.Language.Title` and a rename that misses a spot fails the build instead of
+  showing a raw key in the window. The generator also fails the build when a translation's key
+  set has drifted from `en.json` — that check is here rather than in a test because a missing key
+  quietly falls back to English at runtime, and nobody would notice for months.
+- **Messages** are [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/),
+  parsed by `MessageFormat` — the subset the app actually uses: positional arguments, `plural`,
+  `selectordinal`, `select`, nesting, `#`, and apostrophe quoting. A malformed pattern returns
+  itself rather than throwing. Note that ICU has no equivalent of `string.Format`'s `{0:g}`: the
+  call site formats dates and numbers before handing them over.
+- **XAML** uses `{loc:Tr Some.Key}` for a fixed key, `{loc:TrBind SomeProperty}` for one that
+  comes from a view model. Both expand to a *binding* that includes
   `LocalizationManager.Revision`, not to a plain string — that's what makes a language change
   apply in place instead of on restart.
-- **Code** uses `Loc.T(key)` / `Loc.T(key, args)` / `Loc.Plural(key, count, args)`. Values read
-  this way are snapshots, so anything computed once (a view model's status line, the tray menu)
-  also subscribes to `LocalizationManager.LanguageChanged` and re-raises. **A handler that throws
-  stops the ones registered after it**, and WPF swallows exceptions thrown from a binding setter,
-  so the symptom is a half-translated window with no error — keep handlers trivial.
+- **View models** hold a `LocalizedText` (a key plus its arguments), never a finished string.
+  A property that stored `"Connected"` would be holding text in whatever language was current
+  when it ran, and a language switch would leave it stale until something happened to recompute
+  it — invisible in review, and visible to the user as a half-translated window. Text that isn't
+  translatable at all (a topic name, a file name) goes in as `LocalizedText.Literal`.
+- **Code** that needs a finished string right now — a message box, a toast, a native menu —
+  uses `Loc.T(key)` / `Loc.T(key, args)`.
+- **The tray menu** is the one thing that subscribes to `LocalizationManager.LanguageChanged`,
+  because it's a native menu with no bindings to re-evaluate. **A handler that throws stops the
+  ones registered after it**, and WPF swallows exceptions thrown from a binding setter, so the
+  symptom is a half-translated window with no error — keep handlers trivial.
 - **Enums** bound straight into combo boxes render through implicit `DataTemplate`s in `App.xaml`
-  keyed `enum.<Type>.<Value>`, so no call site changes.
-- **Plurals** are objects keyed by CLDR category (`one`/`few`/`many`/…); `PluralRules` picks the
-  category and an absent one falls back to `other`. This is why counts don't use `StringFormat`.
+  keyed `Enum.<Type>.<Value>`, so no call site changes.
+- **Plural categories** come from `PluralRules` (CLDR `zero`/`one`/`two`/`few`/`many`/`other`);
+  an absent one falls back to `other`, and an exact `=0` branch beats the category. This is why
+  counts don't use `StringFormat`.
 - **Resolution**: `AppSettings.Language` empty means "follow Windows" —
   `AppLanguages.Detect` walks the culture's tag → parent → any shipped variant of the same
   language, so `pt-PT` lands on `pt-BR` rather than English. Chinese is chosen by script, not
   region. Applied in `App.OnStartup` after the host is built but before anything is resolved
-  from it, since view models and the tray read their text at construction time.
+  from it, since view models and the tray read their text at construction time. Only
+  `CurrentUICulture` moves: dates and numbers keep following the user's regional settings.
 - A file in `<data folder>\lang\<code>.json` is layered over the embedded one (same idea as
   `providers.json`), so a user can fix a string — or add a language — without a rebuild.
 
-`TranslationFileTests` fails the build if a shipped language drifts from `en.json` or carries
-plural forms its language can't produce.
+Only `en`, `ru` and `uk` are marked `Reviewed` in `AppLanguages.All`; the rest were produced with
+machine help and say "(unreviewed)" in the picker until a speaker has read one through.
+
+`TranslationFileTests` covers what the generator can't see at build time: malformed patterns,
+plural forms a language can't produce, `{0:g}`-style specifiers ICU would silently drop, and the
+handful of keys that are built from a value at runtime instead of a `LocKeys` constant.
 
 ## Messaging (event bus)
 

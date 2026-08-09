@@ -152,45 +152,20 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         return key;
     }
 
-    /// <summary><see cref="Get"/> plus <see cref="string.Format(string,object[])"/>. Placeholder
-    /// order is the translator's to change ({0}/{1} may be swapped), so arguments are positional.</summary>
+    /// <summary>
+    /// The string for <paramref name="key"/> with its ICU placeholders filled from
+    /// <paramref name="args"/>. Arguments are positional, so a message refers to them by index
+    /// (<c>{0}</c>, or <c>{0, plural, …}</c> when the wording depends on a count).
+    ///
+    /// Numbers and dates are formatted with the *regional* culture, not the UI language: the
+    /// app speaking English doesn't mean the user wants 1,234.5 instead of 1 234,5.
+    /// </summary>
     public string Format(string key, params object?[] args)
     {
         var template = Get(key);
-        if (args.Length == 0) return template;
-        try { return string.Format(CultureInfo.CurrentCulture, template, args); }
-        catch (FormatException) { return template; } // a malformed user translation must not crash the UI
-    }
-
-    /// <summary>
-    /// The plural form of <paramref name="key"/> for <paramref name="count"/>. Looks up
-    /// <c>key#&lt;category&gt;</c> (see <see cref="PluralRules"/>), falling back to
-    /// <c>key#other</c> and then to the plain key. <paramref name="count"/> is always
-    /// <c>{0}</c>; extra arguments follow.
-    /// </summary>
-    public string Plural(string key, int count, params object?[] args)
-    {
-        var template = PluralTemplate(key, count);
-        object?[] all = args.Length == 0 ? [count] : [count, .. args];
-        try { return string.Format(CultureInfo.CurrentCulture, template, all); }
-        catch (FormatException) { return template; }
-    }
-
-    private string PluralTemplate(string key, int count)
-    {
-        EnsureInitialized();
-
-        foreach (var category in PluralRules.CategoryChain(Language.Code, count))
-            if (_strings.TryGetValue($"{key}#{category}", out var value))
-                return value;
-
-        // The translation has no form for this count — fall back through English rather than
-        // showing a raw key (English's categories are computed with English's rule).
-        foreach (var category in PluralRules.CategoryChain(AppLanguages.BaseCode, count))
-            if (_base.TryGetValue($"{key}#{category}", out var value))
-                return value;
-
-        return Get(key);
+        return args.Length == 0 && !template.Contains('{')
+            ? template
+            : MessageFormat.Format(template, args, Language.Code, CultureInfo.CurrentCulture);
     }
 
     // ===== Loading =====
@@ -237,8 +212,11 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Parses a translation file. Values are either a plain string, or — for a pluralised
-    /// string — an object keyed by CLDR plural category, which flattens to <c>key#category</c>.
+    /// Parses a translation file. A value is either the string itself, or an object carrying
+    /// <c>text</c> alongside a <c>context</c> note. Only the source file spells out contexts —
+    /// they describe where a string appears so a translator can tell "Open" the verb from "Open"
+    /// the adjective, and duplicating them into every translation would only invite drift. Both
+    /// shapes are accepted everywhere so a file can carry notes if its translator wants them.
     /// </summary>
     private static Dictionary<string, string>? Parse(string json)
     {
@@ -262,10 +240,10 @@ public sealed class LocalizationManager : INotifyPropertyChanged
                         result[property.Name] = property.Value.GetString() ?? string.Empty;
                         break;
 
-                    case JsonValueKind.Object:
-                        foreach (var form in property.Value.EnumerateObject())
-                            if (form.Value.ValueKind == JsonValueKind.String)
-                                result[$"{property.Name}#{form.Name}"] = form.Value.GetString() ?? string.Empty;
+                    case JsonValueKind.Object
+                        when property.Value.TryGetProperty("text", out var text)
+                             && text.ValueKind == JsonValueKind.String:
+                        result[property.Name] = text.GetString() ?? string.Empty;
                         break;
                 }
             }
@@ -302,7 +280,10 @@ public sealed class LocalizationManager : INotifyPropertyChanged
                 code,
                 strings.GetValueOrDefault(MetaNativeName, code),
                 strings.GetValueOrDefault(MetaEnglishName, code),
-                string.Equals(strings.GetValueOrDefault(MetaRightToLeft), "true", StringComparison.OrdinalIgnoreCase)));
+                // The unreviewed marker is this project warning about its own files. A file the
+                // user put there themselves is not ours to label.
+                Reviewed: true,
+                RightToLeft: string.Equals(strings.GetValueOrDefault(MetaRightToLeft), "true", StringComparison.OrdinalIgnoreCase)));
         }
 
         return [.. languages.OrderBy(l => l.EnglishName, StringComparer.OrdinalIgnoreCase)];

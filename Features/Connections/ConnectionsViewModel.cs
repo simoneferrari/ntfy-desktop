@@ -51,10 +51,6 @@ public sealed partial class ConnectionsViewModel : ObservableObject
         bus.Subscribe<ServerDisplayChanged>(this, _ => Refresh(), ThreadOption.UIThread);
         bus.Subscribe<ServerDeleted>(this, _ => Refresh(), ThreadOption.UIThread);
 
-        // Rows carry their own status text, computed when the row was built — rebuild them so
-        // a language switch doesn't leave the page half-translated.
-        LocalizationManager.Instance.LanguageChanged += Refresh;
-
         Refresh();
     }
 

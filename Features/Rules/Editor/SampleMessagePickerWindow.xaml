@@ -3,7 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
-                 Title="{loc:Tr rules.picker.title}"
+                 Title="{loc:Tr Rules.Picker.Title}"
                  Width="560"
                  Height="520"
                  MinWidth="420"
@@ -21,12 +21,12 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="{loc:Tr rules.picker.title}" />
+        <ui:TitleBar Grid.Row="0" Title="{loc:Tr Rules.Picker.Title}" />
 
         <ui:TextBlock Grid.Row="1" Margin="16,8,16,4"
                       FontTypography="Caption"
                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                      Text="{loc:Tr rules.picker.hint}" />
+                      Text="{loc:Tr Rules.Picker.Hint}" />
 
         <Border Grid.Row="2" Margin="16,0,16,0"
                 BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1" CornerRadius="4">
@@ -47,8 +47,8 @@
         </Border>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,12,16,16">
-            <ui:Button Content="{loc:Tr common.cancel}" Margin="0,0,8,0" Click="OnCancel" />
-            <ui:Button Content="{loc:Tr rules.picker.use}" Appearance="Primary" Click="OnUse" />
+            <ui:Button Content="{loc:Tr Common.Cancel}" Margin="0,0,8,0" Click="OnCancel" />
+            <ui:Button Content="{loc:Tr Rules.Picker.Use}" Appearance="Primary" Click="OnUse" />
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

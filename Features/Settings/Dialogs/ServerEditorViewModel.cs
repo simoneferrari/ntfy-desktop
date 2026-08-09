@@ -54,9 +54,9 @@ public sealed partial class ServerEditorViewModel : ObservableObject
         get
         {
             var s = Url?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(s))                     return Loc.T("serverEditor.error.urlRequired");
-            if (!Uri.TryCreate(s, UriKind.Absolute, out var uri)) return Loc.T("serverEditor.error.urlInvalid");
-            if (uri.Scheme != "http" && uri.Scheme != "https")    return Loc.T("serverEditor.error.urlScheme");
+            if (string.IsNullOrWhiteSpace(s))                     return Loc.T(LocKeys.ServerEditor.Error.UrlRequired);
+            if (!Uri.TryCreate(s, UriKind.Absolute, out var uri)) return Loc.T(LocKeys.ServerEditor.Error.UrlInvalid);
+            if (uri.Scheme != "http" && uri.Scheme != "https")    return Loc.T(LocKeys.ServerEditor.Error.UrlScheme);
             return null;
         }
     }

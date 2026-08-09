@@ -11,11 +11,15 @@ namespace NtfyDesktop.Core.Localization;
 /// <param name="NativeName">Endonym, shown in the picker (a user looking for their language
 /// recognises it faster than the English name).</param>
 /// <param name="EnglishName">English name, for docs and the picker's secondary label.</param>
+/// <param name="Reviewed">A speaker of the language has read the file through. False means it
+/// was produced with machine help and nobody has checked it — the picker says so, because a
+/// user is better placed to judge a rough translation than to be surprised by one.</param>
 /// <param name="RightToLeft">Script direction — flips <see cref="System.Windows.FlowDirection"/>.</param>
 public sealed record AppLanguage(
     string Code,
     string NativeName,
     string EnglishName,
+    bool Reviewed = false,
     bool RightToLeft = false);
 
 /// <summary>
@@ -42,7 +46,7 @@ public static class AppLanguages
     [
         new("cs",    "Čeština",              "Czech"),
         new("de",    "Deutsch",              "German"),
-        new("en",    "English",              "English"),
+        new("en",    "English",              "English",              Reviewed: true),
         new("es",    "Español",              "Spanish"),
         new("fr",    "Français",             "French"),
         new("it",    "Italiano",             "Italian"),
@@ -51,9 +55,9 @@ public static class AppLanguages
         new("nl",    "Nederlands",           "Dutch"),
         new("pl",    "Polski",               "Polish"),
         new("pt-BR", "Português (Brasil)",   "Portuguese (Brazil)"),
-        new("ru",    "Русский",              "Russian"),
+        new("ru",    "Русский",              "Russian",              Reviewed: true),
         new("tr",    "Türkçe",               "Turkish"),
-        new("uk",    "Українська",           "Ukrainian"),
+        new("uk",    "Українська",           "Ukrainian",            Reviewed: true),
         new("zh-CN", "简体中文",               "Chinese (Simplified)"),
         new("zh-TW", "繁體中文",               "Chinese (Traditional)"),
     ];

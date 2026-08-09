@@ -33,7 +33,7 @@ public partial class RulePackManagerWindow
         }
         catch (System.Exception ex)
         {
-            System.Windows.MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
+            System.Windows.MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -66,7 +66,7 @@ public partial class RulePackManagerWindow
         var msgs = history.Query(topicId: ResolveTopicId(matcher.Topic), limit: 50, includeSuppressed: true);
         if (msgs.Count == 0)
         {
-            System.Windows.MessageBox.Show(Loc.T("rules.picker.noMessages"));
+            System.Windows.MessageBox.Show(Loc.T(LocKeys.Rules.Picker.NoMessages));
             return;
         }
 
@@ -97,7 +97,7 @@ public partial class RulePackManagerWindow
     {
         var report = _vm.Preview();
         if (report is null || _vm.SelectedPack is null) return;
-        var scope = $"{_vm.SelectedScopeTopic?.Name ?? Loc.T("nav.allTopics")} · {_vm.SelectedScope?.Label ?? Loc.T("rules.scope.all")}";
+        var scope = $"{_vm.SelectedScopeTopic?.Name ?? Loc.T(LocKeys.Nav.AllTopics)} · {_vm.SelectedScope?.Label ?? Loc.T(LocKeys.Rules.Scope.All)}";
         new RulePreviewWindow(report, _vm.SelectedPack.Name, scope) { Owner = this }.ShowDialog();
     }
 
@@ -107,14 +107,14 @@ public partial class RulePackManagerWindow
         if (preview is null || _vm.SelectedPack is null) return;
 
         var hidden = preview.Results.Count(r => r.Hidden);
-        var topic = _vm.SelectedScopeTopic?.Name ?? Loc.T("nav.allTopics");
+        var topic = _vm.SelectedScopeTopic?.Name ?? Loc.T(LocKeys.Nav.AllTopics);
         var confirm = new Wpf.Ui.Controls.MessageBox
         {
-            Title = Loc.T("rules.applyToHistory"),
-            Content = Loc.Plural("rules.apply.confirm", preview.Results.Count,
-                _vm.SelectedPack.Name, topic, _vm.SelectedScope?.Label ?? Loc.T("rules.scope.all"), hidden),
-            PrimaryButtonText = Loc.T("common.apply"),
-            CloseButtonText = Loc.T("common.cancel"),
+            Title = Loc.T(LocKeys.Rules.ApplyToHistory),
+            Content = Loc.T(LocKeys.Rules.Apply.Confirm, preview.Results.Count,
+                _vm.SelectedPack.Name, topic, _vm.SelectedScope?.Label ?? Loc.T(LocKeys.Rules.Scope.All), hidden),
+            PrimaryButtonText = Loc.T(LocKeys.Common.Apply),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
         if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
 
@@ -123,11 +123,11 @@ public partial class RulePackManagerWindow
         {
             await new Wpf.Ui.Controls.MessageBox
             {
-                Title = Loc.T("rules.apply.doneTitle"),
-                Content = Loc.Plural("rules.apply.doneBody", o.HiddenCount) +
-                          (o.FoldedCount > 0 ? Loc.Plural("rules.apply.doneFolded", o.FoldedCount) : string.Empty) +
-                          Loc.T("common.sentenceEnd"),
-                CloseButtonText = Loc.T("common.ok"),
+                Title = Loc.T(LocKeys.Rules.Apply.DoneTitle),
+                Content = Loc.T(LocKeys.Rules.Apply.DoneBody, o.HiddenCount) +
+                          (o.FoldedCount > 0 ? Loc.T(LocKeys.Rules.Apply.DoneFolded, o.FoldedCount) : string.Empty) +
+                          Loc.T(LocKeys.Common.SentenceEnd),
+                CloseButtonText = Loc.T(LocKeys.Common.Ok),
             }.ShowDialogAsync();
         }
     }

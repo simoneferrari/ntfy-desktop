@@ -1,4 +1,4 @@
-<Page x:Class="NtfyDesktop.Features.Connections.ConnectionsPage"
+﻿<Page x:Class="NtfyDesktop.Features.Connections.ConnectionsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -19,25 +19,25 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Tr connections.title}" />
+                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Tr Connections.Title}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
-                              Text="{loc:Tr connections.subtitle}" />
+                              Text="{loc:Tr Connections.Subtitle}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr connections.resetCatchUp}"
+                           Content="{loc:Tr Connections.ResetCatchUp}"
                            Icon="{ui:SymbolIcon ArrowReset24}"
                            Margin="0,0,8,0"
                            Visibility="{Binding ShowDevTools, Converter={StaticResource BoolToVis}}"
                            Command="{Binding DevResetCatchUpCommand}" />
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr connections.disconnectAll}"
+                           Content="{loc:Tr Connections.DisconnectAll}"
                            Icon="{ui:SymbolIcon PlugDisconnected24}"
                            Margin="0,0,8,0"
                            Command="{Binding DisconnectAllCommand}" />
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr connections.reconnectAll}"
+                           Content="{loc:Tr Connections.ReconnectAll}"
                            Icon="{ui:SymbolIcon ArrowSync24}"
                            Command="{Binding ReconnectAllCommand}" />
             </StackPanel>
@@ -57,13 +57,13 @@
                 <ui:TextBlock Margin="0,12,0,4"
                               FontTypography="Subtitle"
                               HorizontalAlignment="Center"
-                              Text="{loc:Tr connections.empty.title}" />
+                              Text="{loc:Tr Connections.Empty.Title}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
                               HorizontalAlignment="Center"
                               TextAlignment="Center"
                               TextWrapping="Wrap"
-                              Text="{loc:Tr connections.empty.body}" />
+                              Text="{loc:Tr Connections.Empty.Body}" />
             </StackPanel>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -93,7 +93,7 @@
                                                           VerticalAlignment="Center" />
                                             <ui:TextBlock Margin="10,0,0,0"
                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                          Text="{Binding StatusText}"
+                                                          Text="{loc:TrBind StatusText}"
                                                           VerticalAlignment="Center" />
                                         </StackPanel>
                                         <ui:TextBlock Margin="0,2,0,0"
@@ -111,7 +111,7 @@
                                     <ui:Button Grid.Column="2"
                                                Appearance="Secondary"
                                                Icon="{ui:SymbolIcon ArrowSync24}"
-                                               Content="{loc:Tr common.reconnect}"
+                                               Content="{loc:Tr Common.Reconnect}"
                                                VerticalAlignment="Center"
                                                Command="{Binding DataContext.ReconnectCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                CommandParameter="{Binding TopicId}" />

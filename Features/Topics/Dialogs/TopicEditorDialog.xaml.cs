@@ -19,7 +19,7 @@ public partial class TopicEditorDialog : FluentWindow
         InitializeComponent();
         _vm = TopicEditorViewModel.FromTopic(existing, servers, defaultServerId, groups);
         DataContext = _vm;
-        Title = Loc.T(existing is null ? "topicEditor.addTitle" : "topicEditor.editTitle");
+        Title = Loc.T(existing is null ? LocKeys.TopicEditor.AddTitle : LocKeys.TopicEditor.EditTitle);
 
         StartBox.Text = _vm.ActiveHoursStart.ToString("HH:mm", CultureInfo.InvariantCulture);
         EndBox.Text   = _vm.ActiveHoursEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -35,14 +35,14 @@ public partial class TopicEditorDialog : FluentWindow
     {
         if (string.IsNullOrWhiteSpace(_vm.Name))
         {
-            System.Windows.MessageBox.Show(this, Loc.T("topicEditor.error.nameRequired"), Loc.T("common.validation"),
+            System.Windows.MessageBox.Show(this, Loc.T(LocKeys.TopicEditor.Error.NameRequired), Loc.T(LocKeys.Common.Validation),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }
 
         if (_vm.SelectedServer is null)
         {
-            System.Windows.MessageBox.Show(this, Loc.T("topicEditor.error.serverRequired"), Loc.T("common.validation"),
+            System.Windows.MessageBox.Show(this, Loc.T(LocKeys.TopicEditor.Error.ServerRequired), Loc.T(LocKeys.Common.Validation),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }

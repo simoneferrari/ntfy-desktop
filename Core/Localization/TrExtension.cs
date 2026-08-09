@@ -5,7 +5,7 @@ using System.Windows.Markup;
 namespace NtfyDesktop.Core.Localization;
 
 /// <summary>
-/// XAML markup extension for a translated string: <c>Text="{loc:Tr feed.empty.title}"</c>.
+/// XAML markup extension for a translated string: <c>Text="{loc:Tr Feed.Empty.Title}"</c>.
 ///
 /// It expands to a binding rather than a plain string so the text re-resolves when the language
 /// changes — that's what makes switching language take effect without restarting. The binding

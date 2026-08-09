@@ -171,6 +171,11 @@ Ukrainian. On first run it picks the closest match to your Windows display langu
 need **Settings → Appearance → Language** if you want something else. Changing it applies
 immediately, no restart.
 
+English, Russian and Ukrainian have been read through by someone who speaks them. The others were
+produced with machine help and are marked **(unreviewed)** in the picker until someone has. If one
+of them is your language, corrections are very welcome — the file is plain JSON, and each message
+that takes arguments carries a note saying what they are.
+
 To correct a translation or add a language of your own, drop a JSON file into the `lang` folder
 of the data directory (`%AppData%\NtfyDesktop\lang\`, or `<your --data-path>\lang\`):
 

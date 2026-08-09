@@ -60,15 +60,21 @@ Trunk-based escape hatch — `master` has moved on to newer dev work you don't w
 - **Pause icons use `Filled="True"` (`SymbolIcon`).** Filled glyphs render sharper at small sizes.
 - **Background is `White`, not `Transparent`.** Mica looked nice but ClearType can't render over a translucent backdrop. `White` + `WindowBackdropType="Mica"` is fine — Mica simply has no visible effect with a white background.
 - **Toast click activation routes through `ntfy-desktop://`.** Every toast carries a `launch` URL: the publisher's `Click` URL if it passes `SafeUrl.IsAllowed`, otherwise a generated `ntfy-desktop://show?topic=...&msg=...`. The scheme is registered per-user via `ProtocolRegistration` on startup. A second exe launched by Windows for the toast click forwards its args to the existing instance via the per-data-path NamedPipe (`SingleInstanceServer`); the running instance shows the window and calls `MainWindow.NavigateToTopic`. NavigationView's `SelectedItem` setter isn't public, but `Navigate(item.Id)` (the per-item id, not `typeof(FeedPage)`) activates that exact rail item — every rail item shares `TargetPageType=FeedPage`, so a type-based navigate would always land on the first match ("All topics"). `NavigateToTopic` navigates by id so the rail visually highlights the right topic and the resulting `SelectionChanged` drives the feed/unread (mirroring a user click); falls back to "All topics" if the topic was removed. It also expands the topic's group folder first — WPF-UI nulls a child item's parent link on unload (a collapsed folder unloads its children), so `NavigationViewItem.Activate` can't auto-expand the folder.
-- **No user-visible string is written inline.** XAML uses `{loc:Tr key}`, code uses `Loc.T` /
-  `Loc.Plural`; the text lives in `Core/Localization/Strings/*.json`. Adding a language is a JSON
-  file plus a row in `AppLanguages.All` — the two must stay in step, or the picker offers a
-  language that silently renders English (`TranslationFileTests` catches that).
-- **Counts go through `Loc.Plural`, never `StringFormat`.** "N rule(s)" only works in English;
-  Slavic languages need three forms and the JSON carries them per CLDR category.
-- **A string that isn't a binding needs a `LanguageChanged` subscription.** View-model properties
-  built with `Loc.T` are computed once, so switching language leaves them stale until the property
-  is re-raised. See `MainWindowViewModel` / `TrayIconHost`.
+- **No user-visible string is written inline.** XAML uses `{loc:Tr Some.Key}`, code uses
+  `Loc.T(LocKeys.Some.Key)`; the text lives in `Core/Localization/Strings/*.json`. Adding a
+  language is a JSON file plus a row in `AppLanguages.All` — the two must stay in step, or the
+  picker offers a language that silently renders English (`TranslationFileTests` catches that).
+- **Keys are never string literals in C#.** `LocKeys` is generated from `en.json`, so a key that
+  no longer exists is a compile error. A key built from a value at runtime (`Rules.Kind.{Kind}`)
+  escapes that, so each one is pinned by a test.
+- **Counts go through an ICU `plural` argument, never `StringFormat`.** "N rule(s)" only works in
+  English; Slavic languages need three forms and the JSON carries them per CLDR category.
+- **A message can't format its arguments.** ICU has no `{0:g}`, and `MessageFormat` reads the
+  whole `0:g` as an argument name, matches nothing and renders empty — the value just vanishes.
+  Format dates and numbers at the call site.
+- **View models expose `LocalizedText`, not strings.** A property that returns `Loc.T(...)` is a
+  snapshot in whatever language was current, and it goes stale on a switch with nothing to signal
+  it. Return the key plus its arguments and bind with `{loc:TrBind Property}`.
 - **Color emojis don't render in-app.** WPF's text engine doesn't read COLR/CPAL color tables in Segoe UI Emoji — only the monochrome fallback glyphs. Tried overriding `TextFormattingMode` / `TextRenderingMode` per-element; still mono. Accepting the limitation. Toasts (rendered by Windows shell, not WPF) are in color. To get color emojis in-app would need image-based rendering (Twemoji sprite) or WebView2 — both too heavy for the payoff.
 
 ## Don'ts (learned the hard way)
@@ -83,6 +89,8 @@ Trunk-based escape hatch — `master` has moved on to newer dev work you don't w
   stops the rest; WPF swallows it (the switch comes from a binding setter), so the only symptom is
   a window that's half-translated. This bit once already: the tray handler rebuilt the context menu
   while reusing the existing pause `MenuItem`, and WPF refuses to reparent a logical child.
+- Don't subscribe to `LanguageChanged` for anything WPF renders — bind it instead. The tray menu
+  is the only legitimate subscriber, because a native menu has no bindings to re-evaluate.
 
 ## Open / deferred (small)
 

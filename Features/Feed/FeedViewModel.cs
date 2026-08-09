@@ -47,13 +47,16 @@ public sealed partial class FeedViewModel : ObservableObject
 
     public ObservableCollection<HistoryMessage> Messages { get; } = [];
 
-    public string Title =>
-        CurrentTopicId is null ? Loc.T("nav.allTopics") : TopicName() ?? Loc.T("feed.topicFallback");
+    // A topic's own name is user data, not a translatable string.
+    public LocalizedText Title =>
+        CurrentTopicId is null ? LocKeys.Nav.AllTopics
+        : TopicName() is { } name ? LocalizedText.Literal(name)
+        : LocKeys.Feed.TopicFallback;
 
-    public string Subtitle =>
+    public LocalizedText Subtitle =>
         CurrentTopicId is null
-            ? Loc.T("feed.subtitle.allTopics")
-            : Loc.T("feed.subtitle.topic", TopicName() ?? Loc.T("feed.thisTopic"));
+            ? LocKeys.Feed.Subtitle.AllTopics
+            : LocalizedText.Of(LocKeys.Feed.Subtitle.Topic, TopicName() ?? Loc.T(LocKeys.Feed.ThisTopic));
 
     private string? TopicName() =>
         CurrentTopicId is { } id ? _settings.GetTopicById(id)?.EffectiveDisplayName : null;
@@ -88,13 +91,6 @@ public sealed partial class FeedViewModel : ObservableObject
         bus.Subscribe<TopicNotificationsStatusChanged>(this,
             e => { if (e.TopicId == CurrentTopicId) RefreshReconnectVisibility(); }, ThreadOption.UIThread);
         bus.Subscribe<NotificationsStatusChanged>(this, _ => RefreshReconnectVisibility(), ThreadOption.UIThread);
-
-        // Header text is computed, not bound through {loc:Tr} — re-raise it on a language switch.
-        LocalizationManager.Instance.LanguageChanged += () =>
-        {
-            OnPropertyChanged(nameof(Title));
-            OnPropertyChanged(nameof(Subtitle));
-        };
 
         _ = ReloadAsync();
     }

@@ -45,12 +45,12 @@ public sealed class TopicConnectionRow
     public TopicConnectionStatus ConnectionStatus { get; }
     public string? LastError { get; }
 
-    public string StatusText => ConnectionStatus switch
+    public LocalizedText StatusText => ConnectionStatus switch
     {
-        TopicConnectionStatus.Connected    => Loc.T("status.connected"),
-        TopicConnectionStatus.Connecting   => Loc.T("status.connecting"),
-        TopicConnectionStatus.Disconnected => Loc.T("status.disconnected"),
-        _ => Loc.T("status.unknown"),
+        TopicConnectionStatus.Connected    => LocKeys.Status.Connected,
+        TopicConnectionStatus.Connecting   => LocKeys.Status.Connecting,
+        TopicConnectionStatus.Disconnected => LocKeys.Status.Disconnected,
+        _ => LocKeys.Status.Unknown,
     };
 
     public Brush StatusBrush => ConnectionStatus switch

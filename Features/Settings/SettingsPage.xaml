@@ -1,4 +1,4 @@
-<Page x:Class="NtfyDesktop.Features.Settings.SettingsPage"
+﻿<Page x:Class="NtfyDesktop.Features.Settings.SettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -52,10 +52,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Tr settings.title}" />
+                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Tr Settings.Title}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
-                              Text="{loc:Tr settings.subtitle}" />
+                              Text="{loc:Tr Settings.Subtitle}" />
             </StackPanel>
             <!-- Unsaved-changes pill: visible in the page header so users see it
                  without scrolling all the way down to the Save button. -->
@@ -67,7 +67,7 @@
                     Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}">
                 <ui:TextBlock FontTypography="Caption"
                               VerticalAlignment="Center"
-                              Text="{loc:Tr settings.unsaved}" />
+                              Text="{loc:Tr Settings.Unsaved}" />
             </Border>
         </Grid>
 
@@ -80,10 +80,10 @@
             <StackPanel Background="Transparent">
 
                 <!-- ======================= SERVERS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.servers.title}" Margin="0,12,0,4" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Servers.Title}" Margin="0,12,0,4" />
                 <ui:TextBlock Style="{StaticResource RowDescription}"
                               Margin="0,0,0,4"
-                              Text="{loc:Tr settings.servers.description}" />
+                              Text="{loc:Tr Settings.Servers.Description}" />
 
                 <ItemsControl ItemsSource="{Binding Servers}">
                     <ItemsControl.ItemTemplate>
@@ -106,25 +106,25 @@
                                                     Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
                                                 <ui:TextBlock FontTypography="Caption"
                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                              Text="{loc:Tr settings.servers.defaultBadge}" />
+                                                              Text="{loc:Tr Settings.Servers.DefaultBadge}" />
                                             </Border>
                                         </StackPanel>
                                         <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding Url}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <ui:Button Appearance="Secondary"
-                                                   Content="{loc:Tr settings.servers.setDefault}"
+                                                   Content="{loc:Tr Settings.Servers.SetDefault}"
                                                    Margin="0,0,8,0"
                                                    Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVis}}"
                                                    Command="{Binding DataContext.SetDefaultServerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                    CommandParameter="{Binding Server}" />
                                         <ui:Button Appearance="Secondary"
-                                                   Content="{loc:Tr common.edit}"
+                                                   Content="{loc:Tr Common.Edit}"
                                                    Margin="0,0,8,0"
                                                    Tag="{Binding Server}"
                                                    Click="OnEditServerClicked" />
                                         <ui:Button Appearance="Secondary"
-                                                   Content="{loc:Tr common.remove}"
+                                                   Content="{loc:Tr Common.Remove}"
                                                    Tag="{Binding Server}"
                                                    Click="OnRemoveServerClicked" />
                                     </StackPanel>
@@ -135,13 +135,13 @@
                 </ItemsControl>
 
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr settings.servers.add}"
+                           Content="{loc:Tr Settings.Servers.Add}"
                            Margin="0,12,0,0"
                            Icon="{ui:SymbolIcon Add24}"
                            Click="OnAddServerClicked" />
 
                 <!-- ======================= DEFAULTS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.defaults.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Defaults.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -150,8 +150,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.minPriority.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.minPriority.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.MinPriority.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.MinPriority.Description}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1"
                                   Width="160"
@@ -168,8 +168,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.retention.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.retention.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Retention.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Retention.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="120"
@@ -180,13 +180,13 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="{loc:Tr settings.retention.unit}" />
+                                          Text="{loc:Tr Settings.Retention.Unit}" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- ======================= ATTACHMENTS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.attachments.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Attachments.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -195,8 +195,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.autoDownload.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.autoDownload.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoDownload.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoDownload.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -212,8 +212,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.autoDownloadMax.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.autoDownloadMax.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoDownloadMax.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoDownloadMax.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="160"
@@ -224,7 +224,7 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="{loc:Tr common.megabytes}" />
+                                          Text="{loc:Tr Common.Megabytes}" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -236,8 +236,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.cacheLimit.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.cacheLimit.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.CacheLimit.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.CacheLimit.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="160"
@@ -248,13 +248,13 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="{loc:Tr common.megabytes}" />
+                                          Text="{loc:Tr Common.Megabytes}" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- ======================= NOTIFICATION RULES ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.rules.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Rules.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -263,8 +263,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.rules.enable.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.rules.enable.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Rules.Enable.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Rules.Enable.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -279,8 +279,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.ai.provider.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.ai.provider.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.Provider.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.Provider.Description}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1" Width="260" VerticalAlignment="Center"
                                   ItemsSource="{Binding AiProviders}"
@@ -295,8 +295,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.ai.baseUrl.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.ai.baseUrl.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.BaseUrl.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.BaseUrl.Description}" />
                         </StackPanel>
                         <ui:TextBox Grid.Column="1" Width="260" VerticalAlignment="Center"
                                     Text="{Binding AiBaseUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -310,8 +310,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.ai.apiKey.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.ai.apiKey.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.ApiKey.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.ApiKey.Description}" />
                         </StackPanel>
                         <PasswordBox x:Name="AiKeyBox" Grid.Column="1" Width="260" VerticalAlignment="Center"
                                      PasswordChanged="OnAiKeyChanged" />
@@ -325,8 +325,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.ai.model.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.ai.model.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.Model.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.Model.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox Width="200" IsEditable="True"
@@ -334,7 +334,7 @@
                                       Text="{Binding AiModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <ui:Button Appearance="Secondary"
                                        Margin="8,0,0,0"
-                                       Content="{loc:Tr common.refresh}"
+                                       Content="{loc:Tr Common.Refresh}"
                                        Command="{Binding RefreshModelsCommand}" />
                         </StackPanel>
                     </Grid>
@@ -347,20 +347,20 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.rules.packs.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.rules.packs.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Rules.Packs.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Rules.Packs.Description}" />
                         </StackPanel>
                         <ui:Button Grid.Column="1"
                                    Appearance="Secondary"
                                    VerticalAlignment="Center"
                                    Icon="{ui:SymbolIcon Filter24}"
-                                   Content="{loc:Tr settings.rules.packs.button}"
+                                   Content="{loc:Tr Settings.Rules.Packs.Button}"
                                    Click="OnManagePacksClicked" />
                     </Grid>
                 </Border>
 
                 <!-- ======================= SYSTEM ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.system.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.System.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -369,8 +369,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.startup.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.startup.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Startup.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Startup.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -379,7 +379,7 @@
                 </Border>
 
                 <!-- ======================= UPDATES ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.updates.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Updates.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -388,8 +388,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.autoUpdate.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.autoUpdate.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoUpdate.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoUpdate.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -404,16 +404,16 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.checkNow.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding CurrentVersionText}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.CheckNow.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:TrBind CurrentVersionText}" />
                             <ui:TextBlock Style="{StaticResource RowDescription}"
                                           Margin="0,2,0,0"
-                                          Text="{Binding UpdateStatus}"
+                                          Text="{loc:TrBind UpdateStatus}"
                                           Visibility="{Binding HasUpdateStatus, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                         <ui:Button Grid.Column="1"
                                    Appearance="Secondary"
-                                   Content="{loc:Tr settings.checkNow.button}"
+                                   Content="{loc:Tr Settings.CheckNow.Button}"
                                    VerticalAlignment="Center"
                                    IsEnabled="{Binding CanCheckUpdate}"
                                    Command="{Binding CheckForUpdatesCommand}" />
@@ -429,18 +429,18 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.channel.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding ChannelStatusText}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Channel.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:TrBind ChannelStatusText}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:Button Appearance="Secondary"
-                                       Content="{Binding SwitchButtonText}"
+                                       Content="{loc:TrBind SwitchButtonText}"
                                        VerticalAlignment="Center"
                                        IsEnabled="{Binding CanCheckUpdate}"
                                        Visibility="{Binding IsChannelSwitchPending, Converter={StaticResource InverseBoolToVis}}"
                                        Click="OnSwitchChannelClicked" />
                             <ui:Button Appearance="Secondary"
-                                       Content="{Binding RevertButtonText}"
+                                       Content="{loc:TrBind RevertButtonText}"
                                        VerticalAlignment="Center"
                                        IsEnabled="{Binding CanCheckUpdate}"
                                        Visibility="{Binding IsChannelSwitchPending, Converter={StaticResource BoolToVis}}"
@@ -450,7 +450,7 @@
                 </Border>
 
                 <!-- ======================= APPEARANCE ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.appearance.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Appearance.Title}" />
 
                 <!-- Language applies (and persists) the moment it's picked, like the server list
                      and the update channel — not via Save. Waiting for Save to see the UI change
@@ -462,8 +462,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.language.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.language.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Language.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Language.Description}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1"
                                   Width="260"
@@ -481,8 +481,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.serverLabels.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.serverLabels.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ServerLabels.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ServerLabels.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -491,7 +491,7 @@
                 </Border>
 
                 <!-- ======================= ACTIVE HOURS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr settings.activeHours.title}" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.ActiveHours.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -500,8 +500,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.activeHours.enable.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.activeHours.enable.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ActiveHours.Enable.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ActiveHours.Enable.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -517,8 +517,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr settings.activeHours.window.title}" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr settings.activeHours.window.description}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ActiveHours.Window.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ActiveHours.Window.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:TextBox Width="80"
@@ -526,7 +526,7 @@
                             <ui:TextBlock Margin="8,0,8,0"
                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           VerticalAlignment="Center"
-                                          Text="{loc:Tr settings.activeHours.window.separator}" />
+                                          Text="{loc:Tr Settings.ActiveHours.Window.Separator}" />
                             <ui:TextBox Width="80"
                                         Text="{Binding ActiveHoursEndText, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
@@ -538,12 +538,12 @@
                             HorizontalAlignment="Right"
                             Margin="0,28,0,28">
                     <ui:Button Appearance="Secondary"
-                               Content="{loc:Tr common.discard}"
+                               Content="{loc:Tr Common.Discard}"
                                Width="120"
                                Margin="0,0,8,0"
                                Click="OnDiscardClicked" />
                     <ui:Button Appearance="Primary"
-                               Content="{loc:Tr common.save}"
+                               Content="{loc:Tr Common.Save}"
                                Width="120"
                                IsEnabled="{Binding CanSave}"
                                Click="OnSaveClicked" />

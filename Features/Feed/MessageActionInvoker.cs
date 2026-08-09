@@ -53,10 +53,10 @@ public sealed class MessageActionInvoker
         // do anything. Only proceed on explicit confirmation.
         var confirm = new Wpf.Ui.Controls.MessageBox
         {
-            Title = Loc.T("action.confirm.title"),
-            Content = Loc.T("action.confirm.body", action.EffectiveMethod, action.Url),
-            PrimaryButtonText = Loc.T("action.confirm.send"),
-            CloseButtonText = Loc.T("common.cancel"),
+            Title = Loc.T(LocKeys.Action.Confirm.Title),
+            Content = Loc.T(LocKeys.Action.Confirm.Body, action.EffectiveMethod, action.Url),
+            PrimaryButtonText = Loc.T(LocKeys.Action.Confirm.Send),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
 
         if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary)
@@ -82,9 +82,9 @@ public sealed class MessageActionInvoker
         {
             var error = new Wpf.Ui.Controls.MessageBox
             {
-                Title = Loc.T("action.failed.title"),
-                Content = Loc.T("action.failed.body", ex.Message),
-                CloseButtonText = Loc.T("common.ok"),
+                Title = Loc.T(LocKeys.Action.Failed.Title),
+                Content = Loc.T(LocKeys.Action.Failed.Body, ex.Message),
+                CloseButtonText = Loc.T(LocKeys.Common.Ok),
             };
             await error.ShowDialogAsync();
         }

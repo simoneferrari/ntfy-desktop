@@ -12,22 +12,22 @@ public static class PackSummarizer
 
         foreach (var r in pack.MatchRules)
             lines.Add(IsEmpty(r.When)
-                ? Loc.T("rules.summary.suppressEverything")
-                : Loc.T("rules.summary.suppress", Describe(r.When)));
+                ? Loc.T(LocKeys.Rules.Summary.SuppressEverything)
+                : Loc.T(LocKeys.Rules.Summary.Suppress, Describe(r.When)));
 
         foreach (var r in pack.CorrelateRules)
         {
             var warn = SameMatcher(r.Open, r.Close)
-                ? Loc.T("rules.summary.pairWarning")
+                ? Loc.T(LocKeys.Rules.Summary.PairWarning)
                 : string.Empty;
-            lines.Add(Loc.T("rules.summary.pair",
-                warn, Describe(r.Open), Describe(r.Close), Loc.T($"rules.summary.keyFrom.{r.Key.From}")));
+            lines.Add(Loc.T(LocKeys.Rules.Summary.Pair,
+                warn, Describe(r.Open), Describe(r.Close), Loc.T($"Rules.Summary.KeyFrom.{r.Key.From}")));
         }
 
         foreach (var r in pack.ExpectRules)
-            lines.Add(Loc.T("rules.summary.expect",
+            lines.Add(Loc.T(LocKeys.Rules.Summary.Expect,
                 r.OnAbsence.Title, Describe(r.When), (int)r.Every.TotalHours, (int)r.Grace.TotalMinutes,
-                Loc.T(r.OnRecovery is null ? "rules.summary.expectEnd" : "rules.summary.expectEndRecovery")));
+                Loc.T(r.OnRecovery is null ? LocKeys.Rules.Summary.ExpectEnd : LocKeys.Rules.Summary.ExpectEndRecovery)));
 
         return lines;
     }
@@ -45,13 +45,13 @@ public static class PackSummarizer
     private static string Describe(Matcher m)
     {
         var parts = new List<string>();
-        if (m.Topic is not null) parts.Add(Loc.T("rules.summary.desc.topic", m.Topic));
-        if (m.MinPriority is { } p) parts.Add(Loc.T("rules.summary.desc.priority", Loc.Enum(p)));
-        if (m.TitleRegex is not null) parts.Add(Loc.T("rules.summary.desc.title", m.TitleRegex));
-        if (m.BodyRegex is not null) parts.Add(Loc.T("rules.summary.desc.body", m.BodyRegex));
-        if (m.Tag is not null) parts.Add(Loc.T("rules.summary.desc.tag", m.Tag));
+        if (m.Topic is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Topic, m.Topic));
+        if (m.MinPriority is { } p) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Priority, Loc.Enum(p)));
+        if (m.TitleRegex is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Title, m.TitleRegex));
+        if (m.BodyRegex is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Body, m.BodyRegex));
+        if (m.Tag is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Tag, m.Tag));
         return parts.Count == 0
-            ? Loc.T("rules.summary.desc.any")
-            : string.Join(Loc.T("rules.summary.desc.and"), parts);
+            ? Loc.T(LocKeys.Rules.Summary.Desc.Any)
+            : string.Join(Loc.T(LocKeys.Rules.Summary.Desc.And), parts);
     }
 }

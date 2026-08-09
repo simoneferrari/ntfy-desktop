@@ -95,6 +95,16 @@
       <LogicalName>NtfyDesktop.Localization.%(Filename).json</LogicalName>
       <WithCulture>false</WithCulture>
     </EmbeddedResource>
+
+    <!-- The same files again, for the generator: it turns en.json into LocKeys (so a mistyped
+         key is a compile error) and fails the build if a translation drifts from it. -->
+    <AdditionalFiles Include="Core\Localization\Strings\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="NtfyDesktop.Localization.Generator\NtfyDesktop.Localization.Generator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
@@ -118,7 +128,7 @@
     <Compile Remove="Features\Settings\DependencyInjection.cs" />
   </ItemGroup>
 
-  <!-- The test project lives under this project's directory, so its files would
+  <!-- The test and generator projects live under this project's directory, so their files would
        otherwise be swept into the main (WPF) project's default globs. Exclude them. -->
   <ItemGroup>
     <Compile Remove="NtfyDesktop.Tests\**\*.cs" />
@@ -126,6 +136,12 @@
     <Page Remove="NtfyDesktop.Tests\**\*" />
     <Resource Remove="NtfyDesktop.Tests\**\*" />
     <EmbeddedResource Remove="NtfyDesktop.Tests\**\*" />
+
+    <Compile Remove="NtfyDesktop.Localization.Generator\**\*.cs" />
+    <None Remove="NtfyDesktop.Localization.Generator\**\*" />
+    <Page Remove="NtfyDesktop.Localization.Generator\**\*" />
+    <Resource Remove="NtfyDesktop.Localization.Generator\**\*" />
+    <EmbeddedResource Remove="NtfyDesktop.Localization.Generator\**\*" />
   </ItemGroup>
 
   <ItemGroup>

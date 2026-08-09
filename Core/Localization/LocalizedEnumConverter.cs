@@ -23,7 +23,7 @@ public sealed class LocalizedEnumConverter : IValueConverter
     internal static string Label(object? value, string? nullKey) =>
         value is null
             ? (nullKey is null ? string.Empty : Loc.T(nullKey))
-            : Loc.T($"enum.{value.GetType().Name}.{value}");
+            : Loc.T($"Enum.{value.GetType().Name}.{value}");
 }
 
 /// <summary>

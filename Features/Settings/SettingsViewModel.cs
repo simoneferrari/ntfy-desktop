@@ -102,19 +102,20 @@ public sealed partial class SettingsViewModel : ObservableObject
     // ===== Updates (manual check — transient, not part of the saved form) =====
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateStatus))]
-    private string _updateStatus = "";
+    private LocalizedText _updateStatus = LocalizedText.None;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCheckUpdate))]
     private bool _isCheckingUpdate;
 
-    public bool HasUpdateStatus => UpdateStatus.Length > 0;
+    public bool HasUpdateStatus => !UpdateStatus.IsEmpty;
     public bool CanCheckUpdate => !IsCheckingUpdate;
 
     // Carries the full SemVer including any pre-release suffix (e.g. 0.7.0-dev.1),
     // resolved once by AppVersion.
     public string CurrentVersion => AppVersion.Current;
-    public string CurrentVersionText => Loc.T("settings.checkNow.currentVersion", CurrentVersion);
+    public LocalizedText CurrentVersionText =>
+        LocalizedText.Of(LocKeys.Settings.CheckNow.CurrentVersion, CurrentVersion);
 
     // ===== Update channel (immediate action, not part of the saved form) =====
     // Whether the channel selector is meaningful — only on a Velopack install (hidden
@@ -131,18 +132,21 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string TargetChannel =>
         InstalledChannel == UpdateChannels.Stable ? UpdateChannels.Dev : UpdateChannels.Stable;
 
-    public string SwitchButtonText => Loc.T("settings.channel.switchButton", TargetChannel);
-    public string RevertButtonText => Loc.T("settings.channel.revertButton", InstalledChannel);
+    public LocalizedText SwitchButtonText =>
+        LocalizedText.Of(LocKeys.Settings.Channel.SwitchButton, TargetChannel);
 
-    public string ChannelStatusText
+    public LocalizedText RevertButtonText =>
+        LocalizedText.Of(LocKeys.Settings.Channel.RevertButton, InstalledChannel);
+
+    public LocalizedText ChannelStatusText
     {
         get
         {
             if (IsChannelSwitchPending)
-                return Loc.T("settings.channel.pending", SelectedChannel);
+                return LocalizedText.Of(LocKeys.Settings.Channel.Pending, SelectedChannel);
             return InstalledChannel == UpdateChannels.Dev
-                ? Loc.T("settings.channel.onDev")
-                : Loc.T("settings.channel.onStable");
+                ? LocKeys.Settings.Channel.OnDev
+                : LocKeys.Settings.Channel.OnStable;
         }
     }
 
@@ -157,17 +161,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _providers = providers;
         _modelCatalog = modelCatalog;
 
-        // Several of this VM's strings are computed once (version line, channel copy, the last
-        // update-check result), so they don't re-translate through bindings — re-raise them.
-        LocalizationManager.Instance.LanguageChanged += OnLanguageChanged;
-
         Load();
-    }
-
-    private void OnLanguageChanged()
-    {
-        OnPropertyChanged(nameof(CurrentVersionText));
-        RefreshChannel();
     }
 
     public void Load()
@@ -227,10 +221,14 @@ public sealed partial class SettingsViewModel : ObservableObject
             Languages.Clear();
             Languages.Add(new LanguageOption(
                 AppLanguages.Auto,
-                Loc.T("settings.language.auto", AppLanguages.Detect(localization.Available).NativeName)));
+                Loc.T(LocKeys.Settings.Language.Auto, AppLanguages.Detect(localization.Available).NativeName)));
 
             foreach (var language in localization.Available)
-                Languages.Add(new LanguageOption(language.Code, language.NativeName));
+                Languages.Add(new LanguageOption(
+                    language.Code,
+                    language.Reviewed
+                        ? language.NativeName
+                        : Loc.T(LocKeys.Settings.Language.Unreviewed, language.NativeName)));
 
             SelectedLanguage = Languages.FirstOrDefault(o =>
                 string.Equals(o.Code, localization.Selection, StringComparison.OrdinalIgnoreCase))
@@ -463,15 +461,16 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = Loc.T("settings.update.checking");
+        UpdateStatus = LocKeys.Settings.Update.Checking;
         try
         {
             UpdateStatus = await _updates.CheckAsync() switch
             {
-                UpdateCheckResult.UpdateAvailable => Loc.T("settings.update.available", _updates.PendingVersion ?? string.Empty),
-                UpdateCheckResult.UpToDate        => Loc.T("settings.update.upToDate"),
-                UpdateCheckResult.Failed          => Loc.T("settings.update.failed"),
-                _                                 => Loc.T("settings.update.unsupported"),
+                UpdateCheckResult.UpdateAvailable =>
+                    LocalizedText.Of(LocKeys.Settings.Update.Available, _updates.PendingVersion ?? string.Empty),
+                UpdateCheckResult.UpToDate => LocKeys.Settings.Update.UpToDate,
+                UpdateCheckResult.Failed   => LocKeys.Settings.Update.Failed,
+                _                          => LocKeys.Settings.Update.Unsupported,
             };
         }
         finally
@@ -489,13 +488,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = Loc.T("settings.update.checking");
+        UpdateStatus = LocKeys.Settings.Update.Checking;
         try
         {
             await _updates.SetChannelAsync(channel);
             UpdateStatus = _updates.IsUpdatePending
-                ? Loc.T("settings.update.availableOnChannel", _updates.PendingVersion ?? string.Empty, channel)
-                : Loc.T("settings.update.latestOnChannel", channel);
+                ? LocalizedText.Of(LocKeys.Settings.Update.AvailableOnChannel, _updates.PendingVersion ?? string.Empty, channel)
+                : LocalizedText.Of(LocKeys.Settings.Update.LatestOnChannel, channel);
         }
         finally
         {

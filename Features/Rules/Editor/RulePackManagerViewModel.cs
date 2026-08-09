@@ -49,10 +49,10 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
     /// count exactly match what Apply commits.</summary>
     public IReadOnlyList<ScopeChoice> ScopeChoices { get; } =
     [
-        new(Loc.T("rules.scope.all"), int.MaxValue),
-        new(Loc.T("rules.scope.last", 1000), 1000),
-        new(Loc.T("rules.scope.last", 200), 200),
-        new(Loc.T("rules.scope.last", 50), 50),
+        new(Loc.T(LocKeys.Rules.Scope.All), int.MaxValue),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 1000), 1000),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 200), 200),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 50), 50),
     ];
     [ObservableProperty] private ScopeChoice? _selectedScope;
 
@@ -69,9 +69,9 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
         SelectedPack = Packs.FirstOrDefault();
 
         Topics.Clear();
-        Topics.Add(new TopicScope(null, Loc.T("nav.allTopics")));
+        Topics.Add(new TopicScope(null, Loc.T(LocKeys.Nav.AllTopics)));
         TopicOptions.Clear();
-        TopicOptions.Add(new TopicOption("", Loc.T("rules.anyTopic")));
+        TopicOptions.Add(new TopicOption("", Loc.T(LocKeys.Rules.AnyTopic)));
         foreach (var t in _topics())
         {
             Topics.Add(new TopicScope(t.Id, t.Display));
@@ -83,7 +83,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
 
     public void NewBlankPack()
     {
-        var pack = new PackViewModel { Name = Loc.T("rules.newPack"), FilePath = null };
+        var pack = new PackViewModel { Name = Loc.T(LocKeys.Rules.NewPack), FilePath = null };
         Packs.Add(pack);
         SelectedPack = pack;
     }
@@ -126,7 +126,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
     public bool Save()
     {
         foreach (var p in Packs)
-            if (!p.TryValidate(out var err)) { ErrorText = Loc.T("rules.error.inPack", p.Name, err); StatusText = ""; return false; }
+            if (!p.TryValidate(out var err)) { ErrorText = Loc.T(LocKeys.Rules.Error.InPack, p.Name, err); StatusText = ""; return false; }
 
         foreach (var p in Packs)
         {
@@ -135,7 +135,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
             else p.FilePath = _store.Save(p.Name, json);
         }
         ErrorText = "";
-        FlashStatus(Loc.Plural("rules.saved", Packs.Count));
+        FlashStatus(Loc.T(LocKeys.Rules.Saved, Packs.Count));
         return true;
     }
 

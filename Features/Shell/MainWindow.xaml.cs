@@ -684,7 +684,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -692,10 +692,10 @@ public partial class MainWindow
     {
         var box = new Wpf.Ui.Controls.MessageBox
         {
-            Title = Loc.T("topics.noServer.title"),
-            Content = Loc.T("topics.noServer.body"),
-            PrimaryButtonText = Loc.T("topics.noServer.openSettings"),
-            CloseButtonText = Loc.T("common.cancel")
+            Title = Loc.T(LocKeys.Topics.NoServer.Title),
+            Content = Loc.T(LocKeys.Topics.NoServer.Body),
+            PrimaryButtonText = Loc.T(LocKeys.Topics.NoServer.OpenSettings),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel)
         };
 
         var result = await box.ShowDialogAsync();
@@ -725,7 +725,7 @@ public partial class MainWindow
 
         var markAllRead = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.markAllRead"),
+            Header = Loc.T(LocKeys.Topics.MarkAllRead),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Checkmark24, FontSize = 14 },
             IsEnabled = _unread.Total > 0,
         };
@@ -747,7 +747,7 @@ public partial class MainWindow
         // paused — the global flag overrides per-topic state.
         var pauseItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T(isTopicSpecificallyPaused ? "notifications.resume" : "notifications.pause"),
+            Header = Loc.T(isTopicSpecificallyPaused ? LocKeys.Notifications.Resume : LocKeys.Notifications.Pause),
             Icon = new SymbolIcon
             {
                 Symbol = isTopicSpecificallyPaused ? SymbolRegular.Play24 : SymbolRegular.Pause24,
@@ -755,7 +755,7 @@ public partial class MainWindow
                 FontSize = 14,
             },
             IsEnabled = !globallyPaused,
-            ToolTip = globallyPaused ? Loc.T("topics.pausedGlobally") : null,
+            ToolTip = globallyPaused ? Loc.T(LocKeys.Topics.PausedGlobally) : null,
         };
         pauseItem.Click += (_, _) =>
         {
@@ -767,7 +767,7 @@ public partial class MainWindow
         // there's no live socket to reconnect).
         var reconnectItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("common.reconnect"),
+            Header = Loc.T(LocKeys.Common.Reconnect),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowSync24, FontSize = 14 },
             IsEnabled = isEnabled,
         };
@@ -777,7 +777,7 @@ public partial class MainWindow
         // it back up. Same persistence path as the editor dialog.
         var enableItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T(isEnabled ? "topics.disable" : "topics.enable"),
+            Header = Loc.T(isEnabled ? LocKeys.Topics.Disable : LocKeys.Topics.Enable),
             Icon = new SymbolIcon
             {
                 Symbol = isEnabled ? SymbolRegular.Prohibited24 : SymbolRegular.CheckmarkCircle24,
@@ -789,7 +789,7 @@ public partial class MainWindow
         // Mark this topic's messages read. Disabled when it has no unread.
         var markReadItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.markAsRead"),
+            Header = Loc.T(LocKeys.Topics.MarkAsRead),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Checkmark24, FontSize = 14 },
             IsEnabled = _unread.CountFor(topicId) > 0,
         };
@@ -797,7 +797,7 @@ public partial class MainWindow
 
         var editItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("common.edit"),
+            Header = Loc.T(LocKeys.Common.Edit),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Edit24, FontSize = 14 },
         };
         editItem.Click += (_, _) =>
@@ -810,13 +810,13 @@ public partial class MainWindow
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
+                MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
             }
         };
 
         var draftRulesItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.draftRules"),
+            Header = Loc.T(LocKeys.Topics.DraftRules),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Sparkle24, FontSize = 14 },
         };
         draftRulesItem.Click += (_, _) =>
@@ -829,13 +829,13 @@ public partial class MainWindow
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Loc.T("app.error.unexpected", ex.Message));
+                MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
             }
         };
 
         var moveUp = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.moveUp"),
+            Header = Loc.T(LocKeys.Topics.MoveUp),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowUp24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveTopicWithinGroup(topic, -1),
         };
@@ -843,7 +843,7 @@ public partial class MainWindow
 
         var moveDown = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.moveDown"),
+            Header = Loc.T(LocKeys.Topics.MoveDown),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowDown24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveTopicWithinGroup(topic, +1),
         };
@@ -853,7 +853,7 @@ public partial class MainWindow
 
         var removeItem = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("common.remove"),
+            Header = Loc.T(LocKeys.Common.Remove),
             Icon = new SymbolIcon { Symbol = SymbolRegular.Delete24, FontSize = 14 },
         };
         removeItem.Click += async (_, _) => await RemoveTopicWithPromptAsync(topic);
@@ -885,7 +885,7 @@ public partial class MainWindow
 
         var root = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.moveToGroup"),
+            Header = Loc.T(LocKeys.Topics.MoveToGroup),
             Icon = new SymbolIcon { Symbol = SymbolRegular.FolderArrowRight24, FontSize = 14 },
         };
 
@@ -905,7 +905,7 @@ public partial class MainWindow
 
         var ungrouped = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.ungrouped"),
+            Header = Loc.T(LocKeys.Topics.Ungrouped),
             IsChecked = current.Length == 0,
         };
         ungrouped.Click += (_, _) => _topics.Arrangement.MoveTopicToGroup(topic, null);
@@ -921,7 +921,7 @@ public partial class MainWindow
 
         var up = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.moveUp"),
+            Header = Loc.T(LocKeys.Topics.MoveUp),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowUp24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveGroup(groupName, -1),
         };
@@ -929,7 +929,7 @@ public partial class MainWindow
 
         var down = new System.Windows.Controls.MenuItem
         {
-            Header = Loc.T("topics.moveDown"),
+            Header = Loc.T(LocKeys.Topics.MoveDown),
             Icon = new SymbolIcon { Symbol = SymbolRegular.ArrowDown24, FontSize = 14 },
             IsEnabled = _topics.Arrangement.CanMoveGroup(groupName, +1),
         };
@@ -946,11 +946,11 @@ public partial class MainWindow
     {
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = Loc.T("topics.remove.title"),
-            Content = Loc.T("topics.remove.body", topic.EffectiveDisplayName),
-            PrimaryButtonText = Loc.T("history.keep"),
-            SecondaryButtonText = Loc.T("history.delete"),
-            CloseButtonText = Loc.T("common.cancel"),
+            Title = Loc.T(LocKeys.Topics.Remove.Title),
+            Content = Loc.T(LocKeys.Topics.Remove.Body, topic.EffectiveDisplayName),
+            PrimaryButtonText = Loc.T(LocKeys.History.Keep),
+            SecondaryButtonText = Loc.T(LocKeys.History.Delete),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
 
         bool deleteHistory;
@@ -1083,11 +1083,11 @@ public partial class MainWindow
     {
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = Loc.T("settings.unsavedPrompt.title"),
-            Content = Loc.T("settings.unsavedPrompt.body"),
-            PrimaryButtonText = Loc.T("common.save"),
-            SecondaryButtonText = Loc.T("common.discard"),
-            CloseButtonText = Loc.T("common.cancel"),
+            Title = Loc.T(LocKeys.Settings.UnsavedPrompt.Title),
+            Content = Loc.T(LocKeys.Settings.UnsavedPrompt.Body),
+            PrimaryButtonText = Loc.T(LocKeys.Common.Save),
+            SecondaryButtonText = Loc.T(LocKeys.Common.Discard),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
 
         var result = await dialog.ShowDialogAsync();

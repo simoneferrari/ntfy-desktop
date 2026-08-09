@@ -76,10 +76,10 @@ internal sealed class TrayIconHost : IDisposable
     {
         var (file, statusKey) = _lastConnection switch
         {
-            ConnectionStatus.Connected    => ("tray-connected.ico",    "tray.status.connected"),
-            ConnectionStatus.Degraded     => ("tray-degraded.ico",     "tray.status.reconnecting"),
-            ConnectionStatus.Disconnected => ("tray-disconnected.ico", "tray.status.disconnected"),
-            _                             => ("tray-disconnected.ico", "status.unknown"),
+            ConnectionStatus.Connected    => ("tray-connected.ico",    LocKeys.Tray.Status.Connected),
+            ConnectionStatus.Degraded     => ("tray-degraded.ico",     LocKeys.Tray.Status.Reconnecting),
+            ConnectionStatus.Disconnected => ("tray-disconnected.ico", LocKeys.Tray.Status.Disconnected),
+            _                             => ("tray-disconnected.ico", LocKeys.Status.Unknown),
         };
 
         // Fresh icon each time; dispose the one we previously handed off.
@@ -92,15 +92,15 @@ internal sealed class TrayIconHost : IDisposable
         // naturally instead of being forced into the English "a, b, c" shape.
         var state = Loc.T(statusKey);
         if (_lastNotifications == NotificationStatus.Paused)
-            state = Loc.T("tray.tooltip.paused", state);
+            state = Loc.T(LocKeys.Tray.Tooltip.Paused, state);
         if (_lastUnread > 0)
-            state = Loc.Plural("tray.tooltip.unread", _lastUnread, state);
+            state = Loc.T(LocKeys.Tray.Tooltip.Unread, _lastUnread, state);
 
-        _icon.ToolTipText = Loc.T("tray.tooltip", App.NAME, state);
+        _icon.ToolTipText = Loc.T(LocKeys.Tray.Tooltip.Text, App.NAME, state);
 
         _pauseItem.Header = Loc.T(_lastNotifications == NotificationStatus.Paused
-            ? "notifications.resume"
-            : "notifications.pause");
+            ? LocKeys.Notifications.Resume
+            : LocKeys.Notifications.Pause);
     }
 
     private static System.Drawing.Icon LoadIcon(string fileName)
@@ -115,27 +115,27 @@ internal sealed class TrayIconHost : IDisposable
     {
         _pauseItem = new MenuItem
         {
-            Header = Loc.T("notifications.pause"),
+            Header = Loc.T(LocKeys.Notifications.Pause),
             Command = new RelayCommand(app.TogglePause),
         };
 
         var menu = new ContextMenu { FlowDirection = LocalizationManager.Instance.FlowDirection };
-        menu.Items.Add(new MenuItem { Header = Loc.T("tray.show"), Command = new RelayCommand(app.ShowMainWindow) });
+        menu.Items.Add(new MenuItem { Header = Loc.T(LocKeys.Tray.Show), Command = new RelayCommand(app.ShowMainWindow) });
         menu.Items.Add(new Separator());
         menu.Items.Add(_pauseItem);
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = Loc.T("connections.disconnectAll"), Command = new RelayCommand(app.DisconnectAllConnections) });
-        menu.Items.Add(new MenuItem { Header = Loc.T("connections.reconnectAll"),  Command = new RelayCommand(app.ReconnectAllConnections) });
+        menu.Items.Add(new MenuItem { Header = Loc.T(LocKeys.Connections.DisconnectAll), Command = new RelayCommand(app.DisconnectAllConnections) });
+        menu.Items.Add(new MenuItem { Header = Loc.T(LocKeys.Connections.ReconnectAll),  Command = new RelayCommand(app.ReconnectAllConnections) });
 
         // Manual update check — only when auto-update is operative (a Velopack install).
         if (app.UpdatesSupported)
         {
             menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = Loc.T("settings.checkNow.button"), Command = new RelayCommand(app.CheckForUpdates) });
+            menu.Items.Add(new MenuItem { Header = Loc.T(LocKeys.Settings.CheckNow.Button), Command = new RelayCommand(app.CheckForUpdates) });
         }
 
         menu.Items.Add(new Separator());
-        menu.Items.Add(new MenuItem { Header = Loc.T("tray.quit"), Command = new RelayCommand(app.QuitApp) });
+        menu.Items.Add(new MenuItem { Header = Loc.T(LocKeys.Tray.Quit), Command = new RelayCommand(app.QuitApp) });
         return menu;
     }
 

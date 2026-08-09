@@ -46,7 +46,7 @@ public sealed class BackfillSummaryNotifier(AppSettings settings, ToastNotifier 
 
         var total = batch.Values.Sum();
         var topics = batch
-            .Select(kv => (Label: settings.GetTopicById(kv.Key)?.EffectiveDisplayName ?? Loc.T("toast.backfill.unknownTopic"), Count: kv.Value))
+            .Select(kv => (Label: settings.GetTopicById(kv.Key)?.EffectiveDisplayName ?? Loc.T(LocKeys.Toast.Backfill.UnknownTopic), Count: kv.Value))
             .OrderByDescending(t => t.Count)
             .ToList();
 

@@ -25,12 +25,12 @@
         <ui:TitleBar Grid.Row="0" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
 
         <StackPanel Grid.Row="1" Margin="24,8,24,24">
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr serverEditor.name}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Name}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="{loc:Tr serverEditor.namePlaceholder}"
+                        PlaceholderText="{loc:Tr ServerEditor.NamePlaceholder}"
                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr serverEditor.url}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Url}" />
             <ui:TextBox Margin="0,4,0,2"
                         PlaceholderText="https://ntfy.sh"
                         Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" />
@@ -41,13 +41,13 @@
                           Text="{Binding UrlError}"
                           Visibility="{Binding HasUrlError, Converter={StaticResource BoolToVis}}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr serverEditor.auth}" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Auth}" />
             <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-                <RadioButton Content="{loc:Tr serverEditor.authToken}"
+                <RadioButton Content="{loc:Tr ServerEditor.AuthToken}"
                              GroupName="Auth"
                              Margin="0,0,16,0"
                              IsChecked="{Binding UseToken}" />
-                <RadioButton Content="{loc:Tr serverEditor.authPassword}"
+                <RadioButton Content="{loc:Tr ServerEditor.AuthPassword}"
                              GroupName="Auth"
                              IsChecked="{Binding UsePassword}" />
             </StackPanel>
@@ -57,14 +57,14 @@
                 <ui:TextBlock Margin="0,0,0,4"
                               FontTypography="Caption"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                              Text="{loc:Tr serverEditor.tokenHint}" />
+                              Text="{loc:Tr ServerEditor.TokenHint}" />
                 <PasswordBox x:Name="TokenBox" PasswordChanged="OnTokenChanged" />
             </StackPanel>
 
             <!-- Username & password (HTTP Basic) -->
             <StackPanel Visibility="{Binding UsePassword, Converter={StaticResource BoolToVis}}">
                 <ui:TextBox Margin="0,0,0,8"
-                            PlaceholderText="{loc:Tr serverEditor.username}"
+                            PlaceholderText="{loc:Tr ServerEditor.Username}"
                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
                 <PasswordBox x:Name="PasswordInput" PasswordChanged="OnPasswordChanged" />
             </StackPanel>
@@ -73,19 +73,19 @@
                           TextWrapping="Wrap"
                           FontTypography="Caption"
                           Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                          Text="{loc:Tr serverEditor.insecureWarning}"
+                          Text="{loc:Tr ServerEditor.InsecureWarning}"
                           Visibility="{Binding HasInsecureCredentialsWarning, Converter={StaticResource BoolToVis}}" />
 
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         Margin="0,24,0,0">
                 <ui:Button Appearance="Secondary"
-                           Content="{loc:Tr common.cancel}"
+                           Content="{loc:Tr Common.Cancel}"
                            Width="100"
                            Margin="0,0,8,0"
                            Click="OnCancelClicked" />
                 <ui:Button Appearance="Primary"
-                           Content="{loc:Tr common.save}"
+                           Content="{loc:Tr Common.Save}"
                            Width="100"
                            Click="OnSaveClicked" />
             </StackPanel>

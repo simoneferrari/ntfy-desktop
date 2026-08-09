@@ -14,17 +14,17 @@ public static class Loc
     /// <summary>The string for <paramref name="key"/> in the active language.</summary>
     public static string T(string key) => LocalizationManager.Instance.Get(key);
 
-    /// <summary>The string for <paramref name="key"/> with positional arguments substituted.</summary>
+    /// <summary>
+    /// The string for <paramref name="key"/> with its ICU placeholders filled. Counts go through
+    /// the same call — the plural forms live inside the message, not in separate keys, so a
+    /// language that needs three forms is the translator's problem to solve rather than the
+    /// call site's.
+    /// </summary>
     public static string T(string key, params object?[] args) =>
         LocalizationManager.Instance.Format(key, args);
-
-    /// <summary>The correct plural form of <paramref name="key"/> for <paramref name="count"/>,
-    /// which is substituted as <c>{0}</c>.</summary>
-    public static string Plural(string key, int count, params object?[] args) =>
-        LocalizationManager.Instance.Plural(key, count, args);
 
     /// <summary>The label for an enum value, e.g. <c>enum.Priority.Urgent</c>. Keeps every
     /// enum-to-text mapping in the translation files instead of scattered switch expressions.</summary>
     public static string Enum<TEnum>(TEnum value) where TEnum : struct, System.Enum =>
-        T($"enum.{typeof(TEnum).Name}.{value}");
+        T($"Enum.{typeof(TEnum).Name}.{value}");
 }
