@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 
 namespace NtfyDesktop.Features.Settings.Dialogs;
 
@@ -53,9 +54,9 @@ public sealed partial class ServerEditorViewModel : ObservableObject
         get
         {
             var s = Url?.Trim() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(s))                     return "Server URL is required.";
-            if (!Uri.TryCreate(s, UriKind.Absolute, out var uri)) return "Not a valid URL.";
-            if (uri.Scheme != "http" && uri.Scheme != "https")    return "URL must use http or https.";
+            if (string.IsNullOrWhiteSpace(s))                     return Loc.T(LocKeys.ServerEditor.Error.UrlRequired);
+            if (!Uri.TryCreate(s, UriKind.Absolute, out var uri)) return Loc.T(LocKeys.ServerEditor.Error.UrlInvalid);
+            if (uri.Scheme != "http" && uri.Scheme != "https")    return Loc.T(LocKeys.ServerEditor.Error.UrlScheme);
             return null;
         }
     }

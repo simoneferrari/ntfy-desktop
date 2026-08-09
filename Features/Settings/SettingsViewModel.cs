@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Connections;
@@ -32,6 +33,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         nameof(IsDirty),
         nameof(CanSave),
         nameof(DefaultServerId),
+        // Language applies and persists on selection, like server CRUD — not via Save.
+        nameof(SelectedLanguage),
         // AI key is persisted on Save like a secret, not snapshot-dirty-tracked; model
         // list + fetch state are transient UI.
         nameof(AiApiKey),
@@ -53,6 +56,15 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     // ===== Servers (immediate-persist) =====
     public ObservableCollection<ServerRowVm> Servers { get; } = new();
+
+    // ===== Language (immediate-apply) =====
+    public ObservableCollection<LanguageOption> Languages { get; } = new();
+
+    [ObservableProperty] private LanguageOption? _selectedLanguage;
+
+    // Guards the rebuild of the language list that follows a switch (its labels are themselves
+    // translated), so replacing the items doesn't re-enter the change handler.
+    private bool _switchingLanguage;
 
     [ObservableProperty] private Guid _defaultServerId;
 
@@ -90,19 +102,20 @@ public sealed partial class SettingsViewModel : ObservableObject
     // ===== Updates (manual check — transient, not part of the saved form) =====
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateStatus))]
-    private string _updateStatus = "";
+    private LocalizedText _updateStatus = LocalizedText.None;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCheckUpdate))]
     private bool _isCheckingUpdate;
 
-    public bool HasUpdateStatus => UpdateStatus.Length > 0;
+    public bool HasUpdateStatus => !UpdateStatus.IsEmpty;
     public bool CanCheckUpdate => !IsCheckingUpdate;
 
     // Carries the full SemVer including any pre-release suffix (e.g. 0.7.0-dev.1),
     // resolved once by AppVersion.
     public string CurrentVersion => AppVersion.Current;
-    public string CurrentVersionText => $"You're running version {CurrentVersion}.";
+    public LocalizedText CurrentVersionText =>
+        LocalizedText.Of(LocKeys.Settings.CheckNow.CurrentVersion, CurrentVersion);
 
     // ===== Update channel (immediate action, not part of the saved form) =====
     // Whether the channel selector is meaningful — only on a Velopack install (hidden
@@ -119,19 +132,21 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string TargetChannel =>
         InstalledChannel == UpdateChannels.Stable ? UpdateChannels.Dev : UpdateChannels.Stable;
 
-    public string SwitchButtonText => $"Switch to {TargetChannel} channel";
-    public string RevertButtonText => $"Stay on {InstalledChannel}";
+    public LocalizedText SwitchButtonText =>
+        LocalizedText.Of(LocKeys.Settings.Channel.SwitchButton, TargetChannel);
 
-    public string ChannelStatusText
+    public LocalizedText RevertButtonText =>
+        LocalizedText.Of(LocKeys.Settings.Channel.RevertButton, InstalledChannel);
+
+    public LocalizedText ChannelStatusText
     {
         get
         {
             if (IsChannelSwitchPending)
-                return $"Switching to the {SelectedChannel} channel — use the update banner to " +
-                       "apply it, or revert below.";
+                return LocalizedText.Of(LocKeys.Settings.Channel.Pending, SelectedChannel);
             return InstalledChannel == UpdateChannels.Dev
-                ? "You're on the dev channel — new features land here first, but builds may be less stable."
-                : "You're on the stable channel. Switch to dev to get new features early (they may be less stable).";
+                ? LocKeys.Settings.Channel.OnDev
+                : LocKeys.Settings.Channel.OnStable;
         }
     }
 
@@ -145,6 +160,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _updates = updates;
         _providers = providers;
         _modelCatalog = modelCatalog;
+
         Load();
     }
 
@@ -182,11 +198,60 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (!string.IsNullOrEmpty(AiModel)) AiModels.Add(AiModel);
 
         ReloadServers();
+        ReloadLanguages();
         RefreshChannel();
 
         _snapshot = TakeSnapshot();
         _loading = false;
         IsDirty = false;
+    }
+
+    /// <summary>
+    /// Rebuilds the language picker. The list is rebuilt rather than relabelled because the
+    /// "same as Windows" entry names the detected language, so its own text changes with the
+    /// language — and because a user-supplied translation can appear or disappear between loads.
+    /// </summary>
+    private void ReloadLanguages()
+    {
+        var localization = LocalizationManager.Instance;
+
+        _switchingLanguage = true;
+        try
+        {
+            Languages.Clear();
+            Languages.Add(new LanguageOption(
+                AppLanguages.Auto,
+                Loc.T(LocKeys.Settings.Language.Auto, AppLanguages.Detect(localization.Available).NativeName)));
+
+            foreach (var language in localization.Available)
+                Languages.Add(new LanguageOption(
+                    language.Code,
+                    language.Reviewed
+                        ? language.NativeName
+                        : Loc.T(LocKeys.Settings.Language.Unreviewed, language.NativeName)));
+
+            SelectedLanguage = Languages.FirstOrDefault(o =>
+                string.Equals(o.Code, localization.Selection, StringComparison.OrdinalIgnoreCase))
+                ?? Languages[0];
+        }
+        finally
+        {
+            _switchingLanguage = false;
+        }
+    }
+
+    // Applies immediately and persists on its own (see the note on the Settings page): a
+    // language you have to press Save to see reads as a broken control.
+    partial void OnSelectedLanguageChanged(LanguageOption? value)
+    {
+        if (_loading || _switchingLanguage || value is null) return;
+        if (string.Equals(value.Code, _settings.Language, StringComparison.Ordinal)) return;
+
+        _settings.Language = value.Code;
+        _settings.Save();
+
+        LocalizationManager.Instance.Apply(value.Code);
+        ReloadLanguages();
     }
 
     // Re-raise the computed channel getters (which read live off UpdateService) so the
@@ -396,15 +461,16 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = "Checking…";
+        UpdateStatus = LocKeys.Settings.Update.Checking;
         try
         {
             UpdateStatus = await _updates.CheckAsync() switch
             {
-                UpdateCheckResult.UpdateAvailable => $"Version {_updates.PendingVersion} is available — use the banner to install it.",
-                UpdateCheckResult.UpToDate        => "You're on the latest version.",
-                UpdateCheckResult.Failed          => "Couldn't check for updates. Please try again later.",
-                _                                 => "Automatic updates aren't available in this build.",
+                UpdateCheckResult.UpdateAvailable =>
+                    LocalizedText.Of(LocKeys.Settings.Update.Available, _updates.PendingVersion ?? string.Empty),
+                UpdateCheckResult.UpToDate => LocKeys.Settings.Update.UpToDate,
+                UpdateCheckResult.Failed   => LocKeys.Settings.Update.Failed,
+                _                          => LocKeys.Settings.Update.Unsupported,
             };
         }
         finally
@@ -422,13 +488,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = "Checking…";
+        UpdateStatus = LocKeys.Settings.Update.Checking;
         try
         {
             await _updates.SetChannelAsync(channel);
             UpdateStatus = _updates.IsUpdatePending
-                ? $"Version {_updates.PendingVersion} is available on the {channel} channel — use the banner to install it."
-                : $"You're on the latest {channel} version.";
+                ? LocalizedText.Of(LocKeys.Settings.Update.AvailableOnChannel, _updates.PendingVersion ?? string.Empty, channel)
+                : LocalizedText.Of(LocKeys.Settings.Update.LatestOnChannel, channel);
         }
         finally
         {
@@ -483,4 +549,8 @@ public sealed record ServerRowVm(ServerConfig Server, bool IsDefault)
     public string Name => Server.DisplayLabel;
     public string Url => Server.Url;
 }
+
+/// <summary>An entry in the language picker. <see cref="Code"/> is a language code, or
+/// <see cref="AppLanguages.Auto"/> (empty) for the "same as Windows" entry.</summary>
+public sealed record LanguageOption(string Code, string Label);
 

@@ -1,3 +1,4 @@
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Rules.Model;
 
 namespace NtfyDesktop.Features.Rules.Ai;
@@ -11,23 +12,22 @@ public static class PackSummarizer
 
         foreach (var r in pack.MatchRules)
             lines.Add(IsEmpty(r.When)
-                ? "⚠ Suppress EVERY message — this rule has no conditions and will hide everything (likely a mistake)."
-                : $"Suppress messages where {Describe(r.When)} (no toast, hidden from feed).");
+                ? Loc.T(LocKeys.Rules.Summary.SuppressEverything)
+                : Loc.T(LocKeys.Rules.Summary.Suppress, Describe(r.When)));
 
         foreach (var r in pack.CorrelateRules)
         {
             var warn = SameMatcher(r.Open, r.Close)
-                ? "⚠ Open and close match the same messages — this can never pair. "
+                ? Loc.T(LocKeys.Rules.Summary.PairWarning)
                 : string.Empty;
-            lines.Add($"{warn}Pair: open when {Describe(r.Open)}, close when {Describe(r.Close)}, " +
-                      $"matched by the key from the {r.Key.From.ToString().ToLowerInvariant()}; " +
-                      "both toast, then fold out of the feed.");
+            lines.Add(Loc.T(LocKeys.Rules.Summary.Pair,
+                warn, Describe(r.Open), Describe(r.Close), Loc.T($"Rules.Summary.KeyFrom.{r.Key.From}")));
         }
 
         foreach (var r in pack.ExpectRules)
-            lines.Add($"Alert ({r.OnAbsence.Title}) if no message where {Describe(r.When)} " +
-                      $"arrives within {(int)r.Every.TotalHours}h (+{(int)r.Grace.TotalMinutes}m grace)" +
-                      (r.OnRecovery is null ? "." : "; notify on recovery."));
+            lines.Add(Loc.T(LocKeys.Rules.Summary.Expect,
+                r.OnAbsence.Title, Describe(r.When), (int)r.Every.TotalHours, (int)r.Grace.TotalMinutes,
+                Loc.T(r.OnRecovery is null ? LocKeys.Rules.Summary.ExpectEnd : LocKeys.Rules.Summary.ExpectEndRecovery)));
 
         return lines;
     }
@@ -45,11 +45,13 @@ public static class PackSummarizer
     private static string Describe(Matcher m)
     {
         var parts = new List<string>();
-        if (m.Topic is not null) parts.Add($"topic = {m.Topic}");
-        if (m.MinPriority is { } p) parts.Add($"priority ≥ {p}");
-        if (m.TitleRegex is not null) parts.Add($"title ~ /{m.TitleRegex}/");
-        if (m.BodyRegex is not null) parts.Add($"body ~ /{m.BodyRegex}/");
-        if (m.Tag is not null) parts.Add($"tagged '{m.Tag}'");
-        return parts.Count == 0 ? "any message" : string.Join(" and ", parts);
+        if (m.Topic is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Topic, m.Topic));
+        if (m.MinPriority is { } p) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Priority, Loc.Enum(p)));
+        if (m.TitleRegex is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Title, m.TitleRegex));
+        if (m.BodyRegex is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Body, m.BodyRegex));
+        if (m.Tag is not null) parts.Add(Loc.T(LocKeys.Rules.Summary.Desc.Tag, m.Tag));
+        return parts.Count == 0
+            ? Loc.T(LocKeys.Rules.Summary.Desc.Any)
+            : string.Join(Loc.T(LocKeys.Rules.Summary.Desc.And), parts);
     }
 }

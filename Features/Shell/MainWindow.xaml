@@ -1,4 +1,4 @@
-<ui:FluentWindow x:Class="NtfyDesktop.Features.Shell.MainWindow"
+﻿<ui:FluentWindow x:Class="NtfyDesktop.Features.Shell.MainWindow"
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -6,6 +6,7 @@
                  xmlns:feed="clr-namespace:NtfyDesktop.Features.Feed"
                  xmlns:views="clr-namespace:NtfyDesktop.Features.Settings"
                  xmlns:converters="clr-namespace:NtfyDesktop.Features.Shell.Converters"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
                  Title="ntfy Desktop"
                  Icon="pack://application:,,,/assets/app.ico"
                  Width="1000"
@@ -50,7 +51,7 @@
                              Fill="{Binding ConnectionStatus, Converter={StaticResource StatusBrush}}"
                              VerticalAlignment="Center" />
                     <TextBlock Margin="8,0,0,0"
-                               Text="{Binding ConnectionStatusText}"
+                               Text="{loc:TrBind ConnectionStatusText}"
                                VerticalAlignment="Center"
                                Opacity="0.8" />
 
@@ -60,7 +61,7 @@
                          redundant controls for the same action. -->
                     <ui:Button Margin="16,0,0,0"
                                Appearance="Secondary"
-                               Content="{Binding PauseButtonLabel}"
+                               Content="{loc:TrBind PauseButtonLabel}"
                                VerticalAlignment="Center"
                                Command="{Binding TogglePauseCommand}"
                                Visibility="{Binding ShowPauseButton, Converter={StaticResource BoolToVis}}">
@@ -94,10 +95,10 @@
                                VerticalAlignment="Center"
                                Margin="0,0,10,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding UpdateBannerText}" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{loc:TrBind UpdateBannerText}" />
                     <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                   FontTypography="Caption"
-                                  Text="{Binding UpdateBannerSubtext}" />
+                                  Text="{loc:TrBind UpdateBannerSubtext}" />
                     <!-- Determinate download progress, only while applying. Shows the
                          user a large update is actually moving rather than hung. -->
                     <ProgressBar Minimum="0" Maximum="100"
@@ -108,7 +109,7 @@
                 </StackPanel>
                 <ui:Button Grid.Column="2"
                            Appearance="Primary"
-                           Content="{Binding UpdateButtonLabel}"
+                           Content="{loc:TrBind UpdateButtonLabel}"
                            IsEnabled="{Binding CanApplyUpdate}"
                            VerticalAlignment="Center"
                            Command="{Binding ApplyUpdateCommand}">
@@ -142,14 +143,14 @@
                                VerticalAlignment="Center"
                                Margin="0,0,10,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="BodyStrong" Text="Notifications are paused" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{loc:Tr Main.Paused.Title}" />
                     <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                   FontTypography="Caption"
-                                  Text="Connections remain active and messages are still recorded — only toasts are suppressed." />
+                                  Text="{loc:Tr Main.Paused.Body}" />
                 </StackPanel>
                 <ui:Button Grid.Column="2"
                            Appearance="Primary"
-                           Content="Resume notifications"
+                           Content="{loc:Tr Notifications.Resume}"
                            VerticalAlignment="Center"
                            Command="{Binding TogglePauseCommand}">
                     <ui:Button.Icon>
@@ -170,7 +171,7 @@
                            SelectionChanged="OnNavigationSelectionChanged">
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem x:Name="AllTopicsItem"
-                                       Content="All topics"
+                                       Content="{loc:Tr Nav.AllTopics}"
                                        TargetPageType="{x:Type feed:FeedPage}"
                                        Tag="">
                     <ui:NavigationViewItem.Icon>
@@ -180,7 +181,7 @@
                 <!-- "Add topic" action item. No TargetPageType — Click handler
                      opens the editor dialog and restores the prior selection. -->
                 <ui:NavigationViewItem x:Name="AddTopicItem"
-                                       Content="Add topic"
+                                       Content="{loc:Tr Nav.AddTopic}"
                                        HorizontalContentAlignment="Right"
                                        Click="OnAddTopicNavClicked">
                     <ui:NavigationViewItem.Icon>
@@ -191,13 +192,13 @@
             </ui:NavigationView.MenuItems>
 
             <ui:NavigationView.FooterMenuItems>
-                <ui:NavigationViewItem Content="Connections"
+                <ui:NavigationViewItem Content="{loc:Tr Nav.Connections}"
                                        TargetPageType="{x:Type connections:ConnectionsPage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="PlugConnected24" />
                     </ui:NavigationViewItem.Icon>
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem Content="Settings"
+                <ui:NavigationViewItem Content="{loc:Tr Nav.Settings}"
                                        TargetPageType="{x:Type views:SettingsPage}">
                     <ui:NavigationViewItem.Icon>
                         <ui:SymbolIcon Symbol="Settings24" />

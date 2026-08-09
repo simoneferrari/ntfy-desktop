@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows.Data;
+using NtfyDesktop.Core.Localization;
 
 namespace NtfyDesktop.Features.Shell.Converters;
 
@@ -12,13 +13,30 @@ public sealed class RelativeTimeConverter : IValueConverter
 
         var delta = DateTimeOffset.Now - ts;
 
-        if (delta.TotalSeconds < 60) return "just now";
-        if (delta.TotalMinutes < 60) return $"{(int)delta.TotalMinutes}m ago";
-        if (delta.TotalHours < 24)   return $"{(int)delta.TotalHours}h ago";
-        if (delta.TotalDays < 2)     return "yesterday";
-        if (delta.TotalDays < 7)     return $"{(int)delta.TotalDays}d ago";
+        // Counted units go through the plural lookup: English's "5m" collapses to one form, but
+        // most languages need the number to pick the wording.
+        if (delta.TotalSeconds < 60) return Loc.T(LocKeys.Time.JustNow);
+        if (delta.TotalMinutes < 60) return Loc.T(LocKeys.Time.MinutesAgo, (int)delta.TotalMinutes);
+        if (delta.TotalHours < 24)   return Loc.T(LocKeys.Time.HoursAgo, (int)delta.TotalHours);
+        if (delta.TotalDays < 2)     return Loc.T(LocKeys.Time.Yesterday);
+        if (delta.TotalDays < 7)     return Loc.T(LocKeys.Time.DaysAgo, (int)delta.TotalDays);
 
-        return ts.LocalDateTime.ToString("MMM d, yyyy", culture);
+        // Older entries fall back to an absolute date. The pattern is translatable (day/month
+        // order and separators differ), and it's formatted with the UI language's culture so
+        // the month name matches the rest of the row rather than the regional settings.
+        //
+        // A user-supplied translation can carry a pattern .NET rejects (an unclosed quote, a
+        // stray "%"), and ToString throws on it. Everything else on this path swallows bad input
+        // deliberately, and an exception out of a converter while the feed renders takes the
+        // whole window down, so a broken pattern falls back to the English one.
+        try
+        {
+            return ts.LocalDateTime.ToString(Loc.T(LocKeys.Time.AbsoluteFormat), CultureInfo.CurrentUICulture);
+        }
+        catch (FormatException)
+        {
+            return ts.LocalDateTime.ToString(Loc.Base(LocKeys.Time.AbsoluteFormat), CultureInfo.CurrentUICulture);
+        }
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

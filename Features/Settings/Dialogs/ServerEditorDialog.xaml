@@ -2,6 +2,7 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
                  Title="Server"
                  Width="460"
                  SizeToContent="Height"
@@ -24,12 +25,12 @@
         <ui:TitleBar Grid.Row="0" Title="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
 
         <StackPanel Grid.Row="1" Margin="24,8,24,24">
-            <ui:TextBlock FontTypography="Subtitle" Text="Name" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Name}" />
             <ui:TextBox Margin="0,4,0,16"
-                        PlaceholderText="e.g. Home, ntfy.sh"
+                        PlaceholderText="{loc:Tr ServerEditor.NamePlaceholder}"
                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="Server URL" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Url}" />
             <ui:TextBox Margin="0,4,0,2"
                         PlaceholderText="https://ntfy.sh"
                         Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" />
@@ -40,13 +41,13 @@
                           Text="{Binding UrlError}"
                           Visibility="{Binding HasUrlError, Converter={StaticResource BoolToVis}}" />
 
-            <ui:TextBlock FontTypography="Subtitle" Text="Authentication" />
+            <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr ServerEditor.Auth}" />
             <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
-                <RadioButton Content="Access token"
+                <RadioButton Content="{loc:Tr ServerEditor.AuthToken}"
                              GroupName="Auth"
                              Margin="0,0,16,0"
                              IsChecked="{Binding UseToken}" />
-                <RadioButton Content="Username &amp; password"
+                <RadioButton Content="{loc:Tr ServerEditor.AuthPassword}"
                              GroupName="Auth"
                              IsChecked="{Binding UsePassword}" />
             </StackPanel>
@@ -56,14 +57,14 @@
                 <ui:TextBlock Margin="0,0,0,4"
                               FontTypography="Caption"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                              Text="Optional bearer token for authenticated topics." />
+                              Text="{loc:Tr ServerEditor.TokenHint}" />
                 <PasswordBox x:Name="TokenBox" PasswordChanged="OnTokenChanged" />
             </StackPanel>
 
             <!-- Username & password (HTTP Basic) -->
             <StackPanel Visibility="{Binding UsePassword, Converter={StaticResource BoolToVis}}">
                 <ui:TextBox Margin="0,0,0,8"
-                            PlaceholderText="Username"
+                            PlaceholderText="{loc:Tr ServerEditor.Username}"
                             Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
                 <PasswordBox x:Name="PasswordInput" PasswordChanged="OnPasswordChanged" />
             </StackPanel>
@@ -72,19 +73,19 @@
                           TextWrapping="Wrap"
                           FontTypography="Caption"
                           Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                          Text="⚠ This server uses plain HTTP. Credentials will not be sent — switch to HTTPS for authentication."
+                          Text="{loc:Tr ServerEditor.InsecureWarning}"
                           Visibility="{Binding HasInsecureCredentialsWarning, Converter={StaticResource BoolToVis}}" />
 
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Right"
                         Margin="0,24,0,0">
                 <ui:Button Appearance="Secondary"
-                           Content="Cancel"
+                           Content="{loc:Tr Common.Cancel}"
                            Width="100"
                            Margin="0,0,8,0"
                            Click="OnCancelClicked" />
                 <ui:Button Appearance="Primary"
-                           Content="Save"
+                           Content="{loc:Tr Common.Save}"
                            Width="100"
                            Click="OnSaveClicked" />
             </StackPanel>

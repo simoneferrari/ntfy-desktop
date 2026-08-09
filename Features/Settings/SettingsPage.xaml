@@ -1,4 +1,4 @@
-<Page x:Class="NtfyDesktop.Features.Settings.SettingsPage"
+﻿<Page x:Class="NtfyDesktop.Features.Settings.SettingsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
@@ -6,6 +6,7 @@
       xmlns:domain="clr-namespace:NtfyDesktop.Domain"
       xmlns:settings="clr-namespace:NtfyDesktop.Features.Settings"
       xmlns:conv="clr-namespace:NtfyDesktop.Features.Shell.Converters"
+      xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
       ScrollViewer.CanContentScroll="False"
       Title="Settings">
 
@@ -51,10 +52,10 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <ui:TextBlock FontTypography="TitleLarge" Text="Settings" />
+                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Tr Settings.Title}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
-                              Text="Server, defaults, and topic subscriptions." />
+                              Text="{loc:Tr Settings.Subtitle}" />
             </StackPanel>
             <!-- Unsaved-changes pill: visible in the page header so users see it
                  without scrolling all the way down to the Save button. -->
@@ -66,7 +67,7 @@
                     Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}">
                 <ui:TextBlock FontTypography="Caption"
                               VerticalAlignment="Center"
-                              Text="• Unsaved changes" />
+                              Text="{loc:Tr Settings.Unsaved}" />
             </Border>
         </Grid>
 
@@ -79,10 +80,10 @@
             <StackPanel Background="Transparent">
 
                 <!-- ======================= SERVERS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Servers" Margin="0,12,0,4" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Servers.Title}" Margin="0,12,0,4" />
                 <ui:TextBlock Style="{StaticResource RowDescription}"
                               Margin="0,0,0,4"
-                              Text="ntfy servers you subscribe to. Each topic belongs to one server; new topics use the default." />
+                              Text="{loc:Tr Settings.Servers.Description}" />
 
                 <ItemsControl ItemsSource="{Binding Servers}">
                     <ItemsControl.ItemTemplate>
@@ -105,25 +106,25 @@
                                                     Visibility="{Binding IsDefault, Converter={StaticResource BoolToVis}}">
                                                 <ui:TextBlock FontTypography="Caption"
                                                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                              Text="Default" />
+                                                              Text="{loc:Tr Settings.Servers.DefaultBadge}" />
                                             </Border>
                                         </StackPanel>
                                         <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding Url}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                         <ui:Button Appearance="Secondary"
-                                                   Content="Set default"
+                                                   Content="{loc:Tr Settings.Servers.SetDefault}"
                                                    Margin="0,0,8,0"
                                                    Visibility="{Binding IsDefault, Converter={StaticResource InverseBoolToVis}}"
                                                    Command="{Binding DataContext.SetDefaultServerCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                    CommandParameter="{Binding Server}" />
                                         <ui:Button Appearance="Secondary"
-                                                   Content="Edit"
+                                                   Content="{loc:Tr Common.Edit}"
                                                    Margin="0,0,8,0"
                                                    Tag="{Binding Server}"
                                                    Click="OnEditServerClicked" />
                                         <ui:Button Appearance="Secondary"
-                                                   Content="Remove"
+                                                   Content="{loc:Tr Common.Remove}"
                                                    Tag="{Binding Server}"
                                                    Click="OnRemoveServerClicked" />
                                     </StackPanel>
@@ -134,13 +135,13 @@
                 </ItemsControl>
 
                 <ui:Button Appearance="Secondary"
-                           Content="Add server"
+                           Content="{loc:Tr Settings.Servers.Add}"
                            Margin="0,12,0,0"
                            Icon="{ui:SymbolIcon Add24}"
                            Click="OnAddServerClicked" />
 
                 <!-- ======================= DEFAULTS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Defaults" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Defaults.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -149,8 +150,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Minimum priority (global)" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Drop messages below this priority. Per-topic overrides take precedence." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.MinPriority.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.MinPriority.Description}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1"
                                   Width="160"
@@ -167,8 +168,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="History retention" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Older messages are pruned by the background sweep." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Retention.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Retention.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="120"
@@ -179,13 +180,13 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="days" />
+                                          Text="{loc:Tr Settings.Retention.Unit}" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- ======================= ATTACHMENTS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Attachments" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Attachments.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -194,8 +195,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Download attachments on arrival" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Cache each message's attachment as soon as it arrives, so it survives the server's short expiry. When off, attachments download on demand (files when opened, images when their feed is viewed)." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoDownload.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoDownload.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -211,8 +212,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Max size to auto-download" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Larger attachments aren't fetched automatically, but you can still open them on demand." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoDownloadMax.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoDownloadMax.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="160"
@@ -223,7 +224,7 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="MB" />
+                                          Text="{loc:Tr Common.Megabytes}" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -235,8 +236,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Attachment cache limit" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Total disk budget for cached attachments (auto-downloaded and opened). The least-recently-used files are removed when the limit is exceeded." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.CacheLimit.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.CacheLimit.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:NumberBox Width="160"
@@ -247,13 +248,13 @@
                             <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           Margin="8,0,0,0"
                                           VerticalAlignment="Center"
-                                          Text="MB" />
+                                          Text="{loc:Tr Common.Megabytes}" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <!-- ======================= NOTIFICATION RULES ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Notification rules" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Rules.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -262,8 +263,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Enable rule engine" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Master switch for noise suppression, problem/resolved folding, and heartbeat alerts. When off, every message passes through unchanged." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Rules.Enable.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Rules.Enable.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -278,8 +279,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="AI provider" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Used to draft rule packs from sample messages. Pick a preset or Custom; presets live in an editable providers.json in the app data folder." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.Provider.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.Provider.Description}" />
                         </StackPanel>
                         <ComboBox Grid.Column="1" Width="260" VerticalAlignment="Center"
                                   ItemsSource="{Binding AiProviders}"
@@ -294,8 +295,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Endpoint base URL" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="OpenAI-compatible base URL (e.g. https://api.openai.com/v1)." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.BaseUrl.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.BaseUrl.Description}" />
                         </StackPanel>
                         <ui:TextBox Grid.Column="1" Width="260" VerticalAlignment="Center"
                                     Text="{Binding AiBaseUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -309,8 +310,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="API key" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Stored encrypted on this machine (DPAPI), like the access token. Sent only to the endpoint above." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.ApiKey.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.ApiKey.Description}" />
                         </StackPanel>
                         <PasswordBox x:Name="AiKeyBox" Grid.Column="1" Width="260" VerticalAlignment="Center"
                                      PasswordChanged="OnAiKeyChanged" />
@@ -324,8 +325,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Model" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Fetched live from the provider — click Refresh after entering your key. You can also type a model id." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Ai.Model.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Ai.Model.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ComboBox Width="200" IsEditable="True"
@@ -333,7 +334,7 @@
                                       Text="{Binding AiModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <ui:Button Appearance="Secondary"
                                        Margin="8,0,0,0"
-                                       Content="Refresh"
+                                       Content="{loc:Tr Common.Refresh}"
                                        Command="{Binding RefreshModelsCommand}" />
                         </StackPanel>
                     </Grid>
@@ -346,20 +347,20 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Rule packs" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Browse, create, edit, enable/disable, preview and apply rule packs — or draft one with AI." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Rules.Packs.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Rules.Packs.Description}" />
                         </StackPanel>
                         <ui:Button Grid.Column="1"
                                    Appearance="Secondary"
                                    VerticalAlignment="Center"
                                    Icon="{ui:SymbolIcon Filter24}"
-                                   Content="Manage rule packs…"
+                                   Content="{loc:Tr Settings.Rules.Packs.Button}"
                                    Click="OnManagePacksClicked" />
                     </Grid>
                 </Border>
 
                 <!-- ======================= SYSTEM ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="System" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.System.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -368,8 +369,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Start with Windows" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Launch this app at sign-in (minimised to tray)." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Startup.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Startup.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -378,7 +379,7 @@
                 </Border>
 
                 <!-- ======================= UPDATES ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Updates" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Updates.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -387,8 +388,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Check for updates automatically" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Check GitHub for a new release on startup and once a day, and show a banner and a notification when one is available. Updates only download when you choose to install them." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.AutoUpdate.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.AutoUpdate.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -403,16 +404,16 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Check now" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding CurrentVersionText}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.CheckNow.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:TrBind CurrentVersionText}" />
                             <ui:TextBlock Style="{StaticResource RowDescription}"
                                           Margin="0,2,0,0"
-                                          Text="{Binding UpdateStatus}"
+                                          Text="{loc:TrBind UpdateStatus}"
                                           Visibility="{Binding HasUpdateStatus, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                         <ui:Button Grid.Column="1"
                                    Appearance="Secondary"
-                                   Content="Check for updates"
+                                   Content="{loc:Tr Settings.CheckNow.Button}"
                                    VerticalAlignment="Center"
                                    IsEnabled="{Binding CanCheckUpdate}"
                                    Command="{Binding CheckForUpdatesCommand}" />
@@ -428,18 +429,18 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Update channel" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{Binding ChannelStatusText}" />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Channel.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:TrBind ChannelStatusText}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:Button Appearance="Secondary"
-                                       Content="{Binding SwitchButtonText}"
+                                       Content="{loc:TrBind SwitchButtonText}"
                                        VerticalAlignment="Center"
                                        IsEnabled="{Binding CanCheckUpdate}"
                                        Visibility="{Binding IsChannelSwitchPending, Converter={StaticResource InverseBoolToVis}}"
                                        Click="OnSwitchChannelClicked" />
                             <ui:Button Appearance="Secondary"
-                                       Content="{Binding RevertButtonText}"
+                                       Content="{loc:TrBind RevertButtonText}"
                                        VerticalAlignment="Center"
                                        IsEnabled="{Binding CanCheckUpdate}"
                                        Visibility="{Binding IsChannelSwitchPending, Converter={StaticResource BoolToVis}}"
@@ -449,7 +450,29 @@
                 </Border>
 
                 <!-- ======================= APPEARANCE ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Appearance" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.Appearance.Title}" />
+
+                <!-- Language applies (and persists) the moment it's picked, like the server list
+                     and the update channel — not via Save. Waiting for Save to see the UI change
+                     language would make the choice feel broken. -->
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.Language.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.Language.Description}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1"
+                                  Width="260"
+                                  VerticalAlignment="Center"
+                                  ItemsSource="{Binding Languages}"
+                                  DisplayMemberPath="Label"
+                                  SelectedItem="{Binding SelectedLanguage, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -458,8 +481,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Show server labels in sidebar" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Show which server each topic belongs to, as a subtitle under its name. Only visible with more than one server." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ServerLabels.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ServerLabels.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -468,7 +491,7 @@
                 </Border>
 
                 <!-- ======================= ACTIVE HOURS ======================= -->
-                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="Active hours" />
+                <ui:TextBlock Style="{StaticResource SectionTitle}" Text="{loc:Tr Settings.ActiveHours.Title}" />
 
                 <Border Style="{StaticResource SettingRow}">
                     <Grid>
@@ -477,8 +500,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Only notify during active hours" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Outside this window messages are still recorded but no toast is shown." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ActiveHours.Enable.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ActiveHours.Enable.Description}" />
                         </StackPanel>
                         <ui:ToggleSwitch Grid.Column="1"
                                          VerticalAlignment="Center"
@@ -494,8 +517,8 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
-                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Window" />
-                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="Wraps past midnight when end &lt; start (e.g. 22:00 → 06:00)." />
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="{loc:Tr Settings.ActiveHours.Window.Title}" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="{loc:Tr Settings.ActiveHours.Window.Description}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                             <ui:TextBox Width="80"
@@ -503,7 +526,7 @@
                             <ui:TextBlock Margin="8,0,8,0"
                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                           VerticalAlignment="Center"
-                                          Text="to" />
+                                          Text="{loc:Tr Settings.ActiveHours.Window.Separator}" />
                             <ui:TextBox Width="80"
                                         Text="{Binding ActiveHoursEndText, UpdateSourceTrigger=PropertyChanged}" />
                         </StackPanel>
@@ -515,12 +538,12 @@
                             HorizontalAlignment="Right"
                             Margin="0,28,0,28">
                     <ui:Button Appearance="Secondary"
-                               Content="Discard"
+                               Content="{loc:Tr Common.Discard}"
                                Width="120"
                                Margin="0,0,8,0"
                                Click="OnDiscardClicked" />
                     <ui:Button Appearance="Primary"
-                               Content="Save"
+                               Content="{loc:Tr Common.Save}"
                                Width="120"
                                IsEnabled="{Binding CanSave}"
                                Click="OnSaveClicked" />

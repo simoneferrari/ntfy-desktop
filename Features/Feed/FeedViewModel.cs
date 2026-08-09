@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Connections;
@@ -46,13 +47,16 @@ public sealed partial class FeedViewModel : ObservableObject
 
     public ObservableCollection<HistoryMessage> Messages { get; } = [];
 
-    public string Title =>
-        CurrentTopicId is null ? "All topics" : TopicName() ?? "Topic";
+    // A topic's own name is user data, not a translatable string.
+    public LocalizedText Title =>
+        CurrentTopicId is null ? LocKeys.Nav.AllTopics
+        : TopicName() is { } name ? LocalizedText.Literal(name)
+        : LocKeys.Feed.TopicFallback;
 
-    public string Subtitle =>
+    public LocalizedText Subtitle =>
         CurrentTopicId is null
-            ? "Messages from every subscribed topic."
-            : $"Messages from {TopicName() ?? "this topic"}.";
+            ? LocKeys.Feed.Subtitle.AllTopics
+            : LocalizedText.Of(LocKeys.Feed.Subtitle.Topic, TopicName() ?? Loc.T(LocKeys.Feed.ThisTopic));
 
     private string? TopicName() =>
         CurrentTopicId is { } id ? _settings.GetTopicById(id)?.EffectiveDisplayName : null;

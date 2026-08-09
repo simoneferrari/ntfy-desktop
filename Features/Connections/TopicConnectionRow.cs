@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using NtfyDesktop.Core.Localization;
 
 namespace NtfyDesktop.Features.Connections;
 
@@ -44,12 +45,12 @@ public sealed class TopicConnectionRow
     public TopicConnectionStatus ConnectionStatus { get; }
     public string? LastError { get; }
 
-    public string StatusText => ConnectionStatus switch
+    public LocalizedText StatusText => ConnectionStatus switch
     {
-        TopicConnectionStatus.Connected    => "Connected",
-        TopicConnectionStatus.Connecting   => "Connecting…",
-        TopicConnectionStatus.Disconnected => "Disconnected",
-        _ => "—",
+        TopicConnectionStatus.Connected    => LocKeys.Status.Connected,
+        TopicConnectionStatus.Connecting   => LocKeys.Status.Connecting,
+        TopicConnectionStatus.Disconnected => LocKeys.Status.Disconnected,
+        _ => LocKeys.Status.Unknown,
     };
 
     public Brush StatusBrush => ConnectionStatus switch

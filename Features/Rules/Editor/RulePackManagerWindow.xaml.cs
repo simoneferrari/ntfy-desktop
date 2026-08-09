@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Microsoft.Extensions.DependencyInjection;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.History;
 using NtfyDesktop.Features.Rules.Ai;
 using NtfyDesktop.Features.Settings;
@@ -32,7 +33,7 @@ public partial class RulePackManagerWindow
         }
         catch (System.Exception ex)
         {
-            System.Windows.MessageBox.Show("Unexpected error: " + ex.Message);
+            System.Windows.MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -65,7 +66,7 @@ public partial class RulePackManagerWindow
         var msgs = history.Query(topicId: ResolveTopicId(matcher.Topic), limit: 50, includeSuppressed: true);
         if (msgs.Count == 0)
         {
-            System.Windows.MessageBox.Show("No stored messages to pick from for this topic yet.");
+            System.Windows.MessageBox.Show(Loc.T(LocKeys.Rules.Picker.NoMessages));
             return;
         }
 
@@ -96,7 +97,7 @@ public partial class RulePackManagerWindow
     {
         var report = _vm.Preview();
         if (report is null || _vm.SelectedPack is null) return;
-        var scope = $"{_vm.SelectedScopeTopic?.Name ?? "All topics"} · {_vm.SelectedScope?.Label ?? "All"}";
+        var scope = $"{_vm.SelectedScopeTopic?.Name ?? Loc.T(LocKeys.Nav.AllTopics)} · {_vm.SelectedScope?.Label ?? Loc.T(LocKeys.Rules.Scope.All)}";
         new RulePreviewWindow(report, _vm.SelectedPack.Name, scope) { Owner = this }.ShowDialog();
     }
 
@@ -106,15 +107,14 @@ public partial class RulePackManagerWindow
         if (preview is null || _vm.SelectedPack is null) return;
 
         var hidden = preview.Results.Count(r => r.Hidden);
-        var topic = _vm.SelectedScopeTopic?.Name ?? "all topics";
+        var topic = _vm.SelectedScopeTopic?.Name ?? Loc.T(LocKeys.Nav.AllTopics);
         var confirm = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Apply to history",
-            Content = $"Scanning {preview.Results.Count} stored message(s) for “{_vm.SelectedPack.Name}” ({topic}, " +
-                      $"{_vm.SelectedScope?.Label ?? "All"}): this will hide {hidden} of them from the feed. " +
-                      "This can’t be automatically undone. Apply?",
-            PrimaryButtonText = "Apply",
-            CloseButtonText = "Cancel",
+            Title = Loc.T(LocKeys.Rules.ApplyToHistory),
+            Content = Loc.T(LocKeys.Rules.Apply.Confirm, preview.Results.Count,
+                _vm.SelectedPack.Name, topic, _vm.SelectedScope?.Label ?? Loc.T(LocKeys.Rules.Scope.All), hidden),
+            PrimaryButtonText = Loc.T(LocKeys.Common.Apply),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
         if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
 
@@ -123,10 +123,11 @@ public partial class RulePackManagerWindow
         {
             await new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Applied",
-                Content = $"Hid {o.HiddenCount} message(s) from the feed" +
-                          (o.FoldedCount > 0 ? $" ({o.FoldedCount} folded with their problem)" : "") + ".",
-                CloseButtonText = "OK",
+                Title = Loc.T(LocKeys.Rules.Apply.DoneTitle),
+                Content = Loc.T(LocKeys.Rules.Apply.DoneBody, o.HiddenCount) +
+                          (o.FoldedCount > 0 ? Loc.T(LocKeys.Rules.Apply.DoneFolded, o.FoldedCount) : string.Empty) +
+                          Loc.T(LocKeys.Common.SentenceEnd),
+                CloseButtonText = Loc.T(LocKeys.Common.Ok),
             }.ShowDialogAsync();
         }
     }

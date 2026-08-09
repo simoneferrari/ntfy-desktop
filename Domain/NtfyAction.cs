@@ -80,15 +80,15 @@ public sealed record NtfyAction
 
     /// <summary>Tooltip explaining why a button is disabled, or null when it's actionable.</summary>
     [JsonIgnore]
-    public string? DisabledReason
+    public Core.Localization.LocalizedText? DisabledReason
     {
         get
         {
             if (IsSupported) return null;
-            if (IsBroadcast) return "Broadcast actions are Android-only.";
-            if (IsView || IsHttp) return "This action has no valid http(s) URL.";
-            if (IsCopy) return "This action has nothing to copy.";
-            return "This action type isn't supported.";
+            if (IsBroadcast) return Core.Localization.LocKeys.Action.Disabled.Broadcast;
+            if (IsView || IsHttp) return Core.Localization.LocKeys.Action.Disabled.NoUrl;
+            if (IsCopy) return Core.Localization.LocKeys.Action.Disabled.NothingToCopy;
+            return Core.Localization.LocKeys.Action.Disabled.Unsupported;
         }
     }
 }

@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Windows;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Domain;
 
 namespace NtfyDesktop.Features.Feed;
@@ -52,10 +53,10 @@ public sealed class MessageActionInvoker
         // do anything. Only proceed on explicit confirmation.
         var confirm = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Run action?",
-            Content = $"This will send a request:\n\n{action.EffectiveMethod} {action.Url}\n\nProceed?",
-            PrimaryButtonText = "Send",
-            CloseButtonText = "Cancel",
+            Title = Loc.T(LocKeys.Action.Confirm.Title),
+            Content = Loc.T(LocKeys.Action.Confirm.Body, action.EffectiveMethod, action.Url),
+            PrimaryButtonText = Loc.T(LocKeys.Action.Confirm.Send),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
 
         if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary)
@@ -81,9 +82,9 @@ public sealed class MessageActionInvoker
         {
             var error = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Action failed",
-                Content = $"The request could not be sent:\n\n{ex.Message}",
-                CloseButtonText = "OK",
+                Title = Loc.T(LocKeys.Action.Failed.Title),
+                Content = Loc.T(LocKeys.Action.Failed.Body, ex.Message),
+                CloseButtonText = Loc.T(LocKeys.Common.Ok),
             };
             await error.ShowDialogAsync();
         }

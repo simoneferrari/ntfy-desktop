@@ -1,14 +1,22 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Rules.Model;
 
 namespace NtfyDesktop.Features.Rules.Editor;
 
 public sealed partial class PackViewModel : ObservableObject
 {
-    [ObservableProperty] private string _name = "New pack";
+    [ObservableProperty] private string _name = Loc.T(LocKeys.Rules.NewPack);
     [ObservableProperty] private bool _enabled = true;
     public ObservableCollection<RuleViewModel> Rules { get; } = [];
+
+    public PackViewModel() =>
+        Rules.CollectionChanged += (_, _) => OnPropertyChanged(nameof(RuleCountText));
+
+    /// <summary>Rule count for the pack list, pluralised (it used to be a StringFormat "N rule(s)"
+    /// in XAML, which can't express languages with more than two forms).</summary>
+    public LocalizedText RuleCountText => LocalizedText.Of(LocKeys.Rules.RuleCount, Rules.Count);
 
     /// <summary>The file this pack was loaded from; null for a not-yet-saved pack.</summary>
     public string? FilePath { get; set; }
@@ -32,9 +40,9 @@ public sealed partial class PackViewModel : ObservableObject
 
     public bool TryValidate(out string error)
     {
-        if (string.IsNullOrWhiteSpace(Name)) { error = "The pack needs a name."; return false; }
+        if (string.IsNullOrWhiteSpace(Name)) { error = Loc.T(LocKeys.Rules.Error.PackName); return false; }
         foreach (var r in Rules)
-            if (!r.TryValidate(out error)) { error = $"{r.Kind} rule: {error}"; return false; }
+            if (!r.TryValidate(out error)) { error = Loc.T(LocKeys.Rules.Error.InRule, r.KindLabel.Resolve(), error); return false; }
         error = ""; return true;
     }
 }

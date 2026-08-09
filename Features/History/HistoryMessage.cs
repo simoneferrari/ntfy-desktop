@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Domain;
 
 namespace NtfyDesktop.Features.History;
@@ -53,12 +54,15 @@ public partial class HistoryMessage : ObservableObject
     public bool HasActions => Actions is { Count: > 0 };
 
     /// <summary>Chip label for a non-image attachment: filename, plus size when known.</summary>
-    public string AttachmentLabel
+    public LocalizedText AttachmentLabel
     {
         get
         {
-            var name = string.IsNullOrWhiteSpace(Attachment?.Name) ? "attachment" : Attachment!.Name!;
-            return Attachment?.Size is { } size && size > 0 ? $"{name} · {FormatSize(size)}" : name;
+            // The file name is user data; only the fallback word and the joiner are translated.
+            var name = string.IsNullOrWhiteSpace(Attachment?.Name) ? Loc.T(LocKeys.Feed.Attachment) : Attachment!.Name!;
+            return Attachment?.Size is { } size && size > 0
+                ? LocalizedText.Of(LocKeys.Feed.AttachmentWithSize, name, FormatSize(size))
+                : LocalizedText.Literal(name);
         }
     }
 
@@ -72,11 +76,13 @@ public partial class HistoryMessage : ObservableObject
 
     private static string FormatSize(long bytes)
     {
-        string[] units = ["B", "KB", "MB", "GB"];
+        string[] unitKeys = [LocKeys.Unit.Bytes, LocKeys.Unit.Kilobytes, LocKeys.Unit.Megabytes, LocKeys.Unit.Gigabytes];
         double size = bytes;
         var unit = 0;
-        while (size >= 1024 && unit < units.Length - 1) { size /= 1024; unit++; }
-        return unit == 0 ? $"{bytes} {units[unit]}" : $"{size:0.#} {units[unit]}";
+        while (size >= 1024 && unit < unitKeys.Length - 1) { size /= 1024; unit++; }
+        return unit == 0
+            ? $"{bytes} {Loc.T(unitKeys[unit])}"
+            : $"{size:0.#} {Loc.T(unitKeys[unit])}";
     }
 
     // Display-only fields populated by FeedViewModel from current settings (the

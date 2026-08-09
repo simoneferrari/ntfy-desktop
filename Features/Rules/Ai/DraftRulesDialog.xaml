@@ -2,7 +2,8 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                 Title="Draft rules with AI"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
+                 Title="{loc:Tr Draft.Title}"
                  Width="640"
                  Height="700"
                  MinWidth="520"
@@ -25,7 +26,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Draft rules with AI" />
+        <ui:TitleBar Grid.Row="0" Title="{loc:Tr Draft.Title}" />
 
         <!-- ============================ STEP 1: INPUTS ============================ -->
         <Grid Grid.Row="1" Margin="24,8,24,0"
@@ -41,40 +42,40 @@
             <StackPanel Grid.Row="0">
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                     <StackPanel>
-                        <ui:TextBlock FontTypography="Caption" Text="Topic" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Tr Rules.Topic}" />
                         <ComboBox Width="180" Margin="0,2,0,0"
                                   ItemsSource="{Binding Topics}"
                                   DisplayMemberPath="Name"
                                   SelectedItem="{Binding SelectedTopic, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Margin="16,0,0,0">
-                        <ui:TextBlock FontTypography="Caption" Text="Model" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Tr Settings.Ai.Model.Title}" />
                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                             <ComboBox Width="190" IsEditable="True"
                                       ItemsSource="{Binding Models}"
                                       Text="{Binding SelectedModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <ui:Button Appearance="Secondary" Margin="6,0,0,0" Content="Refresh"
+                            <ui:Button Appearance="Secondary" Margin="6,0,0,0" Content="{loc:Tr Common.Refresh}"
                                        Command="{Binding RefreshModelsCommand}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
 
-                <ui:TextBlock FontTypography="Subtitle" Text="Sample messages" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr Draft.Samples}" />
                 <ui:TextBlock Margin="0,2,0,0"
                               FontTypography="Caption"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               TextWrapping="Wrap"
-                              Text="Pick representative messages. The AI uses these (and your intent) to draft rules." />
+                              Text="{loc:Tr Draft.SamplesHint}" />
             </StackPanel>
 
             <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,8" VerticalAlignment="Center">
-                <ui:TextBlock VerticalAlignment="Center" Text="Show" />
+                <ui:TextBlock VerticalAlignment="Center" Text="{loc:Tr Draft.Show}" />
                 <ComboBox Width="70" Margin="8,0,0,0"
                           ItemsSource="{Binding LoadCounts}"
                           SelectedItem="{Binding LoadCount, Mode=TwoWay}" />
-                <ui:Button Appearance="Secondary" Margin="12,0,0,0" Content="Select all"
+                <ui:Button Appearance="Secondary" Margin="12,0,0,0" Content="{loc:Tr Draft.SelectAll}"
                            Command="{Binding SelectAllCommand}" />
-                <ui:Button Appearance="Secondary" Margin="8,0,0,0" Content="Deselect all"
+                <ui:Button Appearance="Secondary" Margin="8,0,0,0" Content="{loc:Tr Draft.DeselectAll}"
                            Command="{Binding DeselectAllCommand}" />
             </StackPanel>
 
@@ -95,7 +96,7 @@
             </Border>
 
             <StackPanel Grid.Row="3" Margin="0,12,0,0">
-                <ui:TextBlock FontTypography="Subtitle" Text="Or paste messages (one per line)" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr Draft.Paste}" />
                 <ui:TextBox Margin="0,4,0,0"
                             AcceptsReturn="True"
                             TextWrapping="Wrap"
@@ -106,9 +107,9 @@
             </StackPanel>
 
             <StackPanel Grid.Row="4" Margin="0,12,0,0">
-                <ui:TextBlock FontTypography="Subtitle" Text="Intent (optional)" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Tr Draft.Intent}" />
                 <ui:TextBox Margin="0,4,0,0"
-                            PlaceholderText="e.g. backup successes are noise unless they stop; pair problem/resolved by event id"
+                            PlaceholderText="{loc:Tr Draft.IntentPlaceholder}"
                             Text="{Binding Intent, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </Grid>
@@ -123,7 +124,7 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <ui:TextBlock Grid.Row="0" FontTypography="Subtitle" Text="Proposed rules" />
+            <ui:TextBlock Grid.Row="0" FontTypography="Subtitle" Text="{loc:Tr Draft.Proposed}" />
             <Border Grid.Row="1" Margin="0,4,0,0" MaxHeight="170"
                     BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1"
                     CornerRadius="4">
@@ -138,7 +139,7 @@
                 </ScrollViewer>
             </Border>
 
-            <ui:TextBlock Grid.Row="2" Margin="0,12,0,4" FontTypography="Subtitle" Text="Pack JSON (editable)" />
+            <ui:TextBlock Grid.Row="2" Margin="0,12,0,4" FontTypography="Subtitle" Text="{loc:Tr Draft.Json}" />
             <ui:TextBox Grid.Row="3"
                         AcceptsReturn="True"
                         TextWrapping="NoWrap"
@@ -163,9 +164,9 @@
                 <ui:ProgressRing Width="22" Height="22" Margin="0,0,12,0"
                                  IsIndeterminate="True"
                                  Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
-                <ui:Button Content="Cancel" Margin="0,0,8,0" Click="OnCancelClicked" />
+                <ui:Button Content="{loc:Tr Common.Cancel}" Margin="0,0,8,0" Click="OnCancelClicked" />
                 <ui:Button Appearance="Primary"
-                           Content="Generate"
+                           Content="{loc:Tr Draft.Generate}"
                            Icon="{ui:SymbolIcon Sparkle24}"
                            IsEnabled="{Binding CanGenerate}"
                            Command="{Binding GenerateCommand}" />
@@ -173,9 +174,9 @@
             <!-- Step 2 -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"
                         Visibility="{Binding IsReviewStep, Converter={StaticResource BoolToVis}}">
-                <ui:Button Content="← Back" Margin="0,0,8,0" Command="{Binding BackCommand}" />
-                <ui:Button Content="Cancel" Margin="0,0,8,0" Click="OnCancelClicked" />
-                <ui:Button Appearance="Primary" Content="Save pack" Click="OnSaveClicked" />
+                <ui:Button Content="{loc:Tr Draft.Back}" Margin="0,0,8,0" Command="{Binding BackCommand}" />
+                <ui:Button Content="{loc:Tr Common.Cancel}" Margin="0,0,8,0" Click="OnCancelClicked" />
+                <ui:Button Appearance="Primary" Content="{loc:Tr Draft.SavePack}" Click="OnSaveClicked" />
             </StackPanel>
         </Grid>
     </Grid>

@@ -21,6 +21,9 @@ Everything lives under `Features/<Name>/`, each folder registering its own servi
 ```
 NtfyDesktop/
   App.xaml.cs                   — host build, DataPath, tray wiring
+  Core/
+    Messaging/                  — in-process event bus
+    Localization/               — language catalogue + string tables
   Domain/
     NtfyMessage.cs, Priority.cs — cross-feature types
   Features/
@@ -127,6 +130,64 @@ The notification rule engine (`Features/Rules/`) suppresses noise, folds paired 
 `RebuildTopicItems` lays out the dynamic topic items by `TopicSettings.GroupName`: ungrouped topics first at the top level, then one collapsible folder per group (a non-navigating `NavigationViewItem` with the group's topics as child `MenuItems`). Folders carry an aggregate unread badge and persist their expand/collapse state in `AppSettings.CollapsedGroups` (watched via a `DependencyPropertyDescriptor` on `IsExpanded`, detached on `Unloaded`). With zero groups this is just a flat alphabetical list. Which server a topic is on is shown only as a subtitle, gated by `AppSettings.ShowServerLabel` (the old by-server *grouping* was replaced by user groups; the legacy `RailServerDisplay` enum survives only to migrate into `ShowServerLabel`).
 
 `TrayIconHost` drives the tray icon colour from `ConnectionStatus` only. The tooltip composes all three axes ("connected, notifications paused, N unread") — the unread total comes from `UnreadTracker.Total`. (An on-icon count badge was tried but dropped: illegible at the tray's effective 16px size.)
+
+## Localisation
+
+`Core/Localization` holds one flat JSON file per language (`Strings/<code>.json`), embedded as a
+resource. `LocalizationManager` is a singleton because XAML has to reach it without a
+DataContext.
+
+- **Keys** are dotted PascalCase (`Settings.Language.Title`) and are never written as string
+  literals in C#. A source generator turns `en.json` into `LocKeys`, so a call site says
+  `LocKeys.Settings.Language.Title` and a rename that misses a spot fails the build instead of
+  showing a raw key in the window. The generator also fails the build when a translation's key
+  set has drifted from `en.json` — that check is here rather than in a test because a missing key
+  quietly falls back to English at runtime, and nobody would notice for months.
+- **`en.json` is the only file with `context`**, one note per key: where the string appears and
+  what it is. Translations stay bare strings. It exists because the translator is reading the
+  file, not the window: "Open" is a verb on one button and an adjective on another, and a message
+  with arguments can't be translated at all without knowing what they are. The generator copies
+  each note onto its constant as an XML doc, so the note shows up in IntelliSense too.
+- **Messages** are [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/),
+  parsed by `MessageFormat` — the subset the app actually uses: positional arguments, `plural`,
+  `selectordinal`, `select`, nesting, `#`, and apostrophe quoting. A malformed pattern returns
+  itself rather than throwing. Note that ICU has no equivalent of `string.Format`'s `{0:g}`: the
+  call site formats dates and numbers before handing them over.
+- **XAML** uses `{loc:Tr Some.Key}` for a fixed key, `{loc:TrBind SomeProperty}` for one that
+  comes from a view model. Both expand to a *binding* that includes
+  `LocalizationManager.Revision`, not to a plain string — that's what makes a language change
+  apply in place instead of on restart.
+- **View models** hold a `LocalizedText` (a key plus its arguments), never a finished string.
+  A property that stored `"Connected"` would be holding text in whatever language was current
+  when it ran, and a language switch would leave it stale until something happened to recompute
+  it — invisible in review, and visible to the user as a half-translated window. Text that isn't
+  translatable at all (a topic name, a file name) goes in as `LocalizedText.Literal`.
+- **Code** that needs a finished string right now — a message box, a toast, a native menu —
+  uses `Loc.T(key)` / `Loc.T(key, args)`.
+- **The tray menu** is the one thing that subscribes to `LocalizationManager.LanguageChanged`,
+  because it's a native menu with no bindings to re-evaluate. **A handler that throws stops the
+  ones registered after it**, and WPF swallows exceptions thrown from a binding setter, so the
+  symptom is a half-translated window with no error — keep handlers trivial.
+- **Enums** bound straight into combo boxes render through implicit `DataTemplate`s in `App.xaml`
+  keyed `Enum.<Type>.<Value>`, so no call site changes.
+- **Plural categories** come from `PluralRules` (CLDR `zero`/`one`/`two`/`few`/`many`/`other`);
+  an absent one falls back to `other`, and an exact `=0` branch beats the category. This is why
+  counts don't use `StringFormat`.
+- **Resolution**: `AppSettings.Language` empty means "follow Windows" —
+  `AppLanguages.Detect` walks the culture's tag → parent → any shipped variant of the same
+  language, so `pt-PT` lands on `pt-BR` rather than English. Chinese is chosen by script, not
+  region. Applied in `App.OnStartup` after the host is built but before anything is resolved
+  from it, since view models and the tray read their text at construction time. Only
+  `CurrentUICulture` moves: dates and numbers keep following the user's regional settings.
+- A file in `<data folder>\lang\<code>.json` is layered over the embedded one (same idea as
+  `providers.json`), so a user can fix a string — or add a language — without a rebuild.
+
+Only `en`, `ru` and `uk` are marked `Reviewed` in `AppLanguages.All`; the rest were produced with
+machine help and say "(unreviewed)" in the picker until a speaker has read one through.
+
+`TranslationFileTests` covers what the generator can't see at build time: malformed patterns,
+plural forms a language can't produce, `{0:g}`-style specifiers ICU would silently drop, and the
+handful of keys that are built from a value at runtime instead of a `LocKeys` constant.
 
 ## Messaging (event bus)
 

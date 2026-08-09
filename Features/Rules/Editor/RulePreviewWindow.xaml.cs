@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Media;
+using NtfyDesktop.Core.Localization;
 
 namespace NtfyDesktop.Features.Rules.Editor;
 
@@ -18,12 +20,14 @@ public partial class RulePreviewWindow
 
         var hidden = report.Results.Count(r => r.Hidden);
         var folded = report.Results.Count(r => r.DismissMessageId is not null);
+        // Built from parts so each clause can be pluralised on its own count.
         HeaderText.Text = rows.Count == 0
-            ? $"“{packName}” wouldn’t change anything here."
-            : $"“{packName}” would affect {rows.Count} message(s): {hidden} hidden" +
-              (folded > 0 ? $", {folded} folded with their problem" : "") +
-              (report.Absences.Count > 0 ? $", {report.Absences.Count} heartbeat gap(s)" : "") + ".";
-        ScopeText.Text = $"Tested against {report.Results.Count} stored message(s) — {scopeLabel}.";
+            ? Loc.T(LocKeys.Rules.Preview.NoChange, packName)
+            : Loc.T(LocKeys.Rules.Preview.Affected, rows.Count, packName, hidden) +
+              (folded > 0 ? Loc.T(LocKeys.Rules.Preview.Folded, folded) : string.Empty) +
+              (report.Absences.Count > 0 ? Loc.T(LocKeys.Rules.Preview.Absences, report.Absences.Count) : string.Empty) +
+              Loc.T(LocKeys.Common.SentenceEnd);
+        ScopeText.Text = Loc.T(LocKeys.Rules.Preview.Scope, report.Results.Count, scopeLabel);
 
         EmptyText.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         RowList.Visibility = rows.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
@@ -32,7 +36,11 @@ public partial class RulePreviewWindow
         {
             AbsencePanel.Visibility = Visibility.Visible;
             AbsenceList.ItemsSource = report.Absences
-                .Select(a => $"“{a.RuleTitle}” — {Humanize(a.Gap)} gap ({a.Start:g} → {a.End:g})")
+                // The message interpolates what it is handed, so the timestamps are formatted
+                // here: "g" (short date + short time) in the regional culture, not the UI language.
+                .Select(a => Loc.T(LocKeys.Rules.Preview.GapLine, a.RuleTitle, Humanize(a.Gap),
+                    a.Start.LocalDateTime.ToString("g", CultureInfo.CurrentCulture),
+                    a.End.LocalDateTime.ToString("g", CultureInfo.CurrentCulture)))
                 .ToList();
         }
     }
@@ -47,22 +55,22 @@ public partial class RulePreviewWindow
 
             if (r.DismissMessageId is not null)
             {
-                effect = "Folds (resolved)";
+                effect = Loc.T(LocKeys.Rules.Effect.Folds);
                 brush = Resolve("SystemFillColorCautionBrush", Brushes.DarkOrange);
             }
             else if (r.Hidden)
             {
-                effect = "Hidden";
+                effect = Loc.T(LocKeys.Rules.Effect.Hidden);
                 brush = Resolve("SystemFillColorCautionBrush", Brushes.DarkOrange);
             }
             else if (r.OpensIncident)
             {
-                effect = "Opens incident";
+                effect = Loc.T(LocKeys.Rules.Effect.OpensIncident);
                 brush = Resolve("AccentFillColorDefaultBrush", Brushes.SteelBlue);
             }
             else if (r.Tags.Count > 0)
             {
-                effect = "Tagged: " + string.Join(", ", r.Tags);
+                effect = Loc.T(LocKeys.Rules.Effect.Tagged, string.Join(Loc.T(LocKeys.Common.ListSeparator), r.Tags));
                 brush = Resolve("SystemFillColorSuccessBrush", Brushes.SeaGreen);
             }
 
@@ -76,7 +84,9 @@ public partial class RulePreviewWindow
         Application.Current.TryFindResource(key) as Brush ?? fallback;
 
     private static string Humanize(System.TimeSpan t) =>
-        t.TotalDays >= 1 ? $"{t.TotalDays:0.#}d" : t.TotalHours >= 1 ? $"{t.TotalHours:0.#}h" : $"{t.TotalMinutes:0}m";
+        t.TotalDays >= 1    ? Loc.T(LocKeys.Unit.DaysShort,    $"{t.TotalDays:0.#}")
+        : t.TotalHours >= 1 ? Loc.T(LocKeys.Unit.HoursShort,   $"{t.TotalHours:0.#}")
+        :                     Loc.T(LocKeys.Unit.MinutesShort, $"{t.TotalMinutes:0}");
 
     private void OnClose(object sender, RoutedEventArgs e) => Close();
 }

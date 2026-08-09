@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Rules.Model;
 
 namespace NtfyDesktop.Features.Rules.Editor;
@@ -47,7 +48,12 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
     /// <summary>How much history preview/apply cover. "All" (the default) makes the preview
     /// count exactly match what Apply commits.</summary>
     public IReadOnlyList<ScopeChoice> ScopeChoices { get; } =
-        [new("All", int.MaxValue), new("Last 1000", 1000), new("Last 200", 200), new("Last 50", 50)];
+    [
+        new(Loc.T(LocKeys.Rules.Scope.All), int.MaxValue),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 1000), 1000),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 200), 200),
+        new(Loc.T(LocKeys.Rules.Scope.Last, 50), 50),
+    ];
     [ObservableProperty] private ScopeChoice? _selectedScope;
 
     public ObservableCollection<TopicScope> Topics { get; } = [];
@@ -63,9 +69,9 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
         SelectedPack = Packs.FirstOrDefault();
 
         Topics.Clear();
-        Topics.Add(new TopicScope(null, "All topics"));
+        Topics.Add(new TopicScope(null, Loc.T(LocKeys.Nav.AllTopics)));
         TopicOptions.Clear();
-        TopicOptions.Add(new TopicOption("", "(any topic)"));
+        TopicOptions.Add(new TopicOption("", Loc.T(LocKeys.Rules.AnyTopic)));
         foreach (var t in _topics())
         {
             Topics.Add(new TopicScope(t.Id, t.Display));
@@ -77,7 +83,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
 
     public void NewBlankPack()
     {
-        var pack = new PackViewModel { Name = "New pack", FilePath = null };
+        var pack = new PackViewModel { Name = Loc.T(LocKeys.Rules.NewPack), FilePath = null };
         Packs.Add(pack);
         SelectedPack = pack;
     }
@@ -120,7 +126,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
     public bool Save()
     {
         foreach (var p in Packs)
-            if (!p.TryValidate(out var err)) { ErrorText = $"“{p.Name}”: {err}"; StatusText = ""; return false; }
+            if (!p.TryValidate(out var err)) { ErrorText = Loc.T(LocKeys.Rules.Error.InPack, p.Name, err); StatusText = ""; return false; }
 
         foreach (var p in Packs)
         {
@@ -129,7 +135,7 @@ public sealed partial class RulePackManagerViewModel : ObservableObject
             else p.FilePath = _store.Save(p.Name, json);
         }
         ErrorText = "";
-        FlashStatus($"All changes saved ({Packs.Count} pack(s)).");
+        FlashStatus(Loc.T(LocKeys.Rules.Saved, Packs.Count));
         return true;
     }
 

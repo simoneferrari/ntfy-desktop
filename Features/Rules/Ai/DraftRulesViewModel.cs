@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.History;
 using NtfyDesktop.Features.Settings;
 
@@ -72,7 +73,7 @@ public sealed partial class DraftRulesViewModel(
     public void Initialize(Guid? topicId)
     {
         Topics.Clear();
-        Topics.Add(new TopicChoice(null, "All topics"));
+        Topics.Add(new TopicChoice(null, Loc.T(LocKeys.Nav.AllTopics)));
         foreach (var t in settings.Topics)
             Topics.Add(new TopicChoice(t.Id, t.EffectiveDisplayName));
 
@@ -96,7 +97,7 @@ public sealed partial class DraftRulesViewModel(
         {
             var title = string.IsNullOrWhiteSpace(m.Title) ? m.Topic : m.Title!;
             var body = m.Body ?? string.Empty;
-            var display = string.IsNullOrEmpty(body) ? title : $"{title} — {body}";
+            var display = string.IsNullOrEmpty(body) ? title : Loc.T(LocKeys.Draft.SampleLine, title, body);
             Samples.Add(new SampleVm
             {
                 Display = display.Length > 160 ? display[..160] + "…" : display,
@@ -133,7 +134,7 @@ public sealed partial class DraftRulesViewModel(
         var samples = GatherSamples();
         if (samples.Count == 0)
         {
-            ErrorText = "Select at least one sample message (or paste some).";
+            ErrorText = Loc.T(LocKeys.Draft.Error.NoSamples);
             return;
         }
 
@@ -145,7 +146,7 @@ public sealed partial class DraftRulesViewModel(
             var result = await draft.DraftAsync(samples, Intent, model, CancellationToken.None);
             if (!result.Ok)
             {
-                ErrorText = result.Error ?? "Couldn't draft a pack.";
+                ErrorText = result.Error ?? Loc.T(LocKeys.Draft.Error.Failed);
                 return; // stay on the input step
             }
 
@@ -196,7 +197,7 @@ public sealed partial class DraftRulesViewModel(
     {
         if (string.IsNullOrWhiteSpace(DraftJson))
         {
-            ErrorText = "Nothing to save — generate a pack first.";
+            ErrorText = Loc.T(LocKeys.Draft.Error.NothingToSave);
             return false;
         }
 
@@ -204,7 +205,7 @@ public sealed partial class DraftRulesViewModel(
         try { name = new RulePackName(PackParser.Parse(DraftJson).Name); }
         catch (Exception ex)
         {
-            ErrorText = $"The pack JSON isn't valid: {ex.Message}";
+            ErrorText = Loc.T(LocKeys.Draft.Error.InvalidJson, ex.Message);
             return false;
         }
 

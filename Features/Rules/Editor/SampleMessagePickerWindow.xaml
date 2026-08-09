@@ -2,7 +2,8 @@
                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-                 Title="Pick a sample message"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Core.Localization"
+                 Title="{loc:Tr Rules.Picker.Title}"
                  Width="560"
                  Height="520"
                  MinWidth="420"
@@ -20,12 +21,12 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Pick a sample message" />
+        <ui:TitleBar Grid.Row="0" Title="{loc:Tr Rules.Picker.Title}" />
 
         <ui:TextBlock Grid.Row="1" Margin="16,8,16,4"
                       FontTypography="Caption"
                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                      Text="Pick a message that should match. Its text fills the field (as 'Contains'); tweak afterwards." />
+                      Text="{loc:Tr Rules.Picker.Hint}" />
 
         <Border Grid.Row="2" Margin="16,0,16,0"
                 BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1" CornerRadius="4">
@@ -46,8 +47,8 @@
         </Border>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="16,12,16,16">
-            <ui:Button Content="Cancel" Margin="0,0,8,0" Click="OnCancel" />
-            <ui:Button Content="Use this message" Appearance="Primary" Click="OnUse" />
+            <ui:Button Content="{loc:Tr Common.Cancel}" Margin="0,0,8,0" Click="OnCancel" />
+            <ui:Button Content="{loc:Tr Rules.Picker.Use}" Appearance="Primary" Click="OnUse" />
         </StackPanel>
     </Grid>
 </ui:FluentWindow>

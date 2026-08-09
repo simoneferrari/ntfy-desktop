@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Extensions.DependencyInjection;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Features.Rules.Ai;
 using NtfyDesktop.Features.Settings.Dialogs;
 using NtfyDesktop.Features.Updates;
@@ -47,7 +48,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -59,7 +60,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -74,17 +75,15 @@ public partial class SettingsPage : Page
         // Opting into dev warns about stability; going to stable warns it may move you
         // to an earlier (downgrade) build, since the latest stable can trail the dev build.
         var content = target == UpdateChannels.Dev
-            ? "Dev builds get new features early but can be less stable. You'll get the latest " +
-              "dev build the next time you update.\n\nSwitch to the dev channel?"
-            : "The stable channel may be an earlier version than your current dev build, so the " +
-              "next update can move you to an older but more stable release.\n\nSwitch to the stable channel?";
+            ? Loc.T(LocKeys.Settings.Channel.Confirm.ToDev)
+            : Loc.T(LocKeys.Settings.Channel.Confirm.ToStable);
 
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = $"Switch to {target} channel",
+            Title = Loc.T(LocKeys.Settings.Channel.Confirm.Title, target),
             Content = content,
-            PrimaryButtonText = $"Switch to {target}",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Loc.T(LocKeys.Settings.Channel.Confirm.Primary, target),
+            CloseButtonText = Loc.T(LocKeys.Common.Cancel),
         };
 
         if (await dialog.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
@@ -95,7 +94,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -109,7 +108,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -125,7 +124,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -140,7 +139,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 
@@ -154,9 +153,9 @@ public partial class SettingsPage : Page
         {
             var info = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = "You must keep at least one server.",
-                CloseButtonText = "OK",
+                Title = Loc.T(LocKeys.Settings.Servers.Remove.Title),
+                Content = Loc.T(LocKeys.Settings.Servers.Remove.LastOne),
+                CloseButtonText = Loc.T(LocKeys.Common.Ok),
             };
             await info.ShowDialogAsync();
             return;
@@ -171,12 +170,11 @@ public partial class SettingsPage : Page
             // Three-way: keep history, delete history, or cancel.
             var dialog = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = $"Remove “{server.DisplayLabel}” and its {topicCount} topic(s)?\n\n" +
-                          "Keep their message history (still browsable under “All topics”), or delete it too?",
-                PrimaryButtonText = "Keep history",
-                SecondaryButtonText = "Delete history",
-                CloseButtonText = "Cancel",
+                Title = Loc.T(LocKeys.Settings.Servers.Remove.Title),
+                Content = Loc.T(LocKeys.Settings.Servers.Remove.WithTopics, topicCount, server.DisplayLabel),
+                PrimaryButtonText = Loc.T(LocKeys.History.Keep),
+                SecondaryButtonText = Loc.T(LocKeys.History.Delete),
+                CloseButtonText = Loc.T(LocKeys.Common.Cancel),
             };
 
             var result = await dialog.ShowDialogAsync();
@@ -192,10 +190,10 @@ public partial class SettingsPage : Page
             // No topics → no history to worry about.
             var confirm = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = $"Remove “{server.DisplayLabel}”?",
-                PrimaryButtonText = "Remove",
-                CloseButtonText = "Cancel",
+                Title = Loc.T(LocKeys.Settings.Servers.Remove.Title),
+                Content = Loc.T(LocKeys.Settings.Servers.Remove.Confirm, server.DisplayLabel),
+                PrimaryButtonText = Loc.T(LocKeys.Common.Remove),
+                CloseButtonText = Loc.T(LocKeys.Common.Cancel),
             };
             if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
             deleteHistory = false;
@@ -207,7 +205,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            MessageBox.Show(Loc.T(LocKeys.App.Error.Unexpected, ex.Message));
         }
     }
 }

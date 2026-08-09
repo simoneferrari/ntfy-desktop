@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NtfyDesktop.Core.Localization;
 using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Features.Connections;
 using NtfyDesktop.Features.Connections.Events;
@@ -23,14 +24,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private ConnectionStatus _connectionStatus;
 
     [ObservableProperty]
-    private string _connectionStatusText = "Connecting…";
+    private LocalizedText _connectionStatusText = LocalizedText.None;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseButtonLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
     private bool _isGloballyPaused;
 
-    public string PauseButtonLabel => IsGloballyPaused ? "Resume notifications" : "Pause notifications";
+    public LocalizedText PauseButtonLabel =>
+        IsGloballyPaused ? LocKeys.Notifications.Resume : LocKeys.Notifications.Pause;
 
     // When paused, the banner takes over as the resume entry point — the
     // title-bar button is hidden to avoid two redundant controls.
@@ -60,15 +62,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(UpdateBannerSubtext))]
     private int _downloadProgress;
 
-    public string UpdateBannerText =>
-        UpdateVersion.Length > 0 ? $"Version {UpdateVersion} is available" : "An update is available";
+    public LocalizedText UpdateBannerText => UpdateVersion.Length > 0
+        ? LocalizedText.Of(LocKeys.Main.Update.AvailableVersion, UpdateVersion)
+        : LocKeys.Main.Update.Available;
 
     // While downloading, show live progress; otherwise the standing explanation.
-    public string UpdateBannerSubtext => IsApplyingUpdate
-        ? $"Downloading… {DownloadProgress}%"
-        : "The update downloads in the background, then the app restarts to finish.";
+    public LocalizedText UpdateBannerSubtext => IsApplyingUpdate
+        ? LocalizedText.Of(LocKeys.Main.Update.Downloading, DownloadProgress)
+        : LocKeys.Main.Update.Subtext;
 
-    public string UpdateButtonLabel => IsApplyingUpdate ? "Updating…" : "Restart & update";
+    public LocalizedText UpdateButtonLabel =>
+        IsApplyingUpdate ? LocKeys.Main.Update.ButtonBusy : LocKeys.Main.Update.Button;
 
     public bool CanApplyUpdate => !IsApplyingUpdate;
 
@@ -136,10 +140,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ConnectionStatus = _connections.GetConnectionStatus();
         ConnectionStatusText = ConnectionStatus switch
         {
-            ConnectionStatus.Connected    => "Connected",
-            ConnectionStatus.Degraded     => "Reconnecting…",
-            ConnectionStatus.Disconnected => "Disconnected",
-            _                             => "—",
+            ConnectionStatus.Connected    => LocKeys.Status.Connected,
+            ConnectionStatus.Degraded     => LocKeys.Status.Reconnecting,
+            ConnectionStatus.Disconnected => LocKeys.Status.Disconnected,
+            _                             => LocKeys.Status.Unknown,
         };
         IsGloballyPaused = _gate.IsGloballyPaused;
     }
