@@ -34,13 +34,13 @@ public sealed class LocalizationKeyGenerator : IIncrementalGenerator
         $"'{{0}}' {{1}} compared with {SourceFileName}: {{2}}",
         "Localization", DiagnosticSeverity.Error, true);
 
-    // Only messages that take arguments are required to carry a note. A translator can read
-    // "Save" and know what it is; nobody can read "{0} · {1}" and know what the two are, and
-    // getting them the wrong way round is a bug you only see in the released build. Demanding a
-    // note on every string instead would just produce "the Save button" 300 times over.
+    // Every key carries a note. "Open" the verb and "Open" the adjective are the same string in
+    // English and different words nearly everywhere else, and a message with arguments can't be
+    // translated at all without knowing what they are. The translator is working from the file,
+    // not from the window, so the file has to say.
     private static readonly DiagnosticDescriptor MissingContext = new(
-        "NTFYLOC004", "Message with arguments has no context note",
-        $"'{{0}}' in {SourceFileName} takes arguments but has no \"context\" saying what they are",
+        "NTFYLOC004", "Source string has no context note",
+        $"'{{0}}' in {SourceFileName} has no \"context\" saying where it appears and what it is",
         "Localization", DiagnosticSeverity.Warning, true);
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -86,7 +86,7 @@ public sealed class LocalizationKeyGenerator : IIncrementalGenerator
         {
             if (IsMeta(entry.Key)) continue;
             sourceKeys.Add(entry.Key);
-            if (entry.Value.Text.IndexOf('{') >= 0 && string.IsNullOrWhiteSpace(entry.Value.Context))
+            if (string.IsNullOrWhiteSpace(entry.Value.Context))
                 context.ReportDiagnostic(Diagnostic.Create(MissingContext, At(FindPath(files, SourceFileName)), entry.Key));
         }
 

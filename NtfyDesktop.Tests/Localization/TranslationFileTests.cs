@@ -98,19 +98,19 @@ public class TranslationFileTests
     }
 
     /// <summary>
-    /// Every message that takes arguments carries a note in the source file saying what they are.
-    /// "Save" needs no explanation; "{0} · {1}" cannot be translated correctly without one, and
-    /// swapping the two is the kind of mistake that only shows up in a released build. The
-    /// generator warns about this too -- this is the copy that fails CI.
+    /// Every key carries a note in the source file saying where it appears and what it is.
+    /// "Open" is a verb on one button and an adjective on another; a message with arguments can't
+    /// be translated at all without knowing what they are, and swapping two of them is the kind
+    /// of mistake that only shows up in a released build. The generator warns about this too --
+    /// this is the copy that fails CI.
     /// </summary>
     [Fact]
-    public void EveryMessageWithArguments_IsDocumented()
+    public void EveryKey_IsDocumented()
     {
         using var document = JsonDocument.Parse(ReadEmbedded(AppLanguages.BaseCode)!);
 
         var undocumented = document.RootElement.EnumerateObject()
             .Where(p => !p.Name.StartsWith('_'))
-            .Where(p => TextOf(p.Value).Contains('{'))
             .Where(p => p.Value.ValueKind != JsonValueKind.Object
                         || !p.Value.TryGetProperty("context", out var c)
                         || string.IsNullOrWhiteSpace(c.GetString()))
@@ -121,6 +121,39 @@ public class TranslationFileTests
         Assert.True(undocumented.Count == 0,
             $"en.json is missing a context for:\n  {string.Join("\n  ", undocumented)}");
     }
+
+    /// <summary>
+    /// A translation has to use the same arguments English does. Referring to one the call site
+    /// never passes renders empty, and dropping one loses whatever it carried -- neither shows up
+    /// as an error, they just quietly produce a worse sentence than English.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(LanguageCodes))]
+    public void EveryTranslation_UsesTheSameArgumentsAsEnglish(string code)
+    {
+        var baseTexts = Parse(ReadEmbedded(AppLanguages.BaseCode)!);
+        var mismatches = new List<string>();
+
+        foreach (var (key, text) in Parse(ReadEmbedded(code)!))
+        {
+            if (!baseTexts.TryGetValue(key, out var english)) continue;
+
+            var expected = ArgumentIndices(english);
+            var actual = ArgumentIndices(text);
+            if (!expected.SetEquals(actual))
+                mismatches.Add($"{key}: en uses [{string.Join(", ", expected.Order())}], "
+                               + $"{code} uses [{string.Join(", ", actual.Order())}]");
+        }
+
+        Assert.True(mismatches.Count == 0, $"'{code}':\n  {string.Join("\n  ", mismatches)}");
+    }
+
+    /// <summary>The argument numbers a pattern refers to. '#' inside a plural branch is a
+    /// shorthand for the count, not a separate argument, so it isn't one of these.</summary>
+    private static HashSet<int> ArgumentIndices(string pattern) =>
+        System.Text.RegularExpressions.Regex.Matches(pattern, @"\{\s*(\d+)\s*[,}]")
+            .Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))
+            .ToHashSet();
 
     /// <summary>
     /// ICU has no equivalent of string.Format's "{0:g}" -- the colon and everything after it is
@@ -191,14 +224,6 @@ public class TranslationFileTests
         foreach (var member in Enum.GetNames(type))
             Assert.Contains($"Enum.{type.Name}.{member}", keys);
     }
-
-    private static string TextOf(JsonElement value) =>
-        value.ValueKind switch
-        {
-            JsonValueKind.String => value.GetString() ?? "",
-            JsonValueKind.Object when value.TryGetProperty("text", out var text) => text.GetString() ?? "",
-            _ => "",
-        };
 
     /// <summary>
     /// The generated key class is the whole point of keeping JSON honest: referencing a constant

@@ -10,64 +10,184 @@
     "text": "{0} — fatal",
     "context": "Title bar of the crash window when the app cannot keep running. {0} is the application name."
   },
-  "App.Error.Unknown": "Unknown",
+  "App.Error.Unknown": {
+    "text": "Unknown",
+    "context": "Stands in for the exception text in the crash dialog when there is none."
+  },
   "App.Error.Unexpected": {
     "text": "Unexpected error: {0}",
     "context": "Body of the crash window. {0} is the exception message, which .NET only produces in English."
   },
 
-  "Common.Save": "Save",
-  "Common.Cancel": "Cancel",
-  "Common.Discard": "Discard",
-  "Common.Remove": "Remove",
-  "Common.Edit": "Edit",
-  "Common.Delete": "Delete",
-  "Common.Close": "Close",
-  "Common.Ok": "OK",
-  "Common.Apply": "Apply",
-  "Common.Refresh": "Refresh",
-  "Common.New": "New",
-  "Common.Reconnect": "Reconnect",
-  "Common.Enabled": "Enabled",
-  "Common.Validation": "Validation",
-  "Common.Megabytes": "MB",
-  "Common.ListSeparator": ", ",
-  "Common.SentenceEnd": ".",
+  "Common.Save": {
+    "text": "Save",
+    "context": "Button. Verb, imperative: commit the changes on this page or dialog."
+  },
+  "Common.Cancel": {
+    "text": "Cancel",
+    "context": "Button. Verb, imperative: close without applying anything."
+  },
+  "Common.Discard": {
+    "text": "Discard",
+    "context": "Button in the unsaved-changes prompt. Verb, imperative: throw the edits away and leave. Keep it short, it sits next to Save in a narrow row."
+  },
+  "Common.Remove": {
+    "text": "Remove",
+    "context": "Button. Verb, imperative: take this entry out of a list (a topic, a server). Softer than Delete, which destroys data."
+  },
+  "Common.Edit": {
+    "text": "Edit",
+    "context": "Button. Verb, imperative: open this entry for editing."
+  },
+  "Common.Delete": {
+    "text": "Delete",
+    "context": "Button. Verb, imperative: destroy this permanently (a message, a rule pack)."
+  },
+  "Common.Close": {
+    "text": "Close",
+    "context": "Button. Verb, imperative: close this window."
+  },
+  "Common.Ok": {
+    "text": "OK",
+    "context": "Button that dismisses a message box. Nothing happens either way."
+  },
+  "Common.Apply": {
+    "text": "Apply",
+    "context": "Button. Verb, imperative: apply the changes but stay in the window."
+  },
+  "Common.Refresh": {
+    "text": "Refresh",
+    "context": "Button. Verb, imperative: fetch the list again from the server."
+  },
+  "Common.New": {
+    "text": "New",
+    "context": "Button. Adjective used as a label: create a new item. Not the noun."
+  },
+  "Common.Reconnect": {
+    "text": "Reconnect",
+    "context": "Button. Verb, imperative: drop this connection and open it again."
+  },
+  "Common.Enabled": {
+    "text": "Enabled",
+    "context": "Label next to a toggle. Adjective describing the state the toggle is in."
+  },
+  "Common.Validation": {
+    "text": "Validation",
+    "context": "Heading over a form's error message."
+  },
+  "Common.Megabytes": {
+    "text": "MB",
+    "context": "Unit suffix after a number box, e.g. \"100 MB\". Abbreviated."
+  },
+  "Common.ListSeparator": {
+    "text": ", ",
+    "context": "Joins items in a list built at runtime. Comma and space in English; some languages use a different mark, and Chinese and Japanese use their own enumeration comma."
+  },
+  "Common.SentenceEnd": {
+    "text": ".",
+    "context": "Full stop appended to a sentence assembled from clauses. Separate so a language that ends sentences differently can change it."
+  },
 
-  "Status.Connected": "Connected",
-  "Status.Connecting": "Connecting…",
-  "Status.Reconnecting": "Reconnecting…",
-  "Status.Disconnected": "Disconnected",
-  "Status.Unknown": "—",
+  "Status.Connected": {
+    "text": "Connected",
+    "context": "Connection state in the title bar. Adjective, describing the app."
+  },
+  "Status.Connecting": {
+    "text": "Connecting…",
+    "context": "Connection state in the title bar while the first attempt is in flight."
+  },
+  "Status.Reconnecting": {
+    "text": "Reconnecting…",
+    "context": "Connection state in the title bar after a drop, while retrying."
+  },
+  "Status.Disconnected": {
+    "text": "Disconnected",
+    "context": "Connection state in the title bar when nothing is connected."
+  },
+  "Status.Unknown": {
+    "text": "—",
+    "context": "Placeholder shown in place of a connection state that isn't known yet. An em dash, not a word."
+  },
 
-  "Notifications.Pause": "Pause notifications",
-  "Notifications.Resume": "Resume notifications",
+  "Notifications.Pause": {
+    "text": "Pause notifications",
+    "context": "Title-bar button. Verb, imperative: stop showing toasts (messages keep arriving)."
+  },
+  "Notifications.Resume": {
+    "text": "Resume notifications",
+    "context": "Title-bar button, replaces Pause while paused. Verb, imperative: start showing toasts again."
+  },
 
-  "Nav.AllTopics": "All topics",
-  "Nav.AddTopic": "Add topic",
-  "Nav.Connections": "Connections",
-  "Nav.Settings": "Settings",
+  "Nav.AllTopics": {
+    "text": "All topics",
+    "context": "Sidebar entry for the combined feed of every topic, and the label used wherever a topic filter means \"no filter\"."
+  },
+  "Nav.AddTopic": {
+    "text": "Add topic",
+    "context": "Sidebar entry that opens the new-topic dialog. Verb, imperative."
+  },
+  "Nav.Connections": {
+    "text": "Connections",
+    "context": "Sidebar entry for the connections page. Noun, plural."
+  },
+  "Nav.Settings": {
+    "text": "Settings",
+    "context": "Sidebar entry for the settings page."
+  },
 
-  "Main.Paused.Title": "Notifications are paused",
-  "Main.Paused.Body": "Connections remain active and messages are still recorded — only toasts are suppressed.",
-  "Main.Update.Available": "An update is available",
+  "Main.Paused.Title": {
+    "text": "Notifications are paused",
+    "context": "Heading of the banner shown across the feed while notifications are paused."
+  },
+  "Main.Paused.Body": {
+    "text": "Connections remain active and messages are still recorded — only toasts are suppressed.",
+    "context": "Body of that banner, explaining that only the toasts stop."
+  },
+  "Main.Update.Available": {
+    "text": "An update is available",
+    "context": "Heading of the update banner when the version is not known."
+  },
   "Main.Update.AvailableVersion": {
     "text": "Version {0} is available",
     "context": "Heading of the update banner across the top of the window. {0} is a version number such as 1.4.2."
   },
-  "Main.Update.Subtext": "The update downloads in the background, then the app restarts to finish.",
+  "Main.Update.Subtext": {
+    "text": "The update downloads in the background, then the app restarts to finish.",
+    "context": "Second line of the update banner, explaining what pressing the button will do."
+  },
   "Main.Update.Downloading": {
     "text": "Downloading… {0}%",
     "context": "Update banner while the download runs. {0} is the percentage as a bare number, 0 to 100."
   },
-  "Main.Update.Button": "Restart & update",
-  "Main.Update.ButtonBusy": "Updating…",
+  "Main.Update.Button": {
+    "text": "Restart & update",
+    "context": "Button in the update banner. Verb, imperative: restart the app to finish installing."
+  },
+  "Main.Update.ButtonBusy": {
+    "text": "Updating…",
+    "context": "Replaces the button's label while the update is being applied."
+  },
 
-  "Tray.Show": "Show",
-  "Tray.Quit": "Quit",
-  "Tray.Status.Connected": "connected",
-  "Tray.Status.Reconnecting": "reconnecting",
-  "Tray.Status.Disconnected": "disconnected",
+  "Tray.Show": {
+    "text": "Show",
+    "context": "Tray menu entry. Verb, imperative: bring the window up."
+  },
+  "Tray.Quit": {
+    "text": "Quit",
+    "context": "Tray menu entry. Verb, imperative: exit the app entirely."
+  },
+  "Tray.Status.Connected": {
+    "text": "connected",
+    "context": "Connection state inside the tray tooltip. Lower case on purpose: it sits mid-sentence, after the app name."
+  },
+  "Tray.Status.Reconnecting": {
+    "text": "reconnecting",
+    "context": "Connection state inside the tray tooltip. Lower case: it sits mid-sentence."
+  },
+  "Tray.Status.Disconnected": {
+    "text": "disconnected",
+    "context": "Connection state inside the tray tooltip. Lower case: it sits mid-sentence."
+  },
   "Tray.Tooltip.Text": {
     "text": "{0} — {1}",
     "context": "The whole tray tooltip. {0} is the application name, {1} is the state line built from the two messages below."
@@ -81,40 +201,112 @@
     "context": "State line for the tray tooltip. {0} is how many messages are unread, {1} is the connection state, already translated."
   },
 
-  "Connections.Title": "Connections",
-  "Connections.Subtitle": "Live connection status for each subscribed topic.",
-  "Connections.ResetCatchUp": "Reset catch-up (dev)",
-  "Connections.DisconnectAll": "Disconnect all",
-  "Connections.ReconnectAll": "Reconnect all",
-  "Connections.Empty.Title": "No topics configured",
-  "Connections.Empty.Body": "Use the ‘Add topic’ entry in the sidebar to start receiving notifications.",
+  "Connections.Title": {
+    "text": "Connections",
+    "context": "Heading of the connections page. Noun, plural."
+  },
+  "Connections.Subtitle": {
+    "text": "Live connection status for each subscribed topic.",
+    "context": "Line under that heading."
+  },
+  "Connections.ResetCatchUp": {
+    "text": "Reset catch-up (dev)",
+    "context": "Button present only in debug builds. Rewinds the catch-up cursor so the server replays its cache."
+  },
+  "Connections.DisconnectAll": {
+    "text": "Disconnect all",
+    "context": "Button. Verb, imperative: close every topic connection."
+  },
+  "Connections.ReconnectAll": {
+    "text": "Reconnect all",
+    "context": "Button. Verb, imperative: close and reopen every topic connection."
+  },
+  "Connections.Empty.Title": {
+    "text": "No topics configured",
+    "context": "Shown on the connections page when no topics have been added yet."
+  },
+  "Connections.Empty.Body": {
+    "text": "Use the ‘Add topic’ entry in the sidebar to start receiving notifications.",
+    "context": "Line under that, pointing at the sidebar. The quoted phrase is the Nav.AddTopic label, so translate it the same way."
+  },
 
-  "Feed.ShowSuppressed": "Show suppressed",
-  "Feed.Clear": "Clear",
-  "Feed.SearchPlaceholder": "Search title, body, tags",
-  "Feed.Empty.Title": "No notifications",
-  "Feed.Empty.Body": "Nothing here yet. Messages arrive in real time once topics start sending.",
-  "Feed.OpenImage": "Open image",
-  "Feed.OpenAttachment": "Open attachment",
-  "Feed.OpenLink": "Open link",
-  "Feed.DeleteMessage": "Delete this message",
-  "Feed.TopicFallback": "Topic",
-  "Feed.ThisTopic": "this topic",
-  "Feed.Subtitle.AllTopics": "Messages from every subscribed topic.",
+  "Feed.ShowSuppressed": {
+    "text": "Show suppressed",
+    "context": "Toggle above the feed. Shows messages the rule engine hid."
+  },
+  "Feed.Clear": {
+    "text": "Clear",
+    "context": "Button above the feed. Verb, imperative: delete the messages currently listed."
+  },
+  "Feed.SearchPlaceholder": {
+    "text": "Search title, body, tags",
+    "context": "Placeholder inside the feed's search box."
+  },
+  "Feed.Empty.Title": {
+    "text": "No notifications",
+    "context": "Shown in place of the feed when there is nothing to list."
+  },
+  "Feed.Empty.Body": {
+    "text": "Nothing here yet. Messages arrive in real time once topics start sending.",
+    "context": "Line under that."
+  },
+  "Feed.OpenImage": {
+    "text": "Open image",
+    "context": "Tooltip on an inline image. Verb, imperative: open it in the default viewer."
+  },
+  "Feed.OpenAttachment": {
+    "text": "Open attachment",
+    "context": "Tooltip on a file chip. Verb, imperative: open the downloaded file."
+  },
+  "Feed.OpenLink": {
+    "text": "Open link",
+    "context": "Tooltip on a message that carries a click URL. Verb, imperative: open it in the browser."
+  },
+  "Feed.DeleteMessage": {
+    "text": "Delete this message",
+    "context": "Tooltip on the per-message delete button. Verb, imperative."
+  },
+  "Feed.TopicFallback": {
+    "text": "Topic",
+    "context": "Feed heading when the topic it is showing has gone missing. The noun \"topic\", used as a name."
+  },
+  "Feed.ThisTopic": {
+    "text": "this topic",
+    "context": "Stands in for a topic's name mid-sentence when the name isn't known. Lower case."
+  },
+  "Feed.Subtitle.AllTopics": {
+    "text": "Messages from every subscribed topic.",
+    "context": "Line under the feed heading on the combined view."
+  },
   "Feed.Subtitle.Topic": {
     "text": "Messages from {0}.",
     "context": "Subtitle under the feed heading. {0} is the topic's display name, which the user chose."
   },
-  "Feed.Attachment": "attachment",
+  "Feed.Attachment": {
+    "text": "attachment",
+    "context": "Stands in for a file's name on the attachment chip when the file has no name. Lower case: it is a name substitute, not a heading."
+  },
   "Feed.AttachmentWithSize": {
     "text": "{0} · {1}",
     "context": "Chip shown for a file attached to a message. {0} is the file name, {1} is the size, already formatted (\"2.4 MB\")."
   },
 
-  "Unit.Bytes": "B",
-  "Unit.Kilobytes": "KB",
-  "Unit.Megabytes": "MB",
-  "Unit.Gigabytes": "GB",
+  "Unit.Bytes": {
+    "text": "B",
+    "context": "Size unit after a number, e.g. \"512 B\". Abbreviated."
+  },
+  "Unit.Kilobytes": {
+    "text": "KB",
+    "context": "Size unit after a number, e.g. \"12 KB\". Abbreviated."
+  },
+  "Unit.Megabytes": {
+    "text": "MB",
+    "context": "Size unit after a number, e.g. \"2.4 MB\". Abbreviated."
+  },
+  "Unit.Gigabytes": {
+    "text": "GB",
+    "context": "Size unit after a number, e.g. \"1.1 GB\". Abbreviated."
+  },
   "Unit.DaysShort": {
     "text": "{0}d",
     "context": "Abbreviated duration used inside a longer sentence. {0} is the number of days."
@@ -128,8 +320,14 @@
     "context": "Abbreviated duration used inside a longer sentence. {0} is the number of minutes."
   },
 
-  "Time.JustNow": "just now",
-  "Time.Yesterday": "yesterday",
+  "Time.JustNow": {
+    "text": "just now",
+    "context": "Timestamp on a message less than a minute old. Lower case, it sits alone in the row."
+  },
+  "Time.Yesterday": {
+    "text": "yesterday",
+    "context": "Timestamp on a message from the previous day. Lower case."
+  },
   "Time.MinutesAgo": {
     "text": "{0}m ago",
     "context": "Timestamp on a message row. {0} is how many minutes ago it arrived, always 1 to 59."
@@ -142,35 +340,80 @@
     "text": "{0}d ago",
     "context": "Timestamp on a message row. {0} is how many days ago it arrived, always 1 to 6."
   },
-  "Time.AbsoluteFormat": "MMM d, yyyy",
+  "Time.AbsoluteFormat": {
+    "text": "MMM d, yyyy",
+    "context": "Not a sentence: a .NET date format string for older messages. Reorder the parts for your language (d/M/yyyy, yyyy年M月d日) but keep the letters themselves, they are format specifiers."
+  },
 
-  "Action.Open": "Open",
-  "Action.Disabled.Broadcast": "Broadcast actions are Android-only.",
-  "Action.Disabled.NoUrl": "This action has no valid http(s) URL.",
-  "Action.Disabled.NothingToCopy": "This action has nothing to copy.",
-  "Action.Disabled.Unsupported": "This action type isn't supported.",
-  "Action.Confirm.Title": "Run action?",
+  "Action.Open": {
+    "text": "Open",
+    "context": "Label used for a message's action button when the publisher didn't give it one. Verb, imperative."
+  },
+  "Action.Disabled.Broadcast": {
+    "text": "Broadcast actions are Android-only.",
+    "context": "Tooltip on a disabled action button: broadcast actions only do anything on Android."
+  },
+  "Action.Disabled.NoUrl": {
+    "text": "This action has no valid http(s) URL.",
+    "context": "Tooltip on a disabled action button: its URL is missing or not http(s)."
+  },
+  "Action.Disabled.NothingToCopy": {
+    "text": "This action has nothing to copy.",
+    "context": "Tooltip on a disabled copy button: the publisher sent no value."
+  },
+  "Action.Disabled.Unsupported": {
+    "text": "This action type isn't supported.",
+    "context": "Tooltip on a disabled action button of a type this app doesn't know."
+  },
+  "Action.Confirm.Title": {
+    "text": "Run action?",
+    "context": "Title of the dialog asking before an action button fires a request."
+  },
   "Action.Confirm.Body": {
     "text": "This will send a request:\n\n{0} {1}\n\nProceed?",
     "context": "Asked before a message's http action button fires. {0} is the HTTP method (GET, POST), {1} is the URL. Both are shown as-is."
   },
-  "Action.Confirm.Send": "Send",
-  "Action.Failed.Title": "Action failed",
+  "Action.Confirm.Send": {
+    "text": "Send",
+    "context": "Button that confirms that dialog. Verb, imperative: send the request."
+  },
+  "Action.Failed.Title": {
+    "text": "Action failed",
+    "context": "Title of the dialog shown when an action button's request failed."
+  },
   "Action.Failed.Body": {
     "text": "The request could not be sent:\n\n{0}",
     "context": "Shown when an action button's request did not go through. {0} is the failure message, which .NET only produces in English."
   },
 
-  "Toast.Update.Title": "Update available",
-  "Toast.Update.Body": "A new version is ready. Open ntfy Desktop to install it.",
+  "Toast.Update.Title": {
+    "text": "Update available",
+    "context": "Toast title when a new version is available."
+  },
+  "Toast.Update.Body": {
+    "text": "A new version is ready. Open ntfy Desktop to install it.",
+    "context": "Body of that toast when the version number isn't known."
+  },
   "Toast.Update.BodyVersion": {
     "text": "Version {0} is ready. Open ntfy Desktop to install it.",
     "context": "Toast shown once an update has downloaded. {0} is the new version number."
   },
-  "Toast.UpToDate.Title": "You're up to date",
-  "Toast.UpToDate.Body": "ntfy Desktop is running the latest version.",
-  "Toast.UpdateFailed.Title": "Couldn't check for updates",
-  "Toast.UpdateFailed.Body": "Please try again later.",
+  "Toast.UpToDate.Title": {
+    "text": "You're up to date",
+    "context": "Toast title after a manual check found nothing new."
+  },
+  "Toast.UpToDate.Body": {
+    "text": "ntfy Desktop is running the latest version.",
+    "context": "Body of that toast."
+  },
+  "Toast.UpdateFailed.Title": {
+    "text": "Couldn't check for updates",
+    "context": "Toast title when the update check itself failed."
+  },
+  "Toast.UpdateFailed.Body": {
+    "text": "Please try again later.",
+    "context": "Body of that toast."
+  },
   "Toast.Backfill.Title": {
     "text": "{0, plural, one {{0} message while you were away} other {{0} messages while you were away}}",
     "context": "Toast title after the app reconnects and catches up on what it missed. {0} is how many messages arrived while it was away."
@@ -187,78 +430,255 @@
     "text": ", +{0} more",
     "context": "Appended when that list was cut short. {0} is how many topics are not shown. Keep the leading comma."
   },
-  "Toast.Backfill.UnknownTopic": "a topic",
+  "Toast.Backfill.UnknownTopic": {
+    "text": "a topic",
+    "context": "Stands in for a topic's name in the caught-up toast when the topic is no longer configured. Lower case: it sits mid-sentence."
+  },
   "Toast.Attribution": {
     "text": "{0} {1} · {2}",
     "context": "The small line under a toast's text. {0} is a coloured dot, {1} is the priority name, already translated, {2} is the topic."
   },
 
-  "Topics.NoServer.Title": "Server not configured",
-  "Topics.NoServer.Body": "Set a valid server URL in Settings before adding topics.",
-  "Topics.NoServer.OpenSettings": "Open Settings",
-  "Topics.MarkAllRead": "Mark all read",
-  "Topics.MarkAsRead": "Mark as read",
-  "Topics.PausedGlobally": "Notifications are paused globally — use the title-bar Resume button.",
-  "Topics.Disable": "Disable",
-  "Topics.Enable": "Enable",
-  "Topics.DraftRules": "Draft rules from this topic…",
-  "Topics.MoveUp": "Move up",
-  "Topics.MoveDown": "Move down",
-  "Topics.MoveToGroup": "Move to group",
-  "Topics.Ungrouped": "Ungrouped",
-  "Topics.Remove.Title": "Remove topic",
+  "Topics.NoServer.Title": {
+    "text": "Server not configured",
+    "context": "Title of the dialog shown when adding a topic with no usable server configured."
+  },
+  "Topics.NoServer.Body": {
+    "text": "Set a valid server URL in Settings before adding topics.",
+    "context": "Body of that dialog."
+  },
+  "Topics.NoServer.OpenSettings": {
+    "text": "Open Settings",
+    "context": "Button on that dialog. Verb, imperative: go to the settings page."
+  },
+  "Topics.MarkAllRead": {
+    "text": "Mark all read",
+    "context": "Sidebar context-menu entry. Verb, imperative: clear the unread count everywhere."
+  },
+  "Topics.MarkAsRead": {
+    "text": "Mark as read",
+    "context": "Sidebar context-menu entry for one topic. Verb, imperative."
+  },
+  "Topics.PausedGlobally": {
+    "text": "Notifications are paused globally — use the title-bar Resume button.",
+    "context": "Tooltip on a topic's pause entry, disabled because notifications are already paused for the whole app. \"Resume\" is the Notifications.Resume button, so translate it the same way."
+  },
+  "Topics.Disable": {
+    "text": "Disable",
+    "context": "Sidebar context-menu entry. Verb, imperative: stop subscribing to this topic."
+  },
+  "Topics.Enable": {
+    "text": "Enable",
+    "context": "Sidebar context-menu entry. Verb, imperative: subscribe to this topic again."
+  },
+  "Topics.DraftRules": {
+    "text": "Draft rules from this topic…",
+    "context": "Sidebar context-menu entry. Verb, imperative: open the AI rule drafter with this topic's messages."
+  },
+  "Topics.MoveUp": {
+    "text": "Move up",
+    "context": "Sidebar context-menu entry. Verb, imperative: move this topic up the list."
+  },
+  "Topics.MoveDown": {
+    "text": "Move down",
+    "context": "Sidebar context-menu entry. Verb, imperative: move this topic down the list."
+  },
+  "Topics.MoveToGroup": {
+    "text": "Move to group",
+    "context": "Sidebar context-menu entry that opens a submenu of groups. Verb, imperative."
+  },
+  "Topics.Ungrouped": {
+    "text": "Ungrouped",
+    "context": "Entry in that submenu meaning \"no group\", and the heading for topics that aren't in one."
+  },
+  "Topics.Remove.Title": {
+    "text": "Remove topic",
+    "context": "Title of the dialog asking before a topic is removed."
+  },
   "Topics.Remove.Body": {
     "text": "Remove “{0}”?\n\nKeep its message history (still browsable under “All topics”), or delete it too?",
     "context": "Asked before removing a topic. {0} is the topic's display name."
   },
 
-  "History.Keep": "Keep history",
-  "History.Delete": "Delete history",
+  "History.Keep": {
+    "text": "Keep history",
+    "context": "Button on the remove dialog. Verb, imperative: remove the topic but leave its stored messages."
+  },
+  "History.Delete": {
+    "text": "Delete history",
+    "context": "Button on the remove dialog. Verb, imperative: remove the topic and its stored messages too."
+  },
 
-  "TopicEditor.AddTitle": "Add topic",
-  "TopicEditor.EditTitle": "Edit topic",
-  "TopicEditor.Server": "Server",
-  "TopicEditor.Topic": "Topic",
-  "TopicEditor.TopicPlaceholder": "e.g. alerts-prod",
-  "TopicEditor.DisplayName": "Display name (optional)",
-  "TopicEditor.DisplayNamePlaceholder": "Friendly label shown in the sidebar",
-  "TopicEditor.Group": "Group (optional)",
-  "TopicEditor.Enabled": "Enabled (subscribe to this topic)",
-  "TopicEditor.Paused": "Pause notifications for this topic",
-  "TopicEditor.OverridePriority": "Override minimum priority",
-  "TopicEditor.OverrideActiveHours": "Override active hours",
-  "TopicEditor.Start": "Start (HH:mm)",
-  "TopicEditor.End": "End (HH:mm)",
-  "TopicEditor.Error.NameRequired": "Topic name is required.",
-  "TopicEditor.Error.ServerRequired": "Select a server for this topic.",
+  "TopicEditor.AddTitle": {
+    "text": "Add topic",
+    "context": "Title of the topic dialog when adding."
+  },
+  "TopicEditor.EditTitle": {
+    "text": "Edit topic",
+    "context": "Title of the topic dialog when editing an existing topic."
+  },
+  "TopicEditor.Server": {
+    "text": "Server",
+    "context": "Label over the server picker."
+  },
+  "TopicEditor.Topic": {
+    "text": "Topic",
+    "context": "Label over the topic-name box. The noun: an ntfy topic."
+  },
+  "TopicEditor.TopicPlaceholder": {
+    "text": "e.g. alerts-prod",
+    "context": "Placeholder in that box. The part after \"e.g.\" is a sample topic name, leave it as it is."
+  },
+  "TopicEditor.DisplayName": {
+    "text": "Display name (optional)",
+    "context": "Label over the optional friendly-name box."
+  },
+  "TopicEditor.DisplayNamePlaceholder": {
+    "text": "Friendly label shown in the sidebar",
+    "context": "Placeholder in that box."
+  },
+  "TopicEditor.Group": {
+    "text": "Group (optional)",
+    "context": "Label over the optional group box. The noun: a folder in the sidebar."
+  },
+  "TopicEditor.Enabled": {
+    "text": "Enabled (subscribe to this topic)",
+    "context": "Checkbox: subscribe to this topic at all."
+  },
+  "TopicEditor.Paused": {
+    "text": "Pause notifications for this topic",
+    "context": "Checkbox: keep recording this topic's messages but show no toasts for it."
+  },
+  "TopicEditor.OverridePriority": {
+    "text": "Override minimum priority",
+    "context": "Checkbox that reveals a per-topic minimum priority, replacing the global one."
+  },
+  "TopicEditor.OverrideActiveHours": {
+    "text": "Override active hours",
+    "context": "Checkbox that reveals a per-topic active-hours window, replacing the global one."
+  },
+  "TopicEditor.Start": {
+    "text": "Start (HH:mm)",
+    "context": "Label over the active-hours start time. HH:mm is a format hint, keep it."
+  },
+  "TopicEditor.End": {
+    "text": "End (HH:mm)",
+    "context": "Label over the active-hours end time. HH:mm is a format hint, keep it."
+  },
+  "TopicEditor.Error.NameRequired": {
+    "text": "Topic name is required.",
+    "context": "Validation message under the topic-name box."
+  },
+  "TopicEditor.Error.ServerRequired": {
+    "text": "Select a server for this topic.",
+    "context": "Validation message under the server picker."
+  },
 
-  "ServerEditor.AddTitle": "Add server",
-  "ServerEditor.EditTitle": "Edit server",
-  "ServerEditor.Name": "Name",
-  "ServerEditor.NamePlaceholder": "e.g. Home, ntfy.sh",
-  "ServerEditor.Url": "Server URL",
-  "ServerEditor.Auth": "Authentication",
-  "ServerEditor.AuthToken": "Access token",
-  "ServerEditor.AuthPassword": "Username & password",
-  "ServerEditor.TokenHint": "Optional bearer token for authenticated topics.",
-  "ServerEditor.Username": "Username",
-  "ServerEditor.InsecureWarning": "⚠ This server uses plain HTTP. Credentials will not be sent — switch to HTTPS for authentication.",
-  "ServerEditor.Error.UrlRequired": "Server URL is required.",
-  "ServerEditor.Error.UrlInvalid": "Not a valid URL.",
-  "ServerEditor.Error.UrlScheme": "URL must use http or https.",
+  "ServerEditor.AddTitle": {
+    "text": "Add server",
+    "context": "Title of the server dialog when adding."
+  },
+  "ServerEditor.EditTitle": {
+    "text": "Edit server",
+    "context": "Title of the server dialog when editing an existing server."
+  },
+  "ServerEditor.Name": {
+    "text": "Name",
+    "context": "Label over the server's display name box."
+  },
+  "ServerEditor.NamePlaceholder": {
+    "text": "e.g. Home, ntfy.sh",
+    "context": "Placeholder in that box. The examples after \"e.g.\" are a sample label and a real host name; leave the host as it is."
+  },
+  "ServerEditor.Url": {
+    "text": "Server URL",
+    "context": "Label over the server address box."
+  },
+  "ServerEditor.Auth": {
+    "text": "Authentication",
+    "context": "Heading over the authentication choice."
+  },
+  "ServerEditor.AuthToken": {
+    "text": "Access token",
+    "context": "Radio button: authenticate with an ntfy access token."
+  },
+  "ServerEditor.AuthPassword": {
+    "text": "Username & password",
+    "context": "Radio button: authenticate with a username and password."
+  },
+  "ServerEditor.TokenHint": {
+    "text": "Optional bearer token for authenticated topics.",
+    "context": "Hint under the token box."
+  },
+  "ServerEditor.Username": {
+    "text": "Username",
+    "context": "Label over the username box."
+  },
+  "ServerEditor.InsecureWarning": {
+    "text": "⚠ This server uses plain HTTP. Credentials will not be sent — switch to HTTPS for authentication.",
+    "context": "Warning shown when the URL is plain http, explaining why credentials will not be sent. Keep the leading warning sign."
+  },
+  "ServerEditor.Error.UrlRequired": {
+    "text": "Server URL is required.",
+    "context": "Validation message under the address box when it is empty."
+  },
+  "ServerEditor.Error.UrlInvalid": {
+    "text": "Not a valid URL.",
+    "context": "Validation message when the address isn't a URL at all."
+  },
+  "ServerEditor.Error.UrlScheme": {
+    "text": "URL must use http or https.",
+    "context": "Validation message when the address uses a scheme other than http or https."
+  },
 
-  "Settings.Title": "Settings",
-  "Settings.Subtitle": "Server, defaults, and topic subscriptions.",
-  "Settings.Unsaved": "• Unsaved changes",
-  "Settings.UnsavedPrompt.Title": "Unsaved changes",
-  "Settings.UnsavedPrompt.Body": "You have unsaved changes in Settings. Save them, discard them, or stay on the page?",
-  "Settings.Servers.Title": "Servers",
-  "Settings.Servers.Description": "ntfy servers you subscribe to. Each topic belongs to one server; new topics use the default.",
-  "Settings.Servers.DefaultBadge": "Default",
-  "Settings.Servers.SetDefault": "Set default",
-  "Settings.Servers.Add": "Add server",
-  "Settings.Servers.Remove.Title": "Remove server",
-  "Settings.Servers.Remove.LastOne": "You must keep at least one server.",
+  "Settings.Title": {
+    "text": "Settings",
+    "context": "Heading of the settings page."
+  },
+  "Settings.Subtitle": {
+    "text": "Server, defaults, and topic subscriptions.",
+    "context": "Line under that heading."
+  },
+  "Settings.Unsaved": {
+    "text": "• Unsaved changes",
+    "context": "Marker shown in the settings header while there are unsaved edits. Keep the leading bullet."
+  },
+  "Settings.UnsavedPrompt.Title": {
+    "text": "Unsaved changes",
+    "context": "Title of the prompt shown when leaving settings with unsaved edits."
+  },
+  "Settings.UnsavedPrompt.Body": {
+    "text": "You have unsaved changes in Settings. Save them, discard them, or stay on the page?",
+    "context": "Body of that prompt. The three choices are Save, Discard and Cancel."
+  },
+  "Settings.Servers.Title": {
+    "text": "Servers",
+    "context": "Section heading. Noun, plural."
+  },
+  "Settings.Servers.Description": {
+    "text": "ntfy servers you subscribe to. Each topic belongs to one server; new topics use the default.",
+    "context": "Line under that heading."
+  },
+  "Settings.Servers.DefaultBadge": {
+    "text": "Default",
+    "context": "Small badge on the server that new topics will use. Adjective, not the verb."
+  },
+  "Settings.Servers.SetDefault": {
+    "text": "Set default",
+    "context": "Button on the other servers. Verb, imperative: make this the default."
+  },
+  "Settings.Servers.Add": {
+    "text": "Add server",
+    "context": "Button. Verb, imperative: open the new-server dialog."
+  },
+  "Settings.Servers.Remove.Title": {
+    "text": "Remove server",
+    "context": "Title of the dialog asking before a server is removed."
+  },
+  "Settings.Servers.Remove.LastOne": {
+    "text": "You must keep at least one server.",
+    "context": "Shown instead of that dialog when this is the only server left."
+  },
   "Settings.Servers.Remove.Confirm": {
     "text": "Remove “{0}”?",
     "context": "Asked before removing a server that has no topics on it. {0} is the server's label."
@@ -267,46 +687,154 @@
     "text": "{0, plural, one {Remove “{1}” and its {0} topic?\n\nKeep their message history (still browsable under “All topics”), or delete it too?} other {Remove “{1}” and its {0} topics?\n\nKeep their message history (still browsable under “All topics”), or delete it too?}}",
     "context": "Asked before removing a server that still has topics. {0} is how many topics, {1} is the server's label."
   },
-  "Settings.Defaults.Title": "Defaults",
-  "Settings.MinPriority.Title": "Minimum priority (global)",
-  "Settings.MinPriority.Description": "Drop messages below this priority. Per-topic overrides take precedence.",
-  "Settings.Retention.Title": "History retention",
-  "Settings.Retention.Description": "Older messages are pruned by the background sweep.",
-  "Settings.Retention.Unit": "days",
-  "Settings.Attachments.Title": "Attachments",
-  "Settings.AutoDownload.Title": "Download attachments on arrival",
-  "Settings.AutoDownload.Description": "Cache each message's attachment as soon as it arrives, so it survives the server's short expiry. When off, attachments download on demand (files when opened, images when their feed is viewed).",
-  "Settings.AutoDownloadMax.Title": "Max size to auto-download",
-  "Settings.AutoDownloadMax.Description": "Larger attachments aren't fetched automatically, but you can still open them on demand.",
-  "Settings.CacheLimit.Title": "Attachment cache limit",
-  "Settings.CacheLimit.Description": "Total disk budget for cached attachments (auto-downloaded and opened). The least-recently-used files are removed when the limit is exceeded.",
-  "Settings.Rules.Title": "Notification rules",
-  "Settings.Rules.Enable.Title": "Enable rule engine",
-  "Settings.Rules.Enable.Description": "Master switch for noise suppression, problem/resolved folding, and heartbeat alerts. When off, every message passes through unchanged.",
-  "Settings.Ai.Provider.Title": "AI provider",
-  "Settings.Ai.Provider.Description": "Used to draft rule packs from sample messages. Pick a preset or Custom; presets live in an editable providers.json in the app data folder.",
-  "Settings.Ai.BaseUrl.Title": "Endpoint base URL",
-  "Settings.Ai.BaseUrl.Description": "OpenAI-compatible base URL (e.g. https://api.openai.com/v1).",
-  "Settings.Ai.ApiKey.Title": "API key",
-  "Settings.Ai.ApiKey.Description": "Stored encrypted on this machine (DPAPI), like the access token. Sent only to the endpoint above.",
-  "Settings.Ai.Model.Title": "Model",
-  "Settings.Ai.Model.Description": "Fetched live from the provider — click Refresh after entering your key. You can also type a model id.",
-  "Settings.Rules.Packs.Title": "Rule packs",
-  "Settings.Rules.Packs.Description": "Browse, create, edit, enable/disable, preview and apply rule packs — or draft one with AI.",
-  "Settings.Rules.Packs.Button": "Manage rule packs…",
-  "Settings.System.Title": "System",
-  "Settings.Startup.Title": "Start with Windows",
-  "Settings.Startup.Description": "Launch this app at sign-in (minimised to tray).",
-  "Settings.Updates.Title": "Updates",
-  "Settings.AutoUpdate.Title": "Check for updates automatically",
-  "Settings.AutoUpdate.Description": "Check GitHub for a new release on startup and once a day, and show a banner and a notification when one is available. Updates only download when you choose to install them.",
-  "Settings.CheckNow.Title": "Check now",
-  "Settings.CheckNow.Button": "Check for updates",
+  "Settings.Defaults.Title": {
+    "text": "Defaults",
+    "context": "Section heading over the settings that apply unless a topic overrides them."
+  },
+  "Settings.MinPriority.Title": {
+    "text": "Minimum priority (global)",
+    "context": "Row label: the lowest ntfy priority that is allowed through."
+  },
+  "Settings.MinPriority.Description": {
+    "text": "Drop messages below this priority. Per-topic overrides take precedence.",
+    "context": "Line under that row."
+  },
+  "Settings.Retention.Title": {
+    "text": "History retention",
+    "context": "Row label: how long stored messages are kept."
+  },
+  "Settings.Retention.Description": {
+    "text": "Older messages are pruned by the background sweep.",
+    "context": "Line under that row."
+  },
+  "Settings.Retention.Unit": {
+    "text": "days",
+    "context": "Unit after the retention number box. Plural in English; use whatever form follows a number in your language."
+  },
+  "Settings.Attachments.Title": {
+    "text": "Attachments",
+    "context": "Section heading. Noun, plural: files attached to messages."
+  },
+  "Settings.AutoDownload.Title": {
+    "text": "Download attachments on arrival",
+    "context": "Row label for the toggle that caches attachments as they arrive."
+  },
+  "Settings.AutoDownload.Description": {
+    "text": "Cache each message's attachment as soon as it arrives, so it survives the server's short expiry. When off, attachments download on demand (files when opened, images when their feed is viewed).",
+    "context": "Line under that row."
+  },
+  "Settings.AutoDownloadMax.Title": {
+    "text": "Max size to auto-download",
+    "context": "Row label: the size above which attachments are not fetched automatically."
+  },
+  "Settings.AutoDownloadMax.Description": {
+    "text": "Larger attachments aren't fetched automatically, but you can still open them on demand.",
+    "context": "Line under that row."
+  },
+  "Settings.CacheLimit.Title": {
+    "text": "Attachment cache limit",
+    "context": "Row label: total disk allowed for cached attachments."
+  },
+  "Settings.CacheLimit.Description": {
+    "text": "Total disk budget for cached attachments (auto-downloaded and opened). The least-recently-used files are removed when the limit is exceeded.",
+    "context": "Line under that row."
+  },
+  "Settings.Rules.Title": {
+    "text": "Notification rules",
+    "context": "Section heading for the rule engine."
+  },
+  "Settings.Rules.Enable.Title": {
+    "text": "Enable rule engine",
+    "context": "Row label for the toggle that turns the whole rule engine on or off."
+  },
+  "Settings.Rules.Enable.Description": {
+    "text": "Master switch for noise suppression, problem/resolved folding, and heartbeat alerts. When off, every message passes through unchanged.",
+    "context": "Line under that row."
+  },
+  "Settings.Ai.Provider.Title": {
+    "text": "AI provider",
+    "context": "Row label over the AI provider picker."
+  },
+  "Settings.Ai.Provider.Description": {
+    "text": "Used to draft rule packs from sample messages. Pick a preset or Custom; presets live in an editable providers.json in the app data folder.",
+    "context": "Line under that row. \"Custom\" is the literal entry in the picker; providers.json is a file name, leave both as they are."
+  },
+  "Settings.Ai.BaseUrl.Title": {
+    "text": "Endpoint base URL",
+    "context": "Row label over the AI endpoint box."
+  },
+  "Settings.Ai.BaseUrl.Description": {
+    "text": "OpenAI-compatible base URL (e.g. https://api.openai.com/v1).",
+    "context": "Line under that row. The URL is an example, leave it as it is."
+  },
+  "Settings.Ai.ApiKey.Title": {
+    "text": "API key",
+    "context": "Row label over the AI key box."
+  },
+  "Settings.Ai.ApiKey.Description": {
+    "text": "Stored encrypted on this machine (DPAPI), like the access token. Sent only to the endpoint above.",
+    "context": "Line under that row. DPAPI is the Windows API name, leave it as it is."
+  },
+  "Settings.Ai.Model.Title": {
+    "text": "Model",
+    "context": "Row label over the AI model picker."
+  },
+  "Settings.Ai.Model.Description": {
+    "text": "Fetched live from the provider — click Refresh after entering your key. You can also type a model id.",
+    "context": "Line under that row. \"Refresh\" is the Common.Refresh button next to it, so translate it the same way."
+  },
+  "Settings.Rules.Packs.Title": {
+    "text": "Rule packs",
+    "context": "Row label for the rule pack manager. A pack is a named file holding several rules."
+  },
+  "Settings.Rules.Packs.Description": {
+    "text": "Browse, create, edit, enable/disable, preview and apply rule packs — or draft one with AI.",
+    "context": "Line under that row."
+  },
+  "Settings.Rules.Packs.Button": {
+    "text": "Manage rule packs…",
+    "context": "Button that opens the rule pack manager window."
+  },
+  "Settings.System.Title": {
+    "text": "System",
+    "context": "Section heading over the Windows integration settings."
+  },
+  "Settings.Startup.Title": {
+    "text": "Start with Windows",
+    "context": "Row label for the toggle that registers the app to start at sign-in."
+  },
+  "Settings.Startup.Description": {
+    "text": "Launch this app at sign-in (minimised to tray).",
+    "context": "Line under that row."
+  },
+  "Settings.Updates.Title": {
+    "text": "Updates",
+    "context": "Section heading. Noun, plural."
+  },
+  "Settings.AutoUpdate.Title": {
+    "text": "Check for updates automatically",
+    "context": "Row label for the toggle that checks GitHub for new releases."
+  },
+  "Settings.AutoUpdate.Description": {
+    "text": "Check GitHub for a new release on startup and once a day, and show a banner and a notification when one is available. Updates only download when you choose to install them.",
+    "context": "Line under that row."
+  },
+  "Settings.CheckNow.Title": {
+    "text": "Check now",
+    "context": "Row label for the manual update check."
+  },
+  "Settings.CheckNow.Button": {
+    "text": "Check for updates",
+    "context": "Button that runs the check. Verb, imperative."
+  },
   "Settings.CheckNow.CurrentVersion": {
     "text": "You're running version {0}.",
     "context": "Line under the update button. {0} is the installed version number."
   },
-  "Settings.Channel.Title": "Update channel",
+  "Settings.Channel.Title": {
+    "text": "Update channel",
+    "context": "Row label over the update channel choice. A channel is a release track."
+  },
   "Settings.Channel.SwitchButton": {
     "text": "Switch to {0} channel",
     "context": "Button that moves the app to the other update channel. {0} is that channel's name, already translated."
@@ -319,8 +847,14 @@
     "text": "Switching to the {0} channel — use the update banner to apply it, or revert below.",
     "context": "Shown between choosing a channel and installing the update that moves to it. {0} is the chosen channel's name, already translated."
   },
-  "Settings.Channel.OnDev": "You're on the dev channel — new features land here first, but builds may be less stable.",
-  "Settings.Channel.OnStable": "You're on the stable channel. Switch to dev to get new features early (they may be less stable).",
+  "Settings.Channel.OnDev": {
+    "text": "You're on the dev channel — new features land here first, but builds may be less stable.",
+    "context": "Status line when the app is on the dev channel. \"dev\" is the channel's name, leave it as it is."
+  },
+  "Settings.Channel.OnStable": {
+    "text": "You're on the stable channel. Switch to dev to get new features early (they may be less stable).",
+    "context": "Status line when the app is on the stable channel. \"stable\" and \"dev\" are the channels' names, leave them as they are."
+  },
   "Settings.Channel.Confirm.Title": {
     "text": "Switch to {0} channel",
     "context": "Title of the channel-switch confirmation. {0} is the chosen channel's name, already translated."
@@ -329,16 +863,34 @@
     "text": "Switch to {0}",
     "context": "Button that confirms the channel switch. {0} is the chosen channel's name, already translated."
   },
-  "Settings.Channel.Confirm.ToDev": "Dev builds get new features early but can be less stable. You'll get the latest dev build the next time you update.\n\nSwitch to the dev channel?",
-  "Settings.Channel.Confirm.ToStable": "The stable channel may be an earlier version than your current dev build, so the next update can move you to an older but more stable release.\n\nSwitch to the stable channel?",
-  "Settings.Update.Checking": "Checking…",
+  "Settings.Channel.Confirm.ToDev": {
+    "text": "Dev builds get new features early but can be less stable. You'll get the latest dev build the next time you update.\n\nSwitch to the dev channel?",
+    "context": "Body of the dialog asking before moving to the dev channel."
+  },
+  "Settings.Channel.Confirm.ToStable": {
+    "text": "The stable channel may be an earlier version than your current dev build, so the next update can move you to an older but more stable release.\n\nSwitch to the stable channel?",
+    "context": "Body of the dialog asking before moving to the stable channel."
+  },
+  "Settings.Update.Checking": {
+    "text": "Checking…",
+    "context": "Update status while the check is running."
+  },
   "Settings.Update.Available": {
     "text": "Version {0} is available — use the banner to install it.",
     "context": "Update status line in settings. {0} is the new version number."
   },
-  "Settings.Update.UpToDate": "You're on the latest version.",
-  "Settings.Update.Failed": "Couldn't check for updates. Please try again later.",
-  "Settings.Update.Unsupported": "Automatic updates aren't available in this build.",
+  "Settings.Update.UpToDate": {
+    "text": "You're on the latest version.",
+    "context": "Update status when there is nothing newer."
+  },
+  "Settings.Update.Failed": {
+    "text": "Couldn't check for updates. Please try again later.",
+    "context": "Update status when the check could not be made."
+  },
+  "Settings.Update.Unsupported": {
+    "text": "Automatic updates aren't available in this build.",
+    "context": "Update status in a build that has no updater (a local or IDE run)."
+  },
   "Settings.Update.AvailableOnChannel": {
     "text": "Version {0} is available on the {1} channel — use the banner to install it.",
     "context": "Update status line when the app is not on the default channel. {0} is the new version number, {1} is the channel's name, already translated."
@@ -347,9 +899,18 @@
     "text": "You're on the latest {0} version.",
     "context": "Update status line when there is nothing newer. {0} is the channel's name, already translated."
   },
-  "Settings.Appearance.Title": "Appearance",
-  "Settings.Language.Title": "Language",
-  "Settings.Language.Description": "Applies immediately. “Same as Windows” follows your display language; drop a JSON file in the lang folder of the app data directory to add or correct a translation.",
+  "Settings.Appearance.Title": {
+    "text": "Appearance",
+    "context": "Section heading over the language and sidebar settings."
+  },
+  "Settings.Language.Title": {
+    "text": "Language",
+    "context": "Row label over the language picker."
+  },
+  "Settings.Language.Description": {
+    "text": "Applies immediately. “Same as Windows” follows your display language; drop a JSON file in the lang folder of the app data directory to add or correct a translation.",
+    "context": "Line under that row. The quoted phrase is the picker's first entry, so translate it the same way as Settings.Language.Auto; \"lang\" is a folder name, leave it as it is."
+  },
   "Settings.Language.Auto": {
     "text": "Same as Windows ({0})",
     "context": "First entry of the language picker. {0} is the language detection landed on, written in that language."
@@ -358,80 +919,287 @@
     "text": "{0} (unreviewed)",
     "context": "Language picker entry for a translation no speaker of it has proofread yet. {0} is the language's own name."
   },
-  "Settings.ServerLabels.Title": "Show server labels in sidebar",
-  "Settings.ServerLabels.Description": "Show which server each topic belongs to, as a subtitle under its name. Only visible with more than one server.",
-  "Settings.ActiveHours.Title": "Active hours",
-  "Settings.ActiveHours.Enable.Title": "Only notify during active hours",
-  "Settings.ActiveHours.Enable.Description": "Outside this window messages are still recorded but no toast is shown.",
-  "Settings.ActiveHours.Window.Title": "Window",
-  "Settings.ActiveHours.Window.Description": "Wraps past midnight when end < start (e.g. 22:00 → 06:00).",
-  "Settings.ActiveHours.Window.Separator": "to",
+  "Settings.ServerLabels.Title": {
+    "text": "Show server labels in sidebar",
+    "context": "Row label for the toggle that shows each topic's server in the sidebar."
+  },
+  "Settings.ServerLabels.Description": {
+    "text": "Show which server each topic belongs to, as a subtitle under its name. Only visible with more than one server.",
+    "context": "Line under that row."
+  },
+  "Settings.ActiveHours.Title": {
+    "text": "Active hours",
+    "context": "Section heading: the hours in which toasts are allowed."
+  },
+  "Settings.ActiveHours.Enable.Title": {
+    "text": "Only notify during active hours",
+    "context": "Row label for the toggle that limits toasts to those hours."
+  },
+  "Settings.ActiveHours.Enable.Description": {
+    "text": "Outside this window messages are still recorded but no toast is shown.",
+    "context": "Line under that row."
+  },
+  "Settings.ActiveHours.Window.Title": {
+    "text": "Window",
+    "context": "Row label over the two time boxes. The noun: a span of the day."
+  },
+  "Settings.ActiveHours.Window.Description": {
+    "text": "Wraps past midnight when end < start (e.g. 22:00 → 06:00).",
+    "context": "Line under that row."
+  },
+  "Settings.ActiveHours.Window.Separator": {
+    "text": "to",
+    "context": "Sits between the two time boxes, as in \"09:00 to 18:00\"."
+  },
 
-  "Rules.Window.Title": "Manage rule packs",
-  "Rules.Topic": "Topic",
-  "Rules.MinPriority": "Min priority",
-  "Rules.AnyPriority": "(any priority)",
-  "Rules.AnyTopic": "(any topic)",
-  "Rules.Title": "Title",
-  "Rules.Body": "Body",
-  "Rules.Tag": "Tag",
-  "Rules.Pick": "Pick…",
-  "Rules.PickTooltip": "Fill from a sample message",
-  "Rules.Match.When": "When a message matches",
-  "Rules.Match.Do": "Do",
-  "Rules.Match.Suppress": "Suppress toast (and hide from feed)",
-  "Rules.Match.AddTag": "Add tag",
-  "Rules.Correlate.Open": "Open (problem) matches",
-  "Rules.Correlate.Close": "Close (resolved) matches",
-  "Rules.Correlate.Key": "Correlation key",
-  "Rules.Correlate.KeyHint": "The shared id that ties a problem to its resolution (e.g. an event id present in both).",
-  "Rules.Correlate.FindIn": "Find it in the",
-  "Rules.Correlate.Using": "using",
-  "Rules.Correlate.KeyLabel": "Text just before the id (optional)",
-  "Rules.Correlate.KeyLabelPlaceholder": "e.g. Event ID:",
-  "Rules.Correlate.KeyIdType": "The id is a",
-  "Rules.Correlate.KeyRegex": "Key regex — capture (?<key>…) the shared id",
-  "Rules.Expect.When": "Expect a message matching",
-  "Rules.Expect.Every": "At least every",
-  "Rules.Expect.Grace": "Grace",
-  "Rules.Expect.OnAbsence": "On absence — alert",
-  "Rules.Expect.Priority": "Priority",
-  "Rules.Expect.Message": "Message (optional)",
-  "Rules.Expect.NotifyRecovery": "Notify on recovery",
-  "Rules.Expect.RecoveryPriority": "Recovery priority",
-  "Rules.Expect.RecoveryTitle": "Recovery title",
-  "Rules.Template.SuppressSuccess.Name": "Suppress noisy successes",
-  "Rules.Template.SuppressSuccess.Description": "Hide routine “success/OK” messages (no toast, hidden from feed).",
-  "Rules.Template.PairProblemResolved.Name": "Pair problem ↔ resolved",
-  "Rules.Template.PairProblemResolved.Description": "Fold a PROBLEM and its matching RESOLVED out of the feed once paired.",
-  "Rules.Template.Heartbeat.Name": "Heartbeat (alert if it stops)",
-  "Rules.Template.Heartbeat.Description": "Alert when an expected recurring message stops arriving.",
-  "Rules.Template.HeartbeatAlertTitle": "Heartbeat missed",
-  "Rules.Blank.Match": "Blank match rule",
-  "Rules.Blank.Correlate": "Blank correlate rule",
-  "Rules.Blank.Expect": "Blank expect rule",
-  "Rules.Packs": "Packs",
-  "Rules.DraftWithAi": "Draft with AI…",
-  "Rules.NewPack": "New pack",
-  "Rules.PackName": "Pack name",
+  "Rules.Window.Title": {
+    "text": "Manage rule packs",
+    "context": "Title bar of the rule pack manager window."
+  },
+  "Rules.Topic": {
+    "text": "Topic",
+    "context": "Label over a condition's topic picker."
+  },
+  "Rules.MinPriority": {
+    "text": "Min priority",
+    "context": "Label over a condition's minimum priority picker."
+  },
+  "Rules.AnyPriority": {
+    "text": "(any priority)",
+    "context": "Entry in that picker meaning the condition ignores priority. Parenthesised because it is not a priority."
+  },
+  "Rules.AnyTopic": {
+    "text": "(any topic)",
+    "context": "Entry in the topic picker meaning the condition ignores the topic. Parenthesised because it is not a topic."
+  },
+  "Rules.Title": {
+    "text": "Title",
+    "context": "Label over a condition's title box. The noun: a message's title."
+  },
+  "Rules.Body": {
+    "text": "Body",
+    "context": "Label over a condition's body box. The noun: a message's text."
+  },
+  "Rules.Tag": {
+    "text": "Tag",
+    "context": "Label over a condition's tag box. The noun: an ntfy tag."
+  },
+  "Rules.Pick": {
+    "text": "Pick…",
+    "context": "Small button next to a condition box. Verb, imperative: choose a stored message and fill the box from it."
+  },
+  "Rules.PickTooltip": {
+    "text": "Fill from a sample message",
+    "context": "Tooltip on that button."
+  },
+  "Rules.Match.When": {
+    "text": "When a message matches",
+    "context": "Heading over a match rule's conditions."
+  },
+  "Rules.Match.Do": {
+    "text": "Do",
+    "context": "Heading over a match rule's actions. Verb: what to do when it matches."
+  },
+  "Rules.Match.Suppress": {
+    "text": "Suppress toast (and hide from feed)",
+    "context": "Checkbox: show no toast for a matching message and keep it out of the feed."
+  },
+  "Rules.Match.AddTag": {
+    "text": "Add tag",
+    "context": "Checkbox that reveals a tag box. Verb, imperative: attach this tag to matching messages."
+  },
+  "Rules.Correlate.Open": {
+    "text": "Open (problem) matches",
+    "context": "Heading over the conditions that recognise the problem message of a pair."
+  },
+  "Rules.Correlate.Close": {
+    "text": "Close (resolved) matches",
+    "context": "Heading over the conditions that recognise the resolution message of a pair."
+  },
+  "Rules.Correlate.Key": {
+    "text": "Correlation key",
+    "context": "Heading over the correlation key builder. The key is the shared id that ties the two messages together."
+  },
+  "Rules.Correlate.KeyHint": {
+    "text": "The shared id that ties a problem to its resolution (e.g. an event id present in both).",
+    "context": "Line under that heading."
+  },
+  "Rules.Correlate.FindIn": {
+    "text": "Find it in the",
+    "context": "Start of the sentence \"Find it in the [title/body] using [simple/regex]\". A fragment, not a sentence."
+  },
+  "Rules.Correlate.Using": {
+    "text": "using",
+    "context": "Middle of that sentence, before the mode picker. A fragment."
+  },
+  "Rules.Correlate.KeyLabel": {
+    "text": "Text just before the id (optional)",
+    "context": "Label over the box holding the text that comes just before the id, e.g. \"Event ID:\"."
+  },
+  "Rules.Correlate.KeyLabelPlaceholder": {
+    "text": "e.g. Event ID:",
+    "context": "Placeholder in that box. The part after \"e.g.\" is a sample, translate it only if the sample would be in your language."
+  },
+  "Rules.Correlate.KeyIdType": {
+    "text": "The id is a",
+    "context": "Start of the sentence \"The id is a [number/word/anything]\". A fragment."
+  },
+  "Rules.Correlate.KeyRegex": {
+    "text": "Key regex — capture (?<key>…) the shared id",
+    "context": "Label over the raw regex box. The (?<key>...) part is regex syntax, leave it exactly as it is."
+  },
+  "Rules.Expect.When": {
+    "text": "Expect a message matching",
+    "context": "Heading over the conditions of an expect rule: the message whose absence should alert."
+  },
+  "Rules.Expect.Every": {
+    "text": "At least every",
+    "context": "Label before the interval boxes: how often that message is expected."
+  },
+  "Rules.Expect.Grace": {
+    "text": "Grace",
+    "context": "Label before the grace boxes: how late it may be before an alert fires."
+  },
+  "Rules.Expect.OnAbsence": {
+    "text": "On absence — alert",
+    "context": "Heading over the alert an expect rule raises when the message doesn't arrive."
+  },
+  "Rules.Expect.Priority": {
+    "text": "Priority",
+    "context": "Label over that alert's priority picker."
+  },
+  "Rules.Expect.Message": {
+    "text": "Message (optional)",
+    "context": "Label over that alert's optional body box."
+  },
+  "Rules.Expect.NotifyRecovery": {
+    "text": "Notify on recovery",
+    "context": "Checkbox: also alert when the expected message starts arriving again."
+  },
+  "Rules.Expect.RecoveryPriority": {
+    "text": "Recovery priority",
+    "context": "Label over the recovery alert's priority picker."
+  },
+  "Rules.Expect.RecoveryTitle": {
+    "text": "Recovery title",
+    "context": "Label over the recovery alert's title box."
+  },
+  "Rules.Template.SuppressSuccess.Name": {
+    "text": "Suppress noisy successes",
+    "context": "Entry in the add-rule menu: a prefilled rule that hides routine successes."
+  },
+  "Rules.Template.SuppressSuccess.Description": {
+    "text": "Hide routine “success/OK” messages (no toast, hidden from feed).",
+    "context": "Tooltip on that entry."
+  },
+  "Rules.Template.PairProblemResolved.Name": {
+    "text": "Pair problem ↔ resolved",
+    "context": "Entry in the add-rule menu: a prefilled rule that pairs a problem with its resolution."
+  },
+  "Rules.Template.PairProblemResolved.Description": {
+    "text": "Fold a PROBLEM and its matching RESOLVED out of the feed once paired.",
+    "context": "Tooltip on that entry. PROBLEM and RESOLVED are the words such messages usually contain, in capitals."
+  },
+  "Rules.Template.Heartbeat.Name": {
+    "text": "Heartbeat (alert if it stops)",
+    "context": "Entry in the add-rule menu: a prefilled rule that alerts when a recurring message stops."
+  },
+  "Rules.Template.Heartbeat.Description": {
+    "text": "Alert when an expected recurring message stops arriving.",
+    "context": "Tooltip on that entry."
+  },
+  "Rules.Template.HeartbeatAlertTitle": {
+    "text": "Heartbeat missed",
+    "context": "The alert title that template starts with, which the user can then edit."
+  },
+  "Rules.Blank.Match": {
+    "text": "Blank match rule",
+    "context": "Entry in the add-rule menu: a match rule with nothing filled in."
+  },
+  "Rules.Blank.Correlate": {
+    "text": "Blank correlate rule",
+    "context": "Entry in the add-rule menu: a correlate rule with nothing filled in."
+  },
+  "Rules.Blank.Expect": {
+    "text": "Blank expect rule",
+    "context": "Entry in the add-rule menu: an expect rule with nothing filled in."
+  },
+  "Rules.Packs": {
+    "text": "Packs",
+    "context": "Heading over the list of rule packs. Noun, plural."
+  },
+  "Rules.DraftWithAi": {
+    "text": "Draft with AI…",
+    "context": "Button. Verb, imperative: open the AI drafter. Sits in a narrow column, keep it short."
+  },
+  "Rules.NewPack": {
+    "text": "New pack",
+    "context": "The name a freshly created pack starts with, which the user then edits."
+  },
+  "Rules.PackName": {
+    "text": "Pack name",
+    "context": "Placeholder in the pack name box."
+  },
   "Rules.RuleCount": {
     "text": "{0, plural, one {{0} rule} other {{0} rules}}",
     "context": "Line under a rule pack's name in the list. {0} is how many rules the pack holds."
   },
-  "Rules.Empty": "Select a pack on the left, or create one.",
-  "Rules.RulesHeading": "Rules",
-  "Rules.AddRule": "Add rule ▾",
-  "Rules.DeleteRule": "Delete rule",
-  "Rules.Kind.Match": "Match",
-  "Rules.Kind.Correlate": "Correlate",
-  "Rules.Kind.Expect": "Expect",
-  "Rules.TestAgainst": "Test against",
-  "Rules.Messages": "messages",
-  "Rules.PreviewButton": "Preview…",
-  "Rules.ApplyToHistory": "Apply to history",
-  "Rules.ApplyTooltip": "Save changes and keep this window open",
-  "Rules.SaveTooltip": "Save changes and close",
-  "Rules.Scope.All": "All",
+  "Rules.Empty": {
+    "text": "Select a pack on the left, or create one.",
+    "context": "Shown in place of the rule editor when no pack is selected."
+  },
+  "Rules.RulesHeading": {
+    "text": "Rules",
+    "context": "Heading over a pack's rules. Noun, plural."
+  },
+  "Rules.AddRule": {
+    "text": "Add rule ▾",
+    "context": "Split button that opens the template menu. Verb, imperative. Keep the trailing arrow."
+  },
+  "Rules.DeleteRule": {
+    "text": "Delete rule",
+    "context": "Button. Verb, imperative: delete the selected rule."
+  },
+  "Rules.Kind.Match": {
+    "text": "Match",
+    "context": "Chip on a rule row: this rule acts on messages that match a condition."
+  },
+  "Rules.Kind.Correlate": {
+    "text": "Correlate",
+    "context": "Chip on a rule row: this rule pairs two messages by a shared id."
+  },
+  "Rules.Kind.Expect": {
+    "text": "Expect",
+    "context": "Chip on a rule row: this rule alerts when an expected message stops arriving."
+  },
+  "Rules.TestAgainst": {
+    "text": "Test against",
+    "context": "Start of the sentence \"Test against [topic], [count] messages\". A fragment. Verb, imperative."
+  },
+  "Rules.Messages": {
+    "text": "messages",
+    "context": "End of that sentence, after the count picker. Noun, plural."
+  },
+  "Rules.PreviewButton": {
+    "text": "Preview…",
+    "context": "Button. Verb, imperative: show what the pack would do without doing it."
+  },
+  "Rules.ApplyToHistory": {
+    "text": "Apply to history",
+    "context": "Button. Verb, imperative: run the pack over messages already stored."
+  },
+  "Rules.ApplyTooltip": {
+    "text": "Save changes and keep this window open",
+    "context": "Tooltip on the Apply button."
+  },
+  "Rules.SaveTooltip": {
+    "text": "Save changes and close",
+    "context": "Tooltip on the Save button."
+  },
+  "Rules.Scope.All": {
+    "text": "All",
+    "context": "Entry in the how-far-back picker meaning every stored message."
+  },
   "Rules.Scope.Last": {
     "text": "Last {0}",
     "context": "Option in the picker for how far back to look. {0} is a number of messages."
@@ -440,7 +1208,10 @@
     "text": "{0, plural, one {All changes saved ({0} pack).} other {All changes saved ({0} packs).}}",
     "context": "Status line after saving. {0} is how many packs were written."
   },
-  "Rules.Error.PackName": "The pack needs a name.",
+  "Rules.Error.PackName": {
+    "text": "The pack needs a name.",
+    "context": "Validation message when the pack has no name."
+  },
   "Rules.Error.InRule": {
     "text": "{0} rule: {1}",
     "context": "Wraps a rule's own error message. {0} is the rule type (Match, Correlate, Expect), already translated, {1} is the error."
@@ -449,8 +1220,14 @@
     "text": "“{0}”: {1}",
     "context": "Wraps a rule's error message with the pack it came from. {0} is the pack's name, {1} is the error."
   },
-  "Rules.Error.MatchNeedsAction": "A match rule must suppress the toast or add a tag.",
-  "Rules.Error.CorrelateNeedsKey": "A correlate rule needs a correlation key (set the id text or a regex).",
+  "Rules.Error.MatchNeedsAction": {
+    "text": "A match rule must suppress the toast or add a tag.",
+    "context": "Validation message when a match rule would do nothing."
+  },
+  "Rules.Error.CorrelateNeedsKey": {
+    "text": "A correlate rule needs a correlation key (set the id text or a regex).",
+    "context": "Validation message when a correlate rule has no way to extract the shared id."
+  },
   "Rules.Error.KeyRegexInvalid": {
     "text": "Key regex is invalid: {0}",
     "context": "Shown under the key field. {0} is the regex engine's complaint, which .NET only produces in English."
@@ -459,18 +1236,42 @@
     "text": "{0} regex is invalid: {1}",
     "context": "Shown under a condition field. {0} is the field's name (Title, Body), already translated, {1} is the regex engine's complaint, in English."
   },
-  "Rules.Error.EveryPositive": "‘Every’ must be greater than zero.",
-  "Rules.Error.GraceNegative": "‘Grace’ can’t be negative.",
-  "Rules.Error.ExpectNeedsTitle": "An expect rule needs an absence-alert title.",
-  "Rules.Picker.Title": "Pick a sample message",
-  "Rules.Picker.Hint": "Pick a message that should match. Its text fills the field (as 'Contains'); tweak afterwards.",
-  "Rules.Picker.Use": "Use this message",
-  "Rules.Picker.NoMessages": "No stored messages to pick from for this topic yet.",
+  "Rules.Error.EveryPositive": {
+    "text": "‘Every’ must be greater than zero.",
+    "context": "Validation message on an expect rule's interval. The quoted word is the Rules.Expect.Every label, so translate it the same way."
+  },
+  "Rules.Error.GraceNegative": {
+    "text": "‘Grace’ can’t be negative.",
+    "context": "Validation message on an expect rule's grace period. The quoted word is the Rules.Expect.Grace label, so translate it the same way."
+  },
+  "Rules.Error.ExpectNeedsTitle": {
+    "text": "An expect rule needs an absence-alert title.",
+    "context": "Validation message when an expect rule's alert has no title."
+  },
+  "Rules.Picker.Title": {
+    "text": "Pick a sample message",
+    "context": "Title bar of the window that lists stored messages to fill a condition from."
+  },
+  "Rules.Picker.Hint": {
+    "text": "Pick a message that should match. Its text fills the field (as 'Contains'); tweak afterwards.",
+    "context": "Line at the top of that window. \"Contains\" is the match mode it will use, so translate it the same way as Enum.MatchMode.Contains."
+  },
+  "Rules.Picker.Use": {
+    "text": "Use this message",
+    "context": "Button in that window. Verb, imperative: fill the condition from the selected message."
+  },
+  "Rules.Picker.NoMessages": {
+    "text": "No stored messages to pick from for this topic yet.",
+    "context": "Shown in that window when the topic has nothing stored yet."
+  },
   "Rules.Apply.Confirm": {
     "text": "{0, plural, one {Scanning {0} stored message for “{1}” ({2}, {3}): this will hide {4} of them from the feed. This can’t be automatically undone. Apply?} other {Scanning {0} stored messages for “{1}” ({2}, {3}): this will hide {4} of them from the feed. This can’t be automatically undone. Apply?}}",
     "context": "Asked before a pack is applied to messages already stored. {0} is how many were scanned, {1} the pack's name, {2} the topic, {3} the range, {4} how many would be hidden."
   },
-  "Rules.Apply.DoneTitle": "Applied",
+  "Rules.Apply.DoneTitle": {
+    "text": "Applied",
+    "context": "Title of the dialog shown after a pack has been applied to stored messages."
+  },
   "Rules.Apply.DoneBody": {
     "text": "{0, plural, one {Hid {0} message from the feed} other {Hid {0} messages from the feed}}",
     "context": "Result of applying a pack. {0} is how many messages were hidden."
@@ -479,9 +1280,18 @@
     "text": " ({0} folded with their problem)",
     "context": "Appended to the line above. {0} is how many messages were folded into the problem they belong to. Keep the leading space."
   },
-  "Rules.Preview.Title": "Preview",
-  "Rules.Preview.Empty": "No messages in this scope would be affected by this pack.",
-  "Rules.Preview.Gaps": "Heartbeat gaps that would alert",
+  "Rules.Preview.Title": {
+    "text": "Preview",
+    "context": "Title bar of the preview window."
+  },
+  "Rules.Preview.Empty": {
+    "text": "No messages in this scope would be affected by this pack.",
+    "context": "Shown in the preview window when the pack would change nothing."
+  },
+  "Rules.Preview.Gaps": {
+    "text": "Heartbeat gaps that would alert",
+    "context": "Heading over the list of heartbeat gaps the pack would have alerted on."
+  },
   "Rules.Preview.NoChange": {
     "text": "“{0}” wouldn’t change anything here.",
     "context": "Heading of the preview window when the pack would do nothing. {0} is the pack's name."
@@ -506,31 +1316,58 @@
     "text": "“{0}” — {1} gap ({2} → {3})",
     "context": "One heartbeat gap in the preview. {0} is the rule's title, {1} is how long the gap was, {2} and {3} are when it started and ended, already formatted."
   },
-  "Rules.Effect.Folds": "Folds (resolved)",
-  "Rules.Effect.Hidden": "Hidden",
-  "Rules.Effect.OpensIncident": "Opens incident",
+  "Rules.Effect.Folds": {
+    "text": "Folds (resolved)",
+    "context": "Chip on a preview row: this message would be folded away as the resolution of a problem."
+  },
+  "Rules.Effect.Hidden": {
+    "text": "Hidden",
+    "context": "Chip on a preview row: this message would be kept out of the feed."
+  },
+  "Rules.Effect.OpensIncident": {
+    "text": "Opens incident",
+    "context": "Chip on a preview row: this message would open a problem waiting for its resolution."
+  },
   "Rules.Effect.Tagged": {
     "text": "Tagged: {0}",
     "context": "Effect chip on a preview row. {0} is the tag the rule adds."
   },
-  "Rules.Summary.SuppressEverything": "⚠ Suppress EVERY message — this rule has no conditions and will hide everything (likely a mistake).",
+  "Rules.Summary.SuppressEverything": {
+    "text": "⚠ Suppress EVERY message — this rule has no conditions and will hide everything (likely a mistake).",
+    "context": "Summary of a match rule that has no conditions, so it would hide every message. Keep the leading warning sign; EVERY is capitalised for emphasis."
+  },
   "Rules.Summary.Suppress": {
     "text": "Suppress messages where {0} (no toast, hidden from feed).",
     "context": "Plain-language summary of a Match rule. {0} is its condition, built from the Rules.Summary.Desc.* fragments."
   },
-  "Rules.Summary.PairWarning": "⚠ Open and close match the same messages — this can never pair. ",
+  "Rules.Summary.PairWarning": {
+    "text": "⚠ Open and close match the same messages — this can never pair. ",
+    "context": "Prefix on a correlate rule's summary when its two conditions are identical, which can never pair. Keep the leading warning sign and the trailing space."
+  },
   "Rules.Summary.Pair": {
     "text": "{0}Pair: open when {1}, close when {2}, matched by the key from the {3}; both toast, then fold out of the feed.",
     "context": "Plain-language summary of a Correlate rule. {0} is a warning or nothing at all, {1} and {2} are conditions, {3} is the field the shared id is read from."
   },
-  "Rules.Summary.KeyFrom.Title": "title",
-  "Rules.Summary.KeyFrom.Body": "body",
+  "Rules.Summary.KeyFrom.Title": {
+    "text": "title",
+    "context": "Fills \"matched by the key from the ...\" in a correlate rule's summary. Lower case, mid-sentence."
+  },
+  "Rules.Summary.KeyFrom.Body": {
+    "text": "body",
+    "context": "Fills \"matched by the key from the ...\" in a correlate rule's summary. Lower case, mid-sentence."
+  },
   "Rules.Summary.Expect": {
     "text": "Alert ({0}) if no message where {1} arrives within {2}h (+{3}m grace){4}",
     "context": "Plain-language summary of an Expect rule. {0} is the alert's title, {1} its condition, {2} a number of hours, {3} a number of minutes, {4} the closing clause."
   },
-  "Rules.Summary.ExpectEnd": ".",
-  "Rules.Summary.ExpectEndRecovery": "; notify on recovery.",
+  "Rules.Summary.ExpectEnd": {
+    "text": ".",
+    "context": "Ends an expect rule's summary when there is no recovery alert. A full stop on its own."
+  },
+  "Rules.Summary.ExpectEndRecovery": {
+    "text": "; notify on recovery.",
+    "context": "Ends an expect rule's summary when a recovery alert is configured. Keep the leading semicolon."
+  },
   "Rules.Summary.Desc.Topic": {
     "text": "topic = {0}",
     "context": "Fragment of a rule summary, not a sentence of its own. {0} is a topic name."
@@ -551,51 +1388,162 @@
     "text": "tagged “{0}”",
     "context": "Fragment of a rule summary, not a sentence of its own. {0} is a tag."
   },
-  "Rules.Summary.Desc.Any": "any message",
-  "Rules.Summary.Desc.And": " and ",
+  "Rules.Summary.Desc.Any": {
+    "text": "any message",
+    "context": "Stands in for a rule's conditions in its summary when it has none. Lower case, mid-sentence."
+  },
+  "Rules.Summary.Desc.And": {
+    "text": " and ",
+    "context": "Joins two conditions in a rule's summary. Keep the spaces on both sides."
+  },
 
-  "Draft.Title": "Draft rules with AI",
-  "Draft.Samples": "Sample messages",
-  "Draft.SamplesHint": "Pick representative messages. The AI uses these (and your intent) to draft rules.",
-  "Draft.Show": "Show",
-  "Draft.SelectAll": "Select all",
-  "Draft.DeselectAll": "Deselect all",
-  "Draft.Paste": "Or paste messages (one per line)",
-  "Draft.Intent": "Intent (optional)",
-  "Draft.IntentPlaceholder": "e.g. backup successes are noise unless they stop; pair problem/resolved by event id",
-  "Draft.Proposed": "Proposed rules",
-  "Draft.Json": "Pack JSON (editable)",
-  "Draft.Generate": "Generate",
-  "Draft.Back": "← Back",
-  "Draft.SavePack": "Save pack",
+  "Draft.Title": {
+    "text": "Draft rules with AI",
+    "context": "Title bar of the AI drafting window."
+  },
+  "Draft.Samples": {
+    "text": "Sample messages",
+    "context": "Heading over the list of messages given to the model. Noun, plural."
+  },
+  "Draft.SamplesHint": {
+    "text": "Pick representative messages. The AI uses these (and your intent) to draft rules.",
+    "context": "Line under that heading."
+  },
+  "Draft.Show": {
+    "text": "Show",
+    "context": "Label before the count picker that decides how many messages are listed. Verb, imperative."
+  },
+  "Draft.SelectAll": {
+    "text": "Select all",
+    "context": "Button. Verb, imperative: tick every listed message."
+  },
+  "Draft.DeselectAll": {
+    "text": "Deselect all",
+    "context": "Button. Verb, imperative: untick every listed message."
+  },
+  "Draft.Paste": {
+    "text": "Or paste messages (one per line)",
+    "context": "Heading over the box for messages typed or pasted by hand."
+  },
+  "Draft.Intent": {
+    "text": "Intent (optional)",
+    "context": "Heading over the box describing what the rules should achieve."
+  },
+  "Draft.IntentPlaceholder": {
+    "text": "e.g. backup successes are noise unless they stop; pair problem/resolved by event id",
+    "context": "Placeholder in that box, showing the kind of thing to write."
+  },
+  "Draft.Proposed": {
+    "text": "Proposed rules",
+    "context": "Heading over the rules the model came back with."
+  },
+  "Draft.Json": {
+    "text": "Pack JSON (editable)",
+    "context": "Heading over the editable JSON of the drafted pack."
+  },
+  "Draft.Generate": {
+    "text": "Generate",
+    "context": "Button. Verb, imperative: ask the model for a pack."
+  },
+  "Draft.Back": {
+    "text": "← Back",
+    "context": "Button that returns to the sample list. Keep the leading arrow."
+  },
+  "Draft.SavePack": {
+    "text": "Save pack",
+    "context": "Button. Verb, imperative: keep the drafted pack."
+  },
   "Draft.SampleLine": {
     "text": "{0} — {1}",
     "context": "One of the messages picked as an example for the rule drafter. {0} is its title, {1} its body."
   },
-  "Draft.Error.NoSamples": "Select at least one sample message (or paste some).",
-  "Draft.Error.NothingToSave": "Nothing to save — generate a pack first.",
+  "Draft.Error.NoSamples": {
+    "text": "Select at least one sample message (or paste some).",
+    "context": "Shown when Generate is pressed with nothing selected."
+  },
+  "Draft.Error.NothingToSave": {
+    "text": "Nothing to save — generate a pack first.",
+    "context": "Shown when Save is pressed before anything was generated."
+  },
   "Draft.Error.InvalidJson": {
     "text": "The pack JSON isn't valid: {0}",
     "context": "Shown when the drafted pack will not parse. {0} is the JSON reader's complaint, which .NET only produces in English."
   },
-  "Draft.Error.Failed": "Couldn't draft a pack.",
+  "Draft.Error.Failed": {
+    "text": "Couldn't draft a pack.",
+    "context": "Shown when the model returned nothing usable."
+  },
 
-  "Enum.Priority.Min": "Min",
-  "Enum.Priority.Low": "Low",
-  "Enum.Priority.Default": "Default",
-  "Enum.Priority.High": "High",
-  "Enum.Priority.Urgent": "Urgent",
-  "Enum.MatchMode.Contains": "Contains",
-  "Enum.MatchMode.Equals": "Equals",
-  "Enum.MatchMode.Regex": "Regex",
-  "Enum.KeyMode.Simple": "Simple",
-  "Enum.KeyMode.Regex": "Regex",
-  "Enum.KeyIdType.Number": "Number",
-  "Enum.KeyIdType.Word": "Word",
-  "Enum.KeyIdType.Anything": "Anything",
-  "Enum.DurationUnit.Minutes": "Minutes",
-  "Enum.DurationUnit.Hours": "Hours",
-  "Enum.DurationUnit.Days": "Days",
-  "Enum.KeyField.Title": "Title",
-  "Enum.KeyField.Body": "Body"
+  "Enum.Priority.Min": {
+    "text": "Min",
+    "context": "ntfy priority 1, the lowest. Shown in priority pickers."
+  },
+  "Enum.Priority.Low": {
+    "text": "Low",
+    "context": "ntfy priority 2. Shown in priority pickers."
+  },
+  "Enum.Priority.Default": {
+    "text": "Default",
+    "context": "ntfy priority 3, what a message gets when the publisher asks for nothing. Shown in priority pickers."
+  },
+  "Enum.Priority.High": {
+    "text": "High",
+    "context": "ntfy priority 4. Shown in priority pickers."
+  },
+  "Enum.Priority.Urgent": {
+    "text": "Urgent",
+    "context": "ntfy priority 5, the highest. Shown in priority pickers."
+  },
+  "Enum.MatchMode.Contains": {
+    "text": "Contains",
+    "context": "Match mode: the field contains this text anywhere. Verb, third person."
+  },
+  "Enum.MatchMode.Equals": {
+    "text": "Equals",
+    "context": "Match mode: the field is exactly this text. Verb, third person."
+  },
+  "Enum.MatchMode.Regex": {
+    "text": "Regex",
+    "context": "Match mode: the text is a regular expression. Abbreviation, usually left as it is."
+  },
+  "Enum.KeyMode.Simple": {
+    "text": "Simple",
+    "context": "How the correlation key is written: the guided builder rather than a raw pattern."
+  },
+  "Enum.KeyMode.Regex": {
+    "text": "Regex",
+    "context": "How the correlation key is written: a raw regular expression. Abbreviation, usually left as it is."
+  },
+  "Enum.KeyIdType.Number": {
+    "text": "Number",
+    "context": "Fills \"the id is a ...\": the shared id is digits."
+  },
+  "Enum.KeyIdType.Word": {
+    "text": "Word",
+    "context": "Fills \"the id is a ...\": the shared id is one run of non-space characters."
+  },
+  "Enum.KeyIdType.Anything": {
+    "text": "Anything",
+    "context": "Fills \"the id is a ...\": the shared id can be any text."
+  },
+  "Enum.DurationUnit.Minutes": {
+    "text": "Minutes",
+    "context": "Unit in an expect rule's interval picker. Noun, plural."
+  },
+  "Enum.DurationUnit.Hours": {
+    "text": "Hours",
+    "context": "Unit in an expect rule's interval picker. Noun, plural."
+  },
+  "Enum.DurationUnit.Days": {
+    "text": "Days",
+    "context": "Unit in an expect rule's interval picker. Noun, plural."
+  },
+  "Enum.KeyField.Title": {
+    "text": "Title",
+    "context": "The message field a correlation key is read from. Shown in a picker."
+  },
+  "Enum.KeyField.Body": {
+    "text": "Body",
+    "context": "The message field a correlation key is read from. Shown in a picker."
+  }
 }

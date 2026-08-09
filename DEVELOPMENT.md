@@ -67,6 +67,9 @@ Trunk-based escape hatch — `master` has moved on to newer dev work you don't w
 - **Keys are never string literals in C#.** `LocKeys` is generated from `en.json`, so a key that
   no longer exists is a compile error. A key built from a value at runtime (`Rules.Kind.{Kind}`)
   escapes that, so each one is pinned by a test.
+- **A new string needs a `context` in `en.json`** saying where it appears and what it is (verb or
+  noun, button or heading, and what each argument holds). The build warns without one and the
+  test suite fails. Write it for someone translating from the file who has never seen the window.
 - **Counts go through an ICU `plural` argument, never `StringFormat`.** "N rule(s)" only works in
   English; Slavic languages need three forms and the JSON carries them per CLDR category.
 - **A message can't format its arguments.** ICU has no `{0:g}`, and `MessageFormat` reads the

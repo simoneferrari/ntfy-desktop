@@ -143,6 +143,11 @@ DataContext.
   showing a raw key in the window. The generator also fails the build when a translation's key
   set has drifted from `en.json` — that check is here rather than in a test because a missing key
   quietly falls back to English at runtime, and nobody would notice for months.
+- **`en.json` is the only file with `context`**, one note per key: where the string appears and
+  what it is. Translations stay bare strings. It exists because the translator is reading the
+  file, not the window: "Open" is a verb on one button and an adjective on another, and a message
+  with arguments can't be translated at all without knowing what they are. The generator copies
+  each note onto its constant as an XML doc, so the note shows up in IntelliSense too.
 - **Messages** are [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/),
   parsed by `MessageFormat` — the subset the app actually uses: positional arguments, `plural`,
   `selectordinal`, `select`, nesting, `#`, and apostrophe quoting. A malformed pattern returns
