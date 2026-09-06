@@ -97,10 +97,17 @@ public partial class App : Application
             // long-running instance does not have that grant and the page would only flash
             // in the taskbar. Everything else (show / http / copy) needs the running
             // instance's window + state, so forward it there and exit.
+            //
+            // A launch with no activation at all is the user double-clicking the shortcut
+            // (or the exe) while the app is already running, usually because it is sitting
+            // in the tray and they want it back. Exiting silently there looks like the app
+            // is broken, so it forwards a bare "show" and does what clicking the tray icon
+            // does.
             if (TryParseViewActivation(activationUrl, out var viewUrl))
                 SafeUrl.Open(viewUrl);
-            else if (!string.IsNullOrEmpty(activationUrl))
-                SingleInstanceServer.TryForward(ActivationPipeName(), activationUrl);
+            else
+                SingleInstanceServer.TryForward(ActivationPipeName(),
+                    string.IsNullOrEmpty(activationUrl) ? ShowActivationUrl : activationUrl);
             Shutdown(0);
             return;
         }
@@ -172,7 +179,10 @@ public partial class App : Application
         if (TryParseShowActivation(url, out var topicId))
         {
             ShowMainWindow();
-            _host!.Services.GetRequiredService<MainWindow>().NavigateToTopic(topicId);
+            // No topic means "just come forward" — navigating on Guid.Empty would drop the
+            // user on All topics and lose whichever feed they had open.
+            if (topicId != Guid.Empty)
+                _host!.Services.GetRequiredService<MainWindow>().NavigateToTopic(topicId);
             return;
         }
 
@@ -217,7 +227,11 @@ public partial class App : Application
         await _host.Services.GetRequiredService<MessageActionInvoker>().InvokeAsync(action);
     }
 
-    // ntfy-desktop://show?topic=<TopicId>
+    // What a second launch forwards when it carries no activation of its own.
+    private static readonly string ShowActivationUrl = $"{ProtocolRegistration.SCHEME}://show";
+
+    // ntfy-desktop://show[?topic=<TopicId>]. The topic is optional: without one this means
+    // "bring the window up and leave the view alone".
     private static bool TryParseShowActivation(string url, out Guid topicId)
     {
         topicId = Guid.Empty;
@@ -229,7 +243,7 @@ public partial class App : Application
 
         // Minimal query parsing — no System.Web dependency. Format: ?topic=<guid>
         var q = uri.Query;
-        if (string.IsNullOrEmpty(q)) return false;
+        if (string.IsNullOrEmpty(q)) return true;
         if (q.StartsWith('?')) q = q[1..];
 
         foreach (var pair in q.Split('&', StringSplitOptions.RemoveEmptyEntries))
@@ -242,7 +256,7 @@ public partial class App : Application
                 Guid.TryParse(value, out topicId);
         }
 
-        return topicId != Guid.Empty;
+        return true;
     }
 
     // ntfy-desktop://view?url=<http(s) URL>. Only http/https pass (SafeUrl), so a malicious
