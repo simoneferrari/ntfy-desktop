@@ -8,13 +8,15 @@ public static class ShellFeature
     {
         public void AddShell()
         {
-            // MainWindow and its top-level VMs are singletons so the user can hide/show
-            // without losing feed state, search/filter values, or scroll position.
-            
+            // MainWindow is transient: closing/minimizing destroys it so the whole GUI
+            // tree is released while the app sits in the tray, and the next show builds a
+            // fresh one. Its top-level VMs stay singletons so feed state, search/filter
+            // values, and the current topic survive the rebuild.
+
             // Pages are transient — each navigation gets a fresh instance, but the
             // VM injected into them is a singleton so state persists across navigations.
 
-            services.AddSingleton<MainWindow>();
+            services.AddTransient<MainWindow>();
             services.AddSingleton<MainWindowViewModel>();
         }
         

@@ -47,6 +47,7 @@ public partial class MainWindow
     private readonly SettingsViewModel _settingsVm;
     private readonly TopicManager _topics;
     private readonly UnreadTracker _unread;
+    private readonly EventBus _eventBus;
     private readonly Dictionary<Guid, RailItem> _railItems = new();
     private readonly Dictionary<string, IconBadge> _groupBadges = new();
     private readonly Dictionary<string, NavigationViewItem> _groupFolders = new();
@@ -82,6 +83,16 @@ public partial class MainWindow
     // Last non-minimized state, used by App.ShowMainWindow when re-showing from the tray.
     public WindowState RestoreWindowState => _restoreWindowState;
 
+    // WPF rejects ShowActivated=false while WindowState is Maximized. Drop to Normal
+    // for an unfocused show and keep the state to restore afterwards.
+    internal void PrepareUnfocusedShow()
+    {
+        if (WindowState != WindowState.Maximized) return;
+        var restore = _restoreWindowState;
+        WindowState = WindowState.Normal;
+        _restoreWindowState = restore;
+    }
+
     public MainWindow(
         MainWindowViewModel viewModel,
         AppSettings settings,
@@ -106,6 +117,7 @@ public partial class MainWindow
         _settingsVm = settingsVm;
         _topics = topics;
         _unread = unread;
+        _eventBus = eventBus;
 
         RootNavigation.SetServiceProvider(services);
 
@@ -142,9 +154,19 @@ public partial class MainWindow
         // maximized-vs-normal rather than always dropping to Normal, and keep the
         // persisted placement current as the user moves/resizes/maximizes the window.
         // Capture is in-memory only; it's written to disk on hide and on exit.
+        // Minimizing counts as leaving the foreground: close the window so its whole
+        // visual tree is released (App rebuilds it from placement on the next show).
         StateChanged += (_, _) =>
         {
-            if (WindowState != WindowState.Minimized) _restoreWindowState = WindowState;
+            if (WindowState == WindowState.Minimized)
+            {
+                // Deferred: Close() re-enters the state change on some WMs, and a
+                // queued tray "Show" must win if the user restores in that gap.
+                Dispatcher.BeginInvoke(ReleaseWhileMinimized);
+                return;
+            }
+
+            _restoreWindowState = WindowState;
             CaptureWindowPlacement();
         };
         SizeChanged     += (_, _) => CaptureWindowPlacement();
@@ -1049,13 +1071,30 @@ public partial class MainWindow
         return rect is { Width: >= 100, Height: >= 50 };
     }
 
+    protected override void OnClosed(EventArgs e)
+    {
+        base.OnClosed(e);
+        // Deactivated may not fire on close; without this a tray-only app keeps
+        // auto-marking incoming messages read.
+        _unread.SetWindowActive(false);
+        // Subscriptions capture "this" in their delegates; the messenger outlives the window.
+        _eventBus.UnsubscribeAll(this);
+    }
+
     protected override void OnClosing(CancelEventArgs e)
     {
-        e.Cancel = true;
+        // Close-to-tray: persist placement and let the window actually close so its
+        // visual tree is released. App recreates it from these settings on the next show.
         CaptureWindowPlacement();
         _settings.Save();
-        Hide();
+        // Watch() only hooks once Loaded; closing before the first Loaded leaves nothing to remove.
+        if (IsLoaded) SystemThemeWatcher.UnWatch(this);
         base.OnClosing(e);
+    }
+
+    private void ReleaseWhileMinimized()
+    {
+        if (WindowState == WindowState.Minimized) Close();
     }
 
     // Navigating fires before the new page is shown. If we're leaving the Settings

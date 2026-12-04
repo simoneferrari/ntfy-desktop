@@ -128,6 +128,8 @@ The notification rule engine (`Features/Rules/`) suppresses noise, folds paired 
 
 `TrayIconHost` drives the tray icon colour from `ConnectionStatus` only. The tooltip composes all three axes ("connected, notifications paused, N unread") — the unread total comes from `UnreadTracker.Total`. (An on-icon count badge was tried but dropped: illegible at the tray's effective 16px size.)
 
+`MainWindow` is transient and leaves memory when it leaves the foreground: closing it to the tray or minimizing closes the window for real (its bus subscriptions are unregistered first), the app collects the tree and trims the working set, and the next show rebuilds the window from the persisted placement. Singleton VMs keep feed, search and topic state; window-local state (current page, scroll) resets.
+
 ## Messaging (event bus)
 
 Cross-component communication goes through an in-process bus in `Core/Messaging`

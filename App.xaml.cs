@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using NtfyDesktop.Core.Messaging;
@@ -44,6 +46,8 @@ public partial class App : Application
     private static string ActivationPipeName()      => $"NtfyDesktop_{DataPathHash()}_Activation";
 
     private IHost? _host;
+    private MainWindow? _window;
+    private bool _startMinimized;
     private Mutex? _mutex;
     private TrayIconHost? _trayIcon;
     private SingleInstanceServer? _activationServer;
@@ -58,6 +62,8 @@ public partial class App : Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        _startMinimized = e.Args.Contains("--minimized", StringComparer.Ordinal);
 
         // --data-path <dir> or --data-path=<dir>: override the default data folder.
         // Must be set before anything else so AppSettings + HistoryRepository pick it up.
@@ -171,8 +177,8 @@ public partial class App : Application
     {
         if (TryParseShowActivation(url, out var topicId))
         {
-            ShowMainWindow();
-            _host!.Services.GetRequiredService<MainWindow>().NavigateToTopic(topicId);
+            ShowMainWindowCore(_startMinimized);
+            _window!.NavigateToTopic(topicId);
             return;
         }
 
@@ -189,7 +195,7 @@ public partial class App : Application
         // carries the "Restart & update" action.
         if (TryParseUpdateActivation(url))
         {
-            ShowMainWindow();
+            ShowMainWindowCore(_startMinimized);
             return;
         }
 
@@ -212,7 +218,7 @@ public partial class App : Application
         var action = actions[index];
         if (!action.IsSupported) return;
 
-        if (action.IsHttp) ShowMainWindow();
+        if (action.IsHttp) ShowMainWindowCore(_startMinimized);
 
         await _host.Services.GetRequiredService<MessageActionInvoker>().InvokeAsync(action);
     }
@@ -315,9 +321,36 @@ public partial class App : Application
         args.FirstOrDefault(a =>
             a.StartsWith(ProtocolRegistration.SCHEME + "://", StringComparison.OrdinalIgnoreCase));
 
-    public void ShowMainWindow()
+    public void ShowMainWindow() => ShowMainWindowCore(false);
+
+    private void ShowMainWindowCore(bool minimized)
     {
-        var window = _host!.Services.GetRequiredService<MainWindow>();
+        if (_window == null)
+        {
+            _window = _host!.Services.GetRequiredService<MainWindow>();
+            _window.Closed += OnMainWindowClosed;
+            MainWindow = _window;
+        }
+
+        var window = _window;
+
+        if (minimized)
+        {
+            // Appear minimized and unfocused; then close the window and release the
+            // tree (batch runs, autostart-style shows).
+            void CloseOnce(object? sender, RoutedEventArgs e)
+            {
+                window.Loaded -= CloseOnce;
+                window.Close();
+            }
+
+            window.ShowActivated = false;
+            window.PrepareUnfocusedShow();
+            if (!window.IsVisible) window.Show();
+            window.WindowState = WindowState.Minimized;
+            if (window.IsLoaded) CloseOnce(null, new RoutedEventArgs()); else window.Loaded += CloseOnce;
+            return;
+        }
 
         if (!window.IsVisible)
             window.Show();
@@ -330,6 +363,35 @@ public partial class App : Application
         window.Topmost = false;
         window.Focus();
     }
+
+    // The window closes for real whenever it leaves the foreground (tray close or
+    // minimize) so its visual tree can be collected; the next show rebuilds it.
+    private void OnMainWindowClosed(object? sender, EventArgs e)
+    {
+        var window = sender as MainWindow;
+        if (window != null) window.Closed -= OnMainWindowClosed;
+        _window = null;
+        if (ReferenceEquals(MainWindow, window)) MainWindow = null;
+
+        // The closed tree is unreachable now. Let the close stack unwind (`Closed` is
+        // still on it), then collect eagerly — an idle tray app may not allocate enough
+        // to trigger a GC for a long time — and hand the freed pages back to the OS.
+        _ = ReleaseWindowMemoryAsync();
+    }
+
+    private static async Task ReleaseWindowMemoryAsync()
+    {
+        await Task.Delay(1500).ConfigureAwait(false);
+
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        GC.WaitForPendingFinalizers();
+        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+        using var self = Process.GetCurrentProcess();
+        SetProcessWorkingSetSize(self.Handle, -1, -1);
+    }
+
+    [DllImport("kernel32.dll")]
+    private static extern bool SetProcessWorkingSetSize(IntPtr process, IntPtr minimum, IntPtr maximum);
 
     public void TogglePause()
     {
@@ -374,7 +436,11 @@ public partial class App : Application
         }
     }
 
-    public void QuitApp() => Shutdown(0);
+    public void QuitApp()
+    {
+        _window?.Close();
+        Shutdown(0);
+    }
 
     protected override async void OnExit(ExitEventArgs e)
     {

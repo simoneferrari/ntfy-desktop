@@ -6,6 +6,7 @@ For *how the app is built* see [ARCHITECTURE.md](ARCHITECTURE.md); for planned/d
 ## Build / run
 
 - `dotnet build NtfyDesktop.csproj` (or build/run from an IDE).
+- `--minimized` opens activation-driven windows minimized (batch runs, autostart-style shows); they close again immediately by design, so no window is kept on the desktop.
 - Settings + history live under `App.DataPath` → `%AppData%\NtfyDesktop\`.
 
 ## Git workflow (per change)
