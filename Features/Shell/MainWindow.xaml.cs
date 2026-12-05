@@ -84,6 +84,9 @@ public partial class MainWindow
     // Last non-minimized state, used by App.ShowMainWindow when re-showing from the tray.
     public WindowState RestoreWindowState => _restoreWindowState;
 
+    // Previous WindowState, so a Maximized→Normal drop can be traced to its caller.
+    private WindowState _lastWindowState;
+
     // WPF rejects ShowActivated=false while WindowState is Maximized. Drop to Normal
     // for an unfocused show and keep the state to restore afterwards.
     internal void PrepareUnfocusedShow()
@@ -167,16 +170,24 @@ public partial class MainWindow
         // visual tree is released (App rebuilds it from placement on the next show).
         StateChanged += (_, _) =>
         {
-            App.Trace($"state={WindowState} visible={IsVisible} loaded={IsLoaded}");
-            if (WindowState == WindowState.Minimized)
+            var state = WindowState;
+            var previous = _lastWindowState;
+            _lastWindowState = state;
+            App.Trace($"state={state} visible={IsVisible} loaded={IsLoaded}");
+            if (state == WindowState.Normal && previous == WindowState.Maximized)
+                App.Trace($"state stack ({previous}->{state}):\n  " +
+                    string.Join("\n  ", Environment.StackTrace.Split('\n').Skip(1).Take(12)).TrimEnd());
+            if (state == WindowState.Minimized)
             {
+                App.Trace("state=Minimized stack:\n  " +
+                    string.Join("\n  ", Environment.StackTrace.Split('\n').Skip(1).Take(9)).TrimEnd());
                 // Deferred: Close() re-enters the state change on some WMs, and a
                 // queued tray "Show" must win if the user restores in that gap.
                 Dispatcher.BeginInvoke(ReleaseWhileMinimized);
                 return;
             }
 
-            _restoreWindowState = WindowState;
+            _restoreWindowState = state;
             CaptureWindowPlacement();
         };
         SizeChanged     += (_, _) => CaptureWindowPlacement();

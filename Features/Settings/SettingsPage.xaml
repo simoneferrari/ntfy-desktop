@@ -6,7 +6,9 @@
       xmlns:domain="clr-namespace:NtfyDesktop.Domain"
       xmlns:settings="clr-namespace:NtfyDesktop.Features.Settings"
       xmlns:conv="clr-namespace:NtfyDesktop.Features.Shell.Converters"
+      xmlns:shell="clr-namespace:NtfyDesktop.Features.Shell"
       ScrollViewer.CanContentScroll="False"
+      ScrollViewer.VerticalScrollBarVisibility="Disabled"
       Title="Settings">
 
     <Page.Resources>
@@ -43,7 +45,7 @@
 
     </Page.Resources>
 
-    <DockPanel LastChildFill="True" Margin="0,0,0,0" Background="Transparent">
+    <DockPanel LastChildFill="True" Margin="0,0,0,0" Background="Transparent" shell:PageViewport.Fit="True">
 
         <Grid DockPanel.Dock="Top" Margin="32,20,32,8">
             <Grid.ColumnDefinitions>

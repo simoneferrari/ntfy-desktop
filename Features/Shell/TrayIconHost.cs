@@ -1,6 +1,9 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Threading;
 using H.NotifyIcon;
 using NtfyDesktop.Features.Connections;
 using NtfyDesktop.Features.Notifications;
@@ -15,6 +18,7 @@ internal sealed class TrayIconHost : IDisposable
 {
     private readonly TaskbarIcon _icon;
     private readonly MenuItem _pauseItem;
+    private readonly ContextMenu _menu;
 
     // The icon currently handed to the tray. H.NotifyIcon disposes the icon it's
     // given when a new one replaces it, so we hand it a *fresh* icon each render
@@ -62,16 +66,36 @@ internal sealed class TrayIconHost : IDisposable
             Command = new RelayCommand(app.SnoozeAllUntilTomorrow),
         });
 
+        _menu = BuildContextMenu(app, _pauseItem, _snoozeMenu);
         _icon = new TaskbarIcon
         {
             ToolTipText = App.NAME,
-            ContextMenu = BuildContextMenu(app, _pauseItem, _snoozeMenu),
+            ContextMenu = _menu,
             LeftClickCommand = new RelayCommand(app.ShowMainWindow),
             NoLeftClickDelay = true,
         };
 
         Render();
         _icon.ForceCreate();
+        _icon.TrayRightMouseUp += (_, _) => App.Trace("tray right-up");
+
+        // The first open physically creates the popup and instantiates every MenuItem
+        // template (WPF-UI styles) — that is the delay the user sees on the first
+        // right-click. Pay it now, off-screen, while nothing is waiting on it.
+        Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, PrewarmMenu);
+    }
+
+    private void PrewarmMenu()
+    {
+        var started = Stopwatch.StartNew();
+        _menu.Placement = PlacementMode.AbsolutePoint;
+        _menu.HorizontalOffset = -12000;
+        _menu.VerticalOffset = -12000;
+        _menu.IsOpen = true;
+        _menu.IsOpen = false;
+        _menu.ClearValue(ContextMenu.HorizontalOffsetProperty);
+        _menu.ClearValue(ContextMenu.VerticalOffsetProperty);
+        App.Trace($"tray menu prewarmed in {started.ElapsedMilliseconds}ms");
     }
 
     public void SetConnectionStatus(ConnectionStatus status)
@@ -157,6 +181,8 @@ internal sealed class TrayIconHost : IDisposable
     private static ContextMenu BuildContextMenu(App app, MenuItem pauseItem, MenuItem snoozeMenu)
     {
         var menu = new ContextMenu();
+        menu.Opened += (_, _) => App.Trace("tray menu opened");
+        menu.Closed += (_, _) => App.Trace("tray menu closed");
         menu.Items.Add(new MenuItem { Header = "Show", Command = new RelayCommand(app.ShowMainWindow) });
         menu.Items.Add(new MenuItem { Header = "Compose…", Command = new RelayCommand(app.ShowCompose) });
         menu.Items.Add(new Separator());
