@@ -273,6 +273,12 @@ public class AppSettings
     // (see StartupManager); it has no representation in this file.
     public bool IsPaused { get; set; } = false;
 
+    /// <summary>Deliver toasts silently while Windows Focus Assist is active.</summary>
+    public bool HonorFocusAssist { get; set; } = true;
+
+    /// <summary>Auto-expiring global mute deadline (UTC). Null = not snoozed.</summary>
+    public DateTimeOffset? GlobalSnoozeUntilUtc { get; set; }
+
     /// <summary>Master switch for the notification rule engine. When false, the engine
     /// passes every message through unchanged.</summary>
     public bool RulesEnabled { get; set; } = true;

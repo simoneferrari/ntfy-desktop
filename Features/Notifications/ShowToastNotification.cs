@@ -68,7 +68,7 @@ public class ShowToastNotification(
         if (eventModel.IsBackfill)
             summary.Record(eventModel.TopicId);
         else
-            toaster.Show(message, eventModel.TopicId);
+            toaster.Show(message, eventModel.TopicId, gate.AreToastsSilenced);
 
         return Task.CompletedTask;
     }

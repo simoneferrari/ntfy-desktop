@@ -43,6 +43,7 @@ A Windows desktop client for [ntfy](https://ntfy.sh) — subscribe to topics acr
 - Click a toast to open its link, or jump to the topic in-app
 - ntfy tags rendered as emoji
 - Global and per-topic notification pause (connections stay live)
+- Per-topic transport — WebSocket (default), HTTP stream, or polling with a configurable interval
 - Active hours — suppress toasts outside a set time window (global / per-topic override)
 
 **Feed and history**
@@ -145,10 +146,10 @@ Planned, in rough order. Open an issue if you'd like to discuss priorities or pr
 - [x] Phase 2 — in-app rule-pack management UI: browse, create, edit, enable/disable, and delete rules and packs without hand-editing JSON, plus preview a pack against your message history and apply it retroactively
 
 **0.8 — Sending, reliability & notification control**
-- [ ] Publish messages — a compose window to send a notification to a topic (title, body, priority, tags, `click` URL, action buttons), making the app a full two-way ntfy client rather than receive-only
-- [ ] Multiplex topics per server onto a single WebSocket (like the official web client; fewer sockets, avoids per-visitor connection/subscription limits)
-- [ ] Per-topic notification sound and icon — choose from a built-in library of sounds and icons, or supply your own file, so a topic can be identified by ear (and at a glance)
-- [ ] Timed snooze/mute — silence a topic (or everything) for 1h / 8h / until tomorrow, auto-expiring rather than a manual toggle
+- [x] Publish messages — a compose window to send a notification to a topic (title, body, priority, tags, `click` URL, action buttons), making the app a full two-way ntfy client rather than receive-only
+- [x] Multiplex topics per server onto a single WebSocket (like the official web client; fewer sockets, avoids per-visitor connection/subscription limits)
+- [x] Per-topic notification sound and icon — choose from a built-in library of sounds and icons, or supply your own file, so a topic can be identified by ear (and at a glance)
+- [x] Timed snooze/mute — silence a topic (or everything) for 1h / 8h / until tomorrow, auto-expiring rather than a manual toggle
 
 **0.9 — Quality-of-life & polish**
 - [ ] Mark all as read — clear unread state in bulk, per topic and across all topics
@@ -158,8 +159,8 @@ Planned, in rough order. Open an issue if you'd like to discuss priorities or pr
 - [x] Unread/read state with per-topic and All-topics badges in the rail *(shipped early)*
 
 **0.10 — Niche & nice-to-haves**
-- [ ] Windows Focus Assist integration
-- [ ] `ntfy://` URL scheme handler
+- [x] Windows Focus Assist integration
+- [x] `ntfy://` URL scheme handler
 - [ ] Localisation
 
 ## Building from source

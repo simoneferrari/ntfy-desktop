@@ -24,6 +24,7 @@ public sealed class TopicManager(
             // come from the editor dialog (the user may move the topic to another
             // server or rename its label).
             edited.Id = original.Id;
+            edited.SnoozeUntilUtc = original.SnoozeUntilUtc;
 
             var idx = settings.Topics.IndexOf(original);
             if (idx >= 0) settings.Topics[idx] = edited;

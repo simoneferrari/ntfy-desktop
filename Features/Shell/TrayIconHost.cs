@@ -24,6 +24,11 @@ internal sealed class TrayIconHost : IDisposable
     private ConnectionStatus _lastConnection = ConnectionStatus.Disconnected;
     private NotificationStatus _lastNotifications = NotificationStatus.Active;
     private int _lastUnread;
+    private DateTimeOffset? _snoozeUntil;
+    private bool _focusAssist;
+
+    private readonly MenuItem _snoozeMenu;
+    private readonly MenuItem _snoozeOff;
 
     public TrayIconHost(App app)
     {
@@ -33,10 +38,34 @@ internal sealed class TrayIconHost : IDisposable
             Command = new RelayCommand(app.TogglePause),
         };
 
+        _snoozeOff = new MenuItem
+        {
+            Header = "Off",
+            Command = new RelayCommand(app.UnsnoozeAll),
+        };
+
+        _snoozeMenu = new MenuItem { Header = "Snooze" };
+        _snoozeMenu.Items.Add(_snoozeOff);
+        _snoozeMenu.Items.Add(new MenuItem
+        {
+            Header = "For 1 hour",
+            Command = new RelayCommand(() => app.SnoozeAll(TimeSpan.FromHours(1))),
+        });
+        _snoozeMenu.Items.Add(new MenuItem
+        {
+            Header = "For 8 hours",
+            Command = new RelayCommand(() => app.SnoozeAll(TimeSpan.FromHours(8))),
+        });
+        _snoozeMenu.Items.Add(new MenuItem
+        {
+            Header = "Until tomorrow",
+            Command = new RelayCommand(app.SnoozeAllUntilTomorrow),
+        });
+
         _icon = new TaskbarIcon
         {
             ToolTipText = App.NAME,
-            ContextMenu = BuildContextMenu(app, _pauseItem),
+            ContextMenu = BuildContextMenu(app, _pauseItem, _snoozeMenu),
             LeftClickCommand = new RelayCommand(app.ShowMainWindow),
             NoLeftClickDelay = true,
         };
@@ -56,6 +85,20 @@ internal sealed class TrayIconHost : IDisposable
     {
         if (status == _lastNotifications) return; // avoid reloading the icon on no-op updates
         _lastNotifications = status;
+        Render();
+    }
+
+    public void SetSnoozeUntil(DateTimeOffset? until)
+    {
+        if (until == _snoozeUntil) return;
+        _snoozeUntil = until;
+        Render();
+    }
+
+    public void SetFocusAssist(bool active)
+    {
+        if (active == _focusAssist) return;
+        _focusAssist = active;
         Render();
     }
 
@@ -83,13 +126,24 @@ internal sealed class TrayIconHost : IDisposable
         _activeIcon = fresh;
 
         var unreadWord = _lastUnread > 0 ? $", {_lastUnread} unread" : string.Empty;
-        _icon.ToolTipText = _lastNotifications == NotificationStatus.Paused
-            ? $"{App.NAME} — {connectionWord}, notifications paused{unreadWord}"
-            : $"{App.NAME} — {connectionWord}{unreadWord}";
+        var focusWord = _focusAssist ? ", Focus Assist on (silent)" : string.Empty;
+        var snoozed = _lastNotifications == NotificationStatus.Snoozed;
+        _icon.ToolTipText = _lastNotifications switch
+        {
+            NotificationStatus.Paused =>
+                $"{App.NAME} — {connectionWord}, ",
+            NotificationStatus.Snoozed =>
+                $"{App.NAME} — {connectionWord}, snoozed until {NotificationGate.FormatUntil(_snoozeUntil)}{unreadWord}{focusWord}",
+            _ => $"{App.NAME} — {connectionWord}{unreadWord}{focusWord}",
+        };
 
-        _pauseItem.Header = _lastNotifications == NotificationStatus.Paused
+        _pauseItem.Header = _lastNotifications is NotificationStatus.Paused or NotificationStatus.Snoozed
             ? "Resume notifications"
             : "Pause notifications";
+        _snoozeMenu.Header = snoozed
+            ? $"Snoozed until {NotificationGate.FormatUntil(_snoozeUntil)}"
+            : "Snooze";
+        _snoozeOff.IsEnabled = snoozed;
     }
 
     private static System.Drawing.Icon LoadIcon(string fileName)
@@ -100,12 +154,14 @@ internal sealed class TrayIconHost : IDisposable
         return new System.Drawing.Icon(stream, new System.Drawing.Size(32, 32));
     }
 
-    private static ContextMenu BuildContextMenu(App app, MenuItem pauseItem)
+    private static ContextMenu BuildContextMenu(App app, MenuItem pauseItem, MenuItem snoozeMenu)
     {
         var menu = new ContextMenu();
         menu.Items.Add(new MenuItem { Header = "Show", Command = new RelayCommand(app.ShowMainWindow) });
+        menu.Items.Add(new MenuItem { Header = "Compose…", Command = new RelayCommand(app.ShowCompose) });
         menu.Items.Add(new Separator());
         menu.Items.Add(pauseItem);
+        menu.Items.Add(snoozeMenu);
         menu.Items.Add(new Separator());
         menu.Items.Add(new MenuItem { Header = "Disconnect all", Command = new RelayCommand(app.DisconnectAllConnections) });
         menu.Items.Add(new MenuItem { Header = "Reconnect all",  Command = new RelayCommand(app.ReconnectAllConnections) });

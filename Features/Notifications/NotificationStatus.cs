@@ -6,5 +6,6 @@ namespace NtfyDesktop.Features.Notifications;
 public enum NotificationStatus
 {
     Active,
+    Snoozed,
     Paused,
 }

@@ -54,25 +54,31 @@ public sealed class SingleInstanceServer(string pipeName) : IDisposable
 
     /// <summary>
     /// Called by a second instance to forward an activation URL to the running one.
-    /// Returns false if no server was listening within the timeout — caller decides
-    /// whether to retry or drop. Short timeout (1s) so the second exe exits quickly.
+    /// Returns false if no server accepted the payload. The server recreates its pipe
+    /// instance between connections, so a launch can land in that gap — retry briefly
+    /// instead of dropping the activation.
     /// </summary>
     public static bool TryForward(string pipeName, string payload)
     {
-        try
+        for (var attempt = 0; attempt < 5; attempt++)
         {
-            using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out);
-            pipe.Connect(1000);
+            try
+            {
+                using var pipe = new NamedPipeClientStream(".", pipeName, PipeDirection.Out);
+                pipe.Connect(400);
 
-            using var writer = new StreamWriter(pipe);
-            writer.Write(payload);
-            writer.Flush();
-            return true;
+                using var writer = new StreamWriter(pipe);
+                writer.Write(payload);
+                writer.Flush();
+                return true;
+            }
+            catch
+            {
+                if (attempt < 4) Thread.Sleep(150);
+            }
         }
-        catch
-        {
-            return false;
-        }
+
+        return false;
     }
 
     public void Dispose()

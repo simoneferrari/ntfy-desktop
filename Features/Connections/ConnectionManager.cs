@@ -11,27 +11,29 @@ using NtfyDesktop.Features.Topics;
 
 namespace NtfyDesktop.Features.Connections;
 
-// Owns live WebSocket subscriptions per configured topic. Pure connection
-// concerns only — pause (whether toasts are delivered) lives in
-// Features.Notifications.NotificationGate. Consumers that need both axes
-// compose them at the call site.
+// Owns one multiplexed subscription per (server, transport). Every enabled topic on that
+// server of that transport shares the socket/stream; messages route by topic name. Pure
+// connection concerns only — pause (whether toasts are delivered) lives in
+// Features.Notifications.NotificationGate. Consumers that need both axes compose them at
+// the call site.
 //
-// Keyed by TopicId (not topic name): topic names are no longer unique across
-// servers, and each topic resolves its own server's URL + token.
+// Keyed by (ServerId, Transport), never by topic name: names are not unique across (or
+// within) servers, and each server resolves its own URL + token.
 //
-// Concurrency: every mutation of _connections runs under _gate. The lock is
-// taken ONCE at the public-operation boundary; the *Internal helpers assume the
-// gate is already held and never take it themselves (so composites don't
-// deadlock on the non-reentrant semaphore). Internal helpers also raise no
-// events — the public method publishes once, after releasing the gate, so bus
-// handlers never run while we hold the lock.
+// Concurrency: every mutation of _connections runs under _gate. The lock is taken ONCE at
+// the public-operation boundary; the *Internal helpers assume the gate is already held and
+// never take it themselves (so composites don't deadlock on the non-reentrant semaphore).
+// Internal helpers also raise no events — the public method publishes once, after releasing
+// the gate, so bus handlers never run while we hold the lock.
 public sealed class ConnectionManager : IAsyncDisposable
 {
     private readonly AppSettings _settings;
     private readonly HistoryRepository _history;
     private readonly RuleEngine _rules;
-    private readonly ConcurrentDictionary<Guid, TopicConnection> _connections = new();
+    private readonly ConcurrentDictionary<ConnectionKey, TopicConnection> _connections = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
+
+    private readonly record struct ConnectionKey(Guid ServerId, TopicTransport Transport);
 
     public ConnectionManager(AppSettings settings, HistoryRepository history, RuleEngine rules)
     {
@@ -46,7 +48,7 @@ public sealed class ConnectionManager : IAsyncDisposable
 
     public ConnectionStatus GetConnectionStatus()
     {
-        // No live sockets — either zero topics configured, or the user explicitly
+        // No live subscriptions — either zero topics configured, or the user explicitly
         // tore everything down. Either way: nothing is connected.
         if (_connections.IsEmpty)
             return ConnectionStatus.Disconnected;
@@ -57,7 +59,10 @@ public sealed class ConnectionManager : IAsyncDisposable
     }
 
     public TopicConnectionStatus GetTopicConnectionStatus(Guid topicId)
-        => GetTopicConnection(topicId, out var conn) ? conn.Status : TopicConnectionStatus.Disconnected;
+        => GetTopicConnection(topicId, out var conn) ? conn.GetStatus(topicId) : TopicConnectionStatus.Disconnected;
+
+    // Contract-named alias for the per-topic status query.
+    public TopicConnectionStatus GetStatus(Guid topicId) => GetTopicConnectionStatus(topicId);
 
     /// <summary>
     /// Per-topic connection snapshot. Sourced from configured topics so the UI
@@ -69,22 +74,41 @@ public sealed class ConnectionManager : IAsyncDisposable
         _settings.Topics
             .Select(topic =>
             {
-                _connections.TryGetValue(topic.Id, out var conn);
+                var conn = FindConnection(topic.Id);
                 return new TopicConnectionState(
                     topic.Id,
                     topic.Name,
                     topic.EffectiveDisplayName,
                     _settings.GetServer(topic.ServerId)?.DisplayLabel ?? string.Empty,
-                    conn?.Status ?? TopicConnectionStatus.Disconnected,
-                    conn?.LastError);
+                    topic.Transport,
+                    conn?.GetStatus(topic.Id) ?? TopicConnectionStatus.Disconnected,
+                    conn?.GetLastError(topic.Id));
             })
             .ToList();
 
     public bool GetTopicConnection(Guid topicId, [NotNullWhen(true)] out TopicConnection? conn)
-        => _connections.TryGetValue(topicId, out conn);
+    {
+        conn = FindConnection(topicId);
+        return conn is not null;
+    }
 
-    public bool TopicHasConnection(Guid topicId)
-        => _connections.ContainsKey(topicId);
+    public bool TopicHasConnection(Guid topicId) => FindConnection(topicId) is not null;
+
+    // The live connection carrying this topic, wherever it sits. Null when the topic has
+    // no subscription (disabled, deleted, or not applied yet).
+    private TopicConnection? FindConnection(Guid topicId)
+    {
+        foreach (var (_, conn) in _connections)
+            if (conn.ContainsTopic(topicId)) return conn;
+        return null;
+    }
+
+    private ConnectionKey? FindKey(Guid topicId)
+    {
+        foreach (var (key, conn) in _connections)
+            if (conn.ContainsTopic(topicId)) return key;
+        return null;
+    }
 
     // ===== Public mutations (gate once, then publish once) =====
 
@@ -104,7 +128,7 @@ public sealed class ConnectionManager : IAsyncDisposable
     }
 
     // Full teardown + fresh start. Called when a server's URL or token changed
-    // (existing sockets need to reauthenticate) and from the user-facing
+    // (existing subscriptions need to reauthenticate) and from the user-facing
     // "Reconnect all" action.
     public async Task RestartAllAsync()
     {
@@ -120,14 +144,14 @@ public sealed class ConnectionManager : IAsyncDisposable
     }
 
     // Tears down and re-applies connections for every topic on a server. Use after
-    // a server's URL or token changed, without disturbing other servers' sockets.
+    // a server's URL or token changed, without disturbing other servers' subscriptions.
     public async Task RebuildServerAsync(Guid serverId)
     {
         await _gate.WaitAsync();
         try
         {
-            foreach (var id in _settings.Topics.Where(t => t.ServerId == serverId).Select(t => t.Id).ToList())
-                await RemoveConnectionInternalAsync(id);
+            foreach (var key in _connections.Keys.Where(k => k.ServerId == serverId).ToList())
+                await RemoveConnectionInternalAsync(key);
             await ApplyInternalAsync();
         }
         finally { _gate.Release(); }
@@ -135,7 +159,7 @@ public sealed class ConnectionManager : IAsyncDisposable
         await PublishConnectionStatusChangedAsync();
     }
 
-    // Hard-reset: tears down every WebSocket subscription. The connections stay
+    // Hard-reset: tears down every subscription. The connections stay
     // down until ApplySettingsAsync() (or "Reconnect all" in the UI) brings them
     // back. Settings are not touched, so an app restart resumes normal subscription.
     public async Task DisconnectAllAsync()
@@ -147,49 +171,56 @@ public sealed class ConnectionManager : IAsyncDisposable
         await PublishConnectionStatusChangedAsync();
     }
 
+    // Add (or re-add) a topic's subscription by reconciling against current settings.
+    // Idempotent: a topic already carried by a live connection is left alone.
     public async Task AddTopicConnectionAsync(TopicSettings topic)
     {
         await _gate.WaitAsync();
-        try { AddConnectionInternal(topic); }
+        try { await ApplyInternalAsync(); }
         finally { _gate.Release(); }
 
         await PublishConnectionStatusChangedAsync();
     }
 
+    // Drop the topic from its connection, then reconcile so remaining members stay live.
     public async Task RemoveTopicConnectionAsync(Guid topicId)
     {
         bool removed;
         await _gate.WaitAsync();
-        try { removed = await RemoveConnectionInternalAsync(topicId); }
+        try
+        {
+            removed = FindKey(topicId) is { } key && await RemoveConnectionInternalAsync(key);
+            if (removed) await ApplyInternalAsync();
+        }
         finally { _gate.Release(); }
 
         if (removed) await PublishConnectionStatusChangedAsync();
     }
 
-    // Tears down and re-applies a single topic's connection. Use after an edit that
-    // changes its subscription identity (topic name or server), so the connection
-    // re-resolves instead of keeping the stale server/name it captured.
+    // Tears down and re-applies the connection carrying a single topic. Use after an edit
+    // that changes its subscription identity (topic name, server, transport or poll
+    // interval), so it re-resolves instead of keeping stale capture.
     public async Task RebuildTopicConnectionAsync(Guid topicId)
     {
+        bool rebuilt = false;
         await _gate.WaitAsync();
         try
         {
-            await RemoveConnectionInternalAsync(topicId);
-            var topic = _settings.GetTopicById(topicId);
-            if (topic is not null) AddConnectionInternal(topic);
+            if (FindKey(topicId) is { } key)
+            {
+                await RemoveConnectionInternalAsync(key);
+                await ApplyInternalAsync();
+                rebuilt = true;
+            }
         }
         finally { _gate.Release(); }
 
-        await PublishConnectionStatusChangedAsync();
+        if (rebuilt) await PublishConnectionStatusChangedAsync();
     }
 
-    // ReconnectTopic / ReconnectAll only flip the socket's CTS; they don't mutate
-    // _connections, so they need no gate. Iterating .Values is a safe snapshot.
-    public void ReconnectTopic(Guid topicId)
-    {
-        if (_connections.TryGetValue(topicId, out var conn))
-            conn.ForceReconnect();
-    }
+    // ReconnectTopic / ReconnectAll only flip the carrying connection's CTS; they don't
+    // mutate _connections, so they need no gate. Iterating .Values is a safe snapshot.
+    public void ReconnectTopic(Guid topicId) => FindConnection(topicId)?.ForceReconnect();
 
     public void ReconnectAll()
     {
@@ -199,86 +230,98 @@ public sealed class ConnectionManager : IAsyncDisposable
 
     // ===== Internal primitives (gate held by caller; raise no events) =====
 
-    // Reconcile the live set to the enabled topics. Caller holds _gate.
+    // Reconcile the live set to the enabled topics, grouped per (server, transport).
+    // Caller holds _gate.
     private async Task ApplyInternalAsync()
     {
-        var desired = _settings.Topics.Where(t => t.Enabled).ToDictionary(t => t.Id);
+        var desired = _settings.Topics
+            .Where(t => t.Enabled && _settings.GetServer(t.ServerId) is not null)
+            .GroupBy(t => new ConnectionKey(t.ServerId, t.Transport))
+            .ToDictionary(g => g.Key, g => (IReadOnlyList<TopicSettings>)g.ToList());
 
-        // Existing connections whose subscription identity drifted → rebuild.
-        foreach (var id in desired.Keys.Intersect(_connections.Keys).ToList())
-            if (!_connections[id].MatchesTopicSettings(desired[id]))
-                await RemoveConnectionInternalAsync(id); // re-added by the add loop below
+        // Existing connections whose membership or subscription identity drifted → rebuild.
+        foreach (var (key, conn) in _connections.ToList())
+        {
+            if (!desired.TryGetValue(key, out var topics) || !conn.MatchesTopicSettings(key.ServerId, key.Transport, MinPollSeconds(topics), topics))
+                await RemoveConnectionInternalAsync(key);
+        }
 
-        // Stop + remove connections that are no longer wanted.
-        foreach (var id in _connections.Keys.Except(desired.Keys).ToList())
-            await RemoveConnectionInternalAsync(id);
-
-        // Add connections for newly-enabled topics; existing ones keep running.
-        foreach (var id in desired.Keys.Except(_connections.Keys).ToList())
-            AddConnectionInternal(desired[id]);
+        // Add connections for newly-enabled groups; existing ones keep running.
+        foreach (var (key, topics) in desired)
+            if (!_connections.ContainsKey(key))
+                AddConnectionInternal(key, topics);
     }
+
+    private static int MinPollSeconds(IReadOnlyList<TopicSettings> topics)
+        => topics.Min(t => t.PollIntervalSeconds);
 
     private async Task ClearAllInternalAsync()
     {
-        foreach (var id in _connections.Keys.ToList())
-            await RemoveConnectionInternalAsync(id);
+        foreach (var key in _connections.Keys.ToList())
+            await RemoveConnectionInternalAsync(key);
     }
 
-    private void AddConnectionInternal(TopicSettings topic)
+    private void AddConnectionInternal(ConnectionKey key, IReadOnlyList<TopicSettings> topics)
     {
-        var server = _settings.GetServer(topic.ServerId);
+        var server = _settings.GetServer(key.ServerId);
         if (server is null) return; // orphaned topic (server removed) — skip silently
 
-        // Prime a baseline so this topic is never cursorless on a future reconnect (which
-        // would skip catch-up). No-ops if it already has a cursor — never rewinds.
-        _history.EnsureCursor(topic.Id, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        // Prime a baseline per topic so it is never cursorless on a future reconnect
+        // (which would skip catch-up). No-ops if it already has a cursor — never rewinds.
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        foreach (var topic in topics)
+            _history.EnsureCursor(topic.Id, now);
+
+        var members = topics
+            .Select(topic => new TopicConnectionMember(topic.Id, topic.Name, () => _history.GetSinceValue(topic.Id)))
+            .ToList();
 
         var conn = new TopicConnection(
-            topic.Id,
-            topic.Name,
-            topic.ServerId,
+            key.ServerId,
+            members,
             () => server.Url,
             server.GetAuthorizationHeader,
-            () => _history.GetSinceValue(topic.Id));
+            () => key.Transport,
+            () => MinPollSeconds(topics));
 
         conn.MessageReceived += OnMessageReceived;
         conn.StateChanged += OnTopicConnectionStatusChanged;
 
-        _connections[topic.Id] = conn;
+        _connections[key] = conn;
 
         conn.Start(); // synchronously transitions to Connecting → fires the granular event
     }
 
-    private async Task<bool> RemoveConnectionInternalAsync(Guid topicId)
+    private async Task<bool> RemoveConnectionInternalAsync(ConnectionKey key)
     {
-        if (!_connections.TryRemove(topicId, out var conn)) return false;
+        if (!_connections.TryRemove(key, out var conn)) return false;
 
         // Detach MessageReceived first so a message in flight during shutdown isn't
-        // inserted, but keep StateChanged attached across StopAsync so the socket's
+        // inserted, but keep StateChanged attached across StopAsync so the subscription's
         // final transition to Disconnected reaches consumers (resets the pip).
         conn.MessageReceived -= OnMessageReceived;
         await conn.StopAsync();
         conn.StateChanged -= OnTopicConnectionStatusChanged;
+        await conn.DisposeAsync();
 
         return true;
     }
 
     // ===== Socket callbacks (off the gate) =====
 
-    private static void OnTopicConnectionStatusChanged(object? sender, TopicConnectionStatus status)
+    private static void OnTopicConnectionStatusChanged(object? sender, TopicConnectionStateChange change)
     {
-        if (sender is not TopicConnection conn) return;
-
         _ = new ConnectionStatusChanged().PublishAsync();
-        _ = new TopicConnectionStatusChanged(conn.TopicId, conn.Status, conn.LastError).PublishAsync();
+        _ = new TopicConnectionStatusChanged(change.TopicId, change.Status, change.LastError).PublishAsync();
     }
 
     private void OnMessageReceived(object? sender, IncomingMessage incoming)
     {
         if (sender is not TopicConnection conn) return;
 
-        var topic = _settings.GetTopicById(conn.TopicId);
-        var serverId = topic?.ServerId ?? Guid.Empty;
+        var topicId = incoming.TopicId;
+        var topic = _settings.GetTopicById(topicId);
+        var serverId = topic?.ServerId ?? conn.ServerId;
 
         // Deterministic rule engine decides suppression + correlation. Pure read here;
         // incident-store writes are applied below only for genuinely-new messages.
@@ -289,7 +332,7 @@ public sealed class ConnectionManager : IAsyncDisposable
         // aren't new and must not reach the toast/summary path (the only consumer of
         // NtfyMessageReceived), or every reconnect would show a phantom "while you were
         // away" summary for the re-sent boundary message.
-        var isNew = _history.Insert(incoming.Message, conn.TopicId, serverId, verdict.HideFromFeed);
+        var isNew = _history.Insert(incoming.Message, topicId, serverId, verdict.HideFromFeed);
         if (!isNew) return;
 
         // Apply incident side-effects (open/resolve) once, for the new message only.
@@ -299,11 +342,11 @@ public sealed class ConnectionManager : IAsyncDisposable
         if (verdict.DismissMessageId is { } dismissId)
             _history.SuppressMessage(dismissId);
 
-        new NtfyMessageReceived(incoming.Message, conn.TopicId, incoming.IsBackfill, verdict.SuppressToast)
+        new NtfyMessageReceived(incoming.Message, topicId, incoming.IsBackfill, verdict.SuppressToast)
             .PublishAsync();
     }
 
-    // Resume the connections regardless of notification-pause state — sockets
+    // Resume the connections regardless of notification-pause state — subscriptions
     // and pause are independent now. Toast suppression happens downstream in
     // ShowToastNotification via NotificationGate.
     private void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
@@ -318,7 +361,10 @@ public sealed class ConnectionManager : IAsyncDisposable
     {
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
 
-        foreach (var conn in _connections.Values)
-            await conn.DisposeAsync();
+        foreach (var key in _connections.Keys.ToList())
+        {
+            if (_connections.TryRemove(key, out var conn))
+                await conn.DisposeAsync();
+        }
     }
 }

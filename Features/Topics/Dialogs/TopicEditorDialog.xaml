@@ -49,6 +49,36 @@
                         PlaceholderText="Friendly label shown in the sidebar"
                         Text="{Binding DisplayName, UpdateSourceTrigger=PropertyChanged}" />
 
+            <ui:TextBlock FontTypography="Subtitle" Text="Notification sound" />
+            <Grid Margin="0,4,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" VerticalAlignment="Center"
+                          ItemsSource="{Binding SoundChoices}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding SelectedSound, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button Grid.Column="1" Content="Preview" Margin="8,0,0,0" Click="OnPreviewSoundClicked" />
+                <ui:Button Grid.Column="2" Content="Custom…" Margin="8,0,0,0" Click="OnCustomSoundClicked" />
+            </Grid>
+
+            <ui:TextBlock FontTypography="Subtitle" Text="Notification icon" />
+            <Grid Margin="0,4,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0" VerticalAlignment="Center"
+                          ItemsSource="{Binding IconChoices}"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Value"
+                          SelectedValue="{Binding SelectedIcon, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button Grid.Column="1" Content="Custom…" Margin="8,0,0,0" Click="OnCustomIconClicked" />
+            </Grid>
+
             <ui:TextBlock FontTypography="Subtitle" Text="Group (optional)" />
             <ComboBox Margin="0,4,0,16"
                       IsEditable="True"
@@ -61,6 +91,27 @@
             <ui:ToggleSwitch Margin="0,0,0,16"
                              Content="Pause notifications for this topic"
                              IsChecked="{Binding IsPaused}" />
+
+            <ui:TextBlock FontTypography="Subtitle" Text="Transport" />
+            <ComboBox Margin="0,4,0,4"
+                      SelectedValue="{Binding Transport}"
+                      SelectedValuePath="Tag">
+                <ComboBoxItem Content="WebSocket" Tag="{x:Static domain:TopicTransport.WebSocket}" />
+                <ComboBoxItem Content="HTTP stream" Tag="{x:Static domain:TopicTransport.HttpStream}" />
+                <ComboBoxItem Content="Polling" Tag="{x:Static domain:TopicTransport.Polling}" />
+            </ComboBox>
+            <ui:TextBlock Margin="0,0,0,16"
+                          Appearance="Tertiary"
+                          TextWrapping="Wrap"
+                          Text="WebSocket is the preferred default. HTTP stream keeps a long-lived connection over plain HTTP; polling re-fetches at a fixed interval and works through proxies that block streaming." />
+            <StackPanel Margin="0,0,0,16"
+                        Visibility="{Binding IsPolling, Converter={StaticResource BoolToVis}}">
+                <ui:TextBlock Appearance="Tertiary" Text="Poll interval (seconds)" />
+                <ui:NumberBox Margin="0,4,0,0"
+                              Minimum="5"
+                              Maximum="3600"
+                              Value="{Binding PollIntervalSeconds}" />
+            </StackPanel>
 
             <ui:ToggleSwitch Margin="0,0,0,4"
                              Content="Override minimum priority"

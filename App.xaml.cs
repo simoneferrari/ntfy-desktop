@@ -1,12 +1,14 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using NtfyDesktop.Core.Messaging;
 using Microsoft.Extensions.Hosting;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features;
+using NtfyDesktop.Features.Compose;
 using NtfyDesktop.Features.Connections;
 using NtfyDesktop.Features.Connections.Events;
 using NtfyDesktop.Features.Feed;
@@ -44,6 +46,10 @@ public partial class App : Application
 
     private static string SingleInstanceMutexName() => $"NtfyDesktop_{DataPathHash()}_SingleInstance";
     private static string ActivationPipeName()      => $"NtfyDesktop_{DataPathHash()}_Activation";
+
+    // Sent to the running instance when a plain relaunch (no activation URL) must
+    // just bring the window back — the next show rebuilds it from the placement.
+    private const string ShowActivation = "ntfy-desktop://show-window";
 
     private IHost? _host;
     private MainWindow? _window;
@@ -107,6 +113,8 @@ public partial class App : Application
                 SafeUrl.Open(viewUrl);
             else if (!string.IsNullOrEmpty(activationUrl))
                 SingleInstanceServer.TryForward(ActivationPipeName(), activationUrl);
+            else
+                SingleInstanceServer.TryForward(ActivationPipeName(), ShowActivation);
             Shutdown(0);
             return;
         }
@@ -151,20 +159,34 @@ public partial class App : Application
 
         _trayIcon.SetConnectionStatus(conn.GetConnectionStatus());
         _trayIcon.SetNotificationStatus(gate.GlobalStatus);
+        _trayIcon.SetSnoozeUntil(gate.GlobalSnoozeUntil);
+        var focus = _host.Services.GetRequiredService<FocusAssistService>();
+        _trayIcon.SetFocusAssist(focus.IsActive);
         _trayIcon.SetUnreadCount(unread.Total);
 
         // Bus subscriptions marshaled to the UI thread, so the tray updates directly.
         var bus = _host.Services.GetRequiredService<EventBus>();
         bus.Subscribe<ConnectionStatusChanged>(this,
             _ => _trayIcon?.SetConnectionStatus(conn.GetConnectionStatus()), ThreadOption.UIThread);
-        bus.Subscribe<NotificationsStatusChanged>(this,
-            _ => _trayIcon?.SetNotificationStatus(gate.GlobalStatus), ThreadOption.UIThread);
+        bus.Subscribe<NotificationsStatusChanged>(this, _ =>
+        {
+            _trayIcon?.SetNotificationStatus(gate.GlobalStatus);
+            _trayIcon?.SetSnoozeUntil(gate.GlobalSnoozeUntil);
+        }, ThreadOption.UIThread);
         bus.Subscribe<UnreadCountChanged>(this,
             _ => _trayIcon?.SetUnreadCount(unread.Total), ThreadOption.UIThread);
+        bus.Subscribe<FocusAssistChanged>(this,
+            e => _trayIcon?.SetFocusAssist(e.IsActive), ThreadOption.UIThread);
 
         // Cold-start activation: if launched directly by a toast click (no prior
-        // instance), now that the host is up we can dispatch the URL.
-        if (string.IsNullOrEmpty(_pendingActivationUrl)) return;
+        // instance), now that the host is up we can dispatch the URL. A plain launch
+        // (no activation URL) just opens the window — minimized when it started in the
+        // background (--minimized), which also leaves it closed to the tray.
+        if (string.IsNullOrEmpty(_pendingActivationUrl))
+        {
+            ShowMainWindowCore(_startMinimized);
+            return;
+        }
         var url = _pendingActivationUrl;
         _pendingActivationUrl = null;
         DispatchActivation(url);
@@ -175,6 +197,22 @@ public partial class App : Application
 
     private void DispatchActivation(string url)
     {
+        // A plain relaunch while the window is closed to the tray: just bring it back.
+        if (string.Equals(url, ShowActivation, StringComparison.Ordinal))
+        {
+            ShowMainWindow();
+            return;
+        }
+
+        // ntfy://[user[:pass]@]host/topic — ecosystem subscribe link: open the
+        // add-topic dialog prefilled (creating the server first when unknown).
+        if (TryParseNtfyLink(url, out var ntfyServer, out var ntfyTopic, out var ntfyUser, out var ntfyPassword))
+        {
+            ShowMainWindow();
+            _window!.AddTopicPrefilled(ntfyServer, ntfyTopic, ntfyUser, ntfyPassword);
+            return;
+        }
+
         if (TryParseShowActivation(url, out var topicId))
         {
             ShowMainWindowCore(_startMinimized);
@@ -221,6 +259,34 @@ public partial class App : Application
         if (action.IsHttp) ShowMainWindowCore(_startMinimized);
 
         await _host.Services.GetRequiredService<MessageActionInvoker>().InvokeAsync(action);
+    }
+
+    // ntfy://host/topic — the ntfy ecosystem link form. Credentials in the URL become
+    // Basic auth on the created server (ntfy links use user:pass@ for that purpose).
+    private static bool TryParseNtfyLink(string? url, out string serverUrl, out string topicName,
+        out string? username, out string? password)
+    {
+        serverUrl = topicName = string.Empty;
+        username = password = null;
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (!string.Equals(uri.Scheme, ProtocolRegistration.NTFY_SCHEME, StringComparison.OrdinalIgnoreCase)) return false;
+        if (string.IsNullOrWhiteSpace(uri.Host)) return false;
+
+        var name = Uri.UnescapeDataString(uri.AbsolutePath.Trim('/').Split('/')[0]);
+        if (!Regex.IsMatch(name, "^[-_A-Za-z0-9]{1,64}$")) return false;
+
+        serverUrl = $"https://{uri.Authority}";
+        topicName = name;
+
+        if (!string.IsNullOrEmpty(uri.UserInfo))
+        {
+            var parts = uri.UserInfo.Split(':', 2);
+            username = Uri.UnescapeDataString(parts[0]);
+            password = parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : string.Empty;
+        }
+
+        return true;
     }
 
     // ntfy-desktop://show?topic=<TopicId>
@@ -319,9 +385,17 @@ public partial class App : Application
 
     private static string? ExtractActivationUrl(string[] args) =>
         args.FirstOrDefault(a =>
-            a.StartsWith(ProtocolRegistration.SCHEME + "://", StringComparison.OrdinalIgnoreCase));
+            a.StartsWith(ProtocolRegistration.SCHEME + "://", StringComparison.OrdinalIgnoreCase)
+            || a.StartsWith(ProtocolRegistration.NTFY_SCHEME + "://", StringComparison.OrdinalIgnoreCase));
 
     public void ShowMainWindow() => ShowMainWindowCore(false);
+
+    public void ShowCompose()
+    {
+        var window = _host!.Services.GetRequiredService<ComposeWindow>();
+        if (_window is { IsVisible: true }) window.Owner = _window;
+        window.Show();
+    }
 
     private void ShowMainWindowCore(bool minimized)
     {
@@ -396,8 +470,25 @@ public partial class App : Application
     public void TogglePause()
     {
         var gate = _host!.Services.GetRequiredService<NotificationGate>();
-        if (gate.IsGloballyPaused) gate.ResumeAll();
-        else                       gate.PauseAll();
+        gate.TogglePause();
+    }
+
+    public void SnoozeAll(TimeSpan duration)
+    {
+        var gate = _host!.Services.GetRequiredService<NotificationGate>();
+        gate.SnoozeAll(DateTimeOffset.UtcNow + duration);
+    }
+
+    public void SnoozeAllUntilTomorrow()
+    {
+        var gate = _host!.Services.GetRequiredService<NotificationGate>();
+        gate.SnoozeAll(NotificationGate.UntilTomorrow());
+    }
+
+    public void UnsnoozeAll()
+    {
+        var gate = _host!.Services.GetRequiredService<NotificationGate>();
+        gate.UnsnoozeAll();
     }
 
     public async void DisconnectAllConnections()

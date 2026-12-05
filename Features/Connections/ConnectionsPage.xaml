@@ -94,6 +94,11 @@
                                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                                           Text="{Binding StatusText}"
                                                           VerticalAlignment="Center" />
+                                            <ui:TextBlock Margin="10,0,0,0"
+                                                          Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                                                          FontTypography="Caption"
+                                                          Text="{Binding TransportText}"
+                                                          VerticalAlignment="Center" />
                                         </StackPanel>
                                         <ui:TextBlock Margin="0,2,0,0"
                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"

@@ -167,6 +167,22 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
+                            <ui:TextBlock Style="{StaticResource RowTitle}" Text="Honour Windows Focus Assist" />
+                            <ui:TextBlock Style="{StaticResource RowDescription}" Text="While Focus Assist (quiet hours) or a fullscreen/presentation session is active, toasts still arrive silently instead of playing a sound." />
+                        </StackPanel>
+                        <ui:ToggleSwitch Grid.Column="1"
+                                         VerticalAlignment="Center"
+                                         IsChecked="{Binding HonorFocusAssist, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,24,0">
                             <ui:TextBlock Style="{StaticResource RowTitle}" Text="History retention" />
                             <ui:TextBlock Style="{StaticResource RowDescription}" Text="Older messages are pruned by the background sweep." />
                         </StackPanel>

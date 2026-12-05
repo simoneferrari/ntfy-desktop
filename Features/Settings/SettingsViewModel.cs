@@ -58,6 +58,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     // ===== Snapshot-tracked preferences =====
     [ObservableProperty] private Priority _globalMinPriority = Priority.Min;
+    [ObservableProperty] private bool _honorFocusAssist = true;
     [ObservableProperty] private int _historyRetentionDays = 30;
     [ObservableProperty] private bool _startWithWindows;
     [ObservableProperty] private bool _activeHoursEnabled;
@@ -152,6 +153,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _loading = true;
         GlobalMinPriority    = _settings.GlobalMinPriority;
+        HonorFocusAssist     = _settings.HonorFocusAssist;
         HistoryRetentionDays = _settings.HistoryRetentionDays;
         StartWithWindows     = StartupManager.IsEnabled();
         ActiveHoursEnabled   = _settings.ActiveHoursEnabled;
@@ -304,6 +306,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var railChanged = _settings.ShowServerLabel != ShowServerLabel;
 
         _settings.GlobalMinPriority    = GlobalMinPriority;
+        _settings.HonorFocusAssist     = HonorFocusAssist;
         _settings.HistoryRetentionDays = HistoryRetentionDays;
         _settings.ActiveHoursEnabled   = ActiveHoursEnabled;
         _settings.ShowServerLabel      = ShowServerLabel;
@@ -439,6 +442,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private FormSnapshot TakeSnapshot() => new(
         GlobalMinPriority,
+        HonorFocusAssist,
         HistoryRetentionDays,
         StartWithWindows,
         ActiveHoursEnabled,
@@ -456,6 +460,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private readonly record struct FormSnapshot(
         Priority GlobalMinPriority,
+        bool HonorFocusAssist,
         int HistoryRetentionDays,
         bool StartWithWindows,
         bool ActiveHoursEnabled,
@@ -472,7 +477,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         string AiModel)
     {
         public static readonly FormSnapshot Empty = new(
-            Priority.Min, 0, false, false, string.Empty, string.Empty, true, false, 5, 100, true,
+            Priority.Min, true, 0, false, false, string.Empty, string.Empty, true, false, 5, 100, true,
             true, "Custom", string.Empty, string.Empty);
     }
 }

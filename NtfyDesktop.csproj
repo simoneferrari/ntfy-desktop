@@ -18,7 +18,7 @@
     <StartupObject>NtfyDesktop.Program</StartupObject>
 
     <!-- Package metadata -->
-    <Version>0.75.0</Version>
+    <Version>0.8.0-dev.1</Version>
     <Product>ntfy Desktop</Product>
     <Description>Windows desktop client for ntfy.sh — toast notifications, system tray, in-app feed.</Description>
     <Authors>Simone Ferrari</Authors>
@@ -89,6 +89,14 @@
     <!-- Bundled default provider presets; copied to App.DataPath on first run, then
          user-overridable there (so base URLs can change without an app release). -->
     <Content Include="assets\providers.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- Per-topic notification sound/icon library. Content (not Resource): toast XML
+         resolves them as file:/// paths next to the executable. -->
+    <Content Include="assets\sounds\**">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="assets\icons\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

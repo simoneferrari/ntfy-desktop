@@ -28,13 +28,44 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PauseButtonLabel))]
     [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
+    [NotifyPropertyChangedFor(nameof(IsGloballyMuted))]
+    [NotifyPropertyChangedFor(nameof(ShowBanner))]
+    [NotifyPropertyChangedFor(nameof(BannerText))]
     private bool _isGloballyPaused;
 
-    public string PauseButtonLabel => IsGloballyPaused ? "Resume notifications" : "Pause notifications";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PauseButtonLabel))]
+    [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
+    [NotifyPropertyChangedFor(nameof(IsGloballyMuted))]
+    [NotifyPropertyChangedFor(nameof(ShowBanner))]
+    [NotifyPropertyChangedFor(nameof(BannerText))]
+    private bool _isGloballySnoozed;
 
-    // When paused, the banner takes over as the resume entry point — the
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBanner))]
+    [NotifyPropertyChangedFor(nameof(BannerText))]
+    private string _snoozeUntilText = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowBanner))]
+    [NotifyPropertyChangedFor(nameof(BannerText))]
+    private bool _isFocusAssistActive;
+
+    public bool IsGloballyMuted => IsGloballyPaused || IsGloballySnoozed;
+
+    public string PauseButtonLabel => IsGloballyMuted ? "Resume notifications" : "Pause notifications";
+
+    public bool ShowBanner => IsGloballyMuted || IsFocusAssistActive;
+
+    public string BannerText => IsGloballyPaused
+        ? "Notifications are paused"
+        : IsGloballySnoozed
+            ? $"Notifications snoozed until {SnoozeUntilText}"
+            : "Focus Assist is on — toasts are silent";
+
+    // When muted, the banner takes over as the resume entry point — the
     // title-bar button is hidden to avoid two redundant controls.
-    public bool ShowPauseButton => !IsGloballyPaused;
+    public bool ShowPauseButton => !IsGloballyMuted;
 
     // ===== Update banner =====
     // Raised true once the background checker finds a newer release. Stays up until
@@ -104,8 +135,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private void TogglePause()
     {
-        if (_gate.IsGloballyPaused) _gate.ResumeAll();
-        else                        _gate.PauseAll();
+        _gate.TogglePause();
+        Refresh();
     }
 
     // Download the pending update and restart into it. The process exits inside
@@ -142,5 +173,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             _                             => "—",
         };
         IsGloballyPaused = _gate.IsGloballyPaused;
+        IsGloballySnoozed = _gate.IsGloballySnoozed;
+        SnoozeUntilText = NotificationGate.FormatUntil(_gate.GlobalSnoozeUntil);
     }
 }

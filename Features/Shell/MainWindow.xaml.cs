@@ -125,6 +125,13 @@ public partial class MainWindow
         // so initial Navigate would NRE. Defer to Loaded.
         Loaded += OnFirstLoaded;
 
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.N || Keyboard.Modifiers != ModifierKeys.Control) return;
+            (Application.Current as App)?.ShowCompose();
+            e.Handled = true;
+        };
+
         // ===== Rail event subscriptions (bus; marshaled to the UI thread) =====
         // Structural — incremental single-item updates.
         eventBus.Subscribe<TopicAdded>(this, _ => OnTopicAdded(), ThreadOption.UIThread);
@@ -252,7 +259,7 @@ public partial class MainWindow
     {
         if (_railItems.TryGetValue(ev.TopicId, out var rail))
             rail.PauseGlyph.Visibility =
-                ev.IsPaused || _gate.IsGloballyPaused ? Visibility.Visible : Visibility.Collapsed;
+                _gate.IsTopicPaused(ev.TopicId) ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RefreshAllPauseGlyphs()
@@ -709,6 +716,42 @@ public partial class MainWindow
         }
     }
 
+    // ntfy:// deep link: add-topic dialog prefilled, creating the server when the link
+    // points at one that isn't configured (credentials in the link become Basic auth).
+    public void AddTopicPrefilled(string serverUrl, string topicName, string? username, string? password)
+    {
+        try
+        {
+            var server = _settings.Servers.FirstOrDefault(s =>
+                string.Equals(s.Url.TrimEnd('/'), serverUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase));
+
+            if (server is null)
+            {
+                server = new ServerConfig { Name = new Uri(serverUrl).Host, Url = serverUrl };
+                if (!string.IsNullOrEmpty(username))
+                {
+                    server.AuthMethod = ServerAuthMethod.Password;
+                    server.Username = username;
+                    server.SetPassword(password ?? string.Empty);
+                }
+
+                _settings.Servers.Add(server);
+                if (_settings.DefaultServerId == Guid.Empty) _settings.DefaultServerId = server.Id;
+                _settings.Save();
+                new ServerDisplayChanged().PublishAsync();
+            }
+
+            var dialog = new TopicEditorDialog(null, _settings.Servers, server.Id,
+                _topics.Arrangement.GroupNames, topicName) { Owner = this };
+            if (dialog.ShowDialog() != true || dialog.Result is null) return;
+            _topics.AddOrUpdate(dialog.Result, original: null);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show("Could not open the link: " + ex.Message);
+        }
+    }
+
     private async Task ShowServerNotConfiguredWarning()
     {
         var box = new Wpf.Ui.Controls.MessageBox
@@ -762,7 +805,7 @@ public partial class MainWindow
 
         var isTopicSpecificallyPaused = _gate.IsTopicSpecificallyPaused(topicId);
         var isEnabled = topic.Enabled;
-        var globallyPaused = _gate.IsGloballyPaused;
+        var globallyMuted = _gate.IsGloballyMuted;
 
         // Pause / resume notifications for this topic. Disabled while globally
         // paused — the global flag overrides per-topic state.
@@ -775,9 +818,9 @@ public partial class MainWindow
                 Filled = true,
                 FontSize = 14,
             },
-            IsEnabled = !globallyPaused,
-            ToolTip = globallyPaused
-                ? "Notifications are paused globally — use the title-bar Resume button."
+            IsEnabled = !globallyMuted,
+            ToolTip = globallyMuted
+                ? "Notifications are muted globally — use the title-bar Resume button."
                 : null,
         };
         pauseItem.Click += (_, _) =>
@@ -785,6 +828,39 @@ public partial class MainWindow
             if (isTopicSpecificallyPaused) _gate.ResumeTopic(topicId);
             else                           _gate.PauseTopic(topicId);
         };
+
+        // Snooze: auto-expiring mute. Disabled under a global mute (which overrides
+        // per-topic state); an active snooze collapses into one clear action showing
+        // its deadline.
+        System.Windows.Controls.MenuItem snoozeItem;
+        var snoozeUntil = _gate.TopicSnoozeUntil(topicId);
+        if (snoozeUntil is not null)
+        {
+            snoozeItem = new System.Windows.Controls.MenuItem
+            {
+                Header = $"Resume snooze (until {NotificationGate.FormatUntil(snoozeUntil)})",
+                Icon = new SymbolIcon { Symbol = SymbolRegular.Clock24, FontSize = 14 },
+            };
+            snoozeItem.Click += (_, _) => _gate.UnsnoozeTopic(topicId);
+        }
+        else
+        {
+            snoozeItem = new System.Windows.Controls.MenuItem
+            {
+                Header = "Snooze",
+                Icon = new SymbolIcon { Symbol = SymbolRegular.Clock24, FontSize = 14 },
+                IsEnabled = !globallyMuted,
+            };
+            var oneHour = new System.Windows.Controls.MenuItem { Header = "For 1 hour" };
+            oneHour.Click += (_, _) => _gate.SnoozeTopic(topicId, DateTimeOffset.UtcNow.AddHours(1));
+            var eightHours = new System.Windows.Controls.MenuItem { Header = "For 8 hours" };
+            eightHours.Click += (_, _) => _gate.SnoozeTopic(topicId, DateTimeOffset.UtcNow.AddHours(8));
+            var tomorrow = new System.Windows.Controls.MenuItem { Header = "Until tomorrow" };
+            tomorrow.Click += (_, _) => _gate.SnoozeTopic(topicId, NotificationGate.UntilTomorrow());
+            snoozeItem.Items.Add(oneHour);
+            snoozeItem.Items.Add(eightHours);
+            snoozeItem.Items.Add(tomorrow);
+        }
 
         // Force-reconnect. Only meaningful while the topic is enabled (otherwise
         // there's no live socket to reconnect).
@@ -882,6 +958,7 @@ public partial class MainWindow
         removeItem.Click += async (_, _) => await RemoveTopicWithPromptAsync(topic);
 
         menu.Items.Add(pauseItem);
+        menu.Items.Add(snoozeItem);
         menu.Items.Add(reconnectItem);
         menu.Items.Add(enableItem);
         menu.Items.Add(new Separator());

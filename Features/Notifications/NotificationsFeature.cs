@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using NtfyDesktop.Features.Settings;
 
 namespace NtfyDesktop.Features.Notifications;
 
@@ -9,10 +10,11 @@ public static class NotificationsFeature
         public void AddNotifications()
         {
             services.AddSingleton<NotificationGate>();
+            services.AddSingleton<FocusAssistService>();
 
             services.AddSingleton<ToastNotifier>(_ =>
             {
-                var notifier = new ToastNotifier();
+                var notifier = new ToastNotifier(_.GetRequiredService<AppSettings>());
                 notifier.Register();
                 return notifier;
             });

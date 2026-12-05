@@ -3,11 +3,12 @@ using Windows.Data.Xml.Dom;
 using Windows.UI.Notifications;
 using Microsoft.Win32;
 using NtfyDesktop.Domain;
+using NtfyDesktop.Features.Settings;
 using NtfyDesktop.Features.Shell;
 
 namespace NtfyDesktop.Features.Notifications;
 
-public class ToastNotifier
+public class ToastNotifier(AppSettings settings)
 {
     private const string APP_ID = "NtfyDesktop";
     private Windows.UI.Notifications.ToastNotifier? _notifier;
@@ -34,7 +35,7 @@ public class ToastNotifier
         }
     }
 
-    public void Show(NtfyMessage message, Guid topicId)
+    public void Show(NtfyMessage message, Guid topicId, bool silent = false)
     {
         if (_notifier == null) return;
 
@@ -56,8 +57,12 @@ public class ToastNotifier
             if (message.IsMarkdown)
                 body = Feed.Markdown.MarkdownRenderer.ToPlainText(body);
 
+            var topicSettings = settings.GetTopicById(topicId);
+            var soundPath = TopicMedia.ResolveSound(topicSettings?.Sound);
+            var iconPath = TopicMedia.ResolveIcon(topicSettings?.Icon);
+
             var xml = BuildToastXml(title, body, message.Topic, message.Priority, message.Click, topicId,
-                message.Id, message.Actions);
+                message.Id, message.Actions, silent, soundPath, iconPath);
             var toast = new ToastNotification(xml)
             {
                 // Group toasts by topic; tag by message id so duplicates replace rather than stack
@@ -180,7 +185,7 @@ public class ToastNotifier
     }
 
     private static XmlDocument BuildToastXml(string title, string body, string topic, Priority priority, string? clickUrl, Guid topicId,
-        string messageId, IReadOnlyList<NtfyAction>? actions)
+        string messageId, IReadOnlyList<NtfyAction>? actions, bool silent, string? soundPath, string? iconPath)
     {
         // Urgent: persistent toast + alarm sound until dismissed
         var scenarioAttr = priority == Priority.Urgent ? @" scenario=""urgent""" : string.Empty;
@@ -195,14 +200,22 @@ public class ToastNotifier
             : BuildAppActivationUrl(topicId);
         var clickAttrs = $@" activationType=""protocol"" launch=""{EscapeXml(launchUrl)}""";
 
-        var audioElement = priority switch
-        {
-            Priority.Urgent => @"<audio src=""ms-winsoundevent:Notification.Looping.Alarm"" loop=""true"" />",
-            Priority.High   => @"<audio src=""ms-winsoundevent:Notification.Looping.Call"" />",
-            _               => string.Empty,
-        };
+        var audioElement = silent || soundPath is not null
+            // Unpackaged toasts only honour ms-winsoundevent:* in <audio src>; a
+            // per-topic wav is played by the app after the toast is shown.
+            ? @"<audio silent=""true"" />"
+            : priority switch
+            {
+                Priority.Urgent => @"<audio src=""ms-winsoundevent:Notification.Looping.Alarm"" loop=""true"" />",
+                Priority.High   => @"<audio src=""ms-winsoundevent:Notification.Looping.Call"" />",
+                _               => string.Empty,
+            };
 
         var attribution = FormatAttribution(topic, priority);
+
+        var iconElement = iconPath is null
+            ? string.Empty
+            : $@"<image placement=""appLogoOverride"" src=""{EscapeXml(TopicMedia.FileUri(iconPath)!)}"" hint-crop=""circle"" />";
 
         // Action buttons. Schema order is visual → actions → audio.
         var actionsElement = BuildActionsXml(messageId, actions);
@@ -215,6 +228,7 @@ public class ToastNotifier
                   <text>{EscapeXml(title)}</text>
                   <text>{EscapeXml(body)}</text>
                   <text placement="attribution">{EscapeXml(attribution)}</text>
+                  {iconElement}
                 </binding>
               </visual>
               {actionsElement}

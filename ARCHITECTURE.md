@@ -25,27 +25,28 @@ NtfyDesktop/
     NtfyMessage.cs, Priority.cs — cross-feature types
   Features/
     AppCompositionExtensions.cs — composes all features into DI
-    Connections/                — WebSocket subscriptions, connection health
-    Notifications/              — pause gate, toast delivery
+    Connections/                — subscriptions (WebSocket / HTTP stream / polling), connection health
+    Notifications/              — pause gate, per-topic media, timed snooze, Focus Assist, toast delivery
     Topics/                     — topic configuration (CRUD)
     Settings/                   — app-wide settings (server URL, token, defaults)
     History/                    — SQLite message store
     Feed/                       — in-app message list
+    Compose/                    — publish window for new messages
     Unread/                     — unread-count tracking + rail badges
     Shell/                      — main window, nav rail, tray icon
 ```
 
 ### Connections
 
-`ConnectionManager` owns one `TopicConnection` (WebSocket) per enabled topic.
+`ConnectionManager` owns one `TopicConnection` per enabled topic. A topic subscribes over one of three transports (`TopicSettings.Transport`): WebSocket (default, `/<topic>/ws`), HTTP JSON stream (`/<topic>/json`), or polling (`/<topic>/json?poll=1`, interval from `PollIntervalSeconds`). All three share the same NDJSON payload and `since=` catch-up.
 
-- `ApplySettingsAsync` — idempotent; adds/removes sockets to match current settings.
+- `ApplySettingsAsync` — idempotent; adds/removes subscriptions to match current settings.
 - `RestartAllAsync` — hard teardown + re-apply (used when server URL or token changes).
-- `GetConnectionStatus()` → `ConnectionStatus { Connected, Degraded, Disconnected }` — pure socket health, no concept of pause.
-- `GetTopicStates()` → `IReadOnlyList<TopicConnectionState>` — per-socket status snapshot.
+- `GetConnectionStatus()` → `ConnectionStatus { Connected, Degraded, Disconnected }` — pure subscription health, no concept of pause.
+- `GetTopicStates()` → `IReadOnlyList<TopicConnectionState>` — per-subscription status snapshot.
 - Publishes `ConnectionStatusChanged` (aggregate) and `TopicConnectionStatusChanged(id, status, error)` (per topic) on the bus; `GetTopicConnectionStatus(id)` exposes a single topic's status. Mutations are serialised (`SemaphoreSlim` + `ConcurrentDictionary`).
-- `TopicConnection` refuses to send the `Authorization` header over `ws://` (cleartext). The header value comes from `ServerConfig.GetAuthorizationHeader()` — `Bearer <token>` or `Basic <base64(user:pass)>` depending on the server's `AuthMethod` — the single source of truth for authenticating any request to a server (subscribe socket + attachment download).
-- **Catch-up on missed messages:** every connect attempt resumes with ntfy's `?since=<unix-timestamp>` (`HistoryRepository.GetSinceValue`, re-read per attempt via a `Func<string?>`). The server replays cached messages from that time, then streams live on the same socket — so both an app-restart gap and any mid-session reconnect gap backfill automatically. On subscribe, `ConnectionManager` calls `HistoryRepository.EnsureCursor(topicId, now)` to **prime a baseline** for a topic that has none — its first connect pulls no backlog (never `since=all`, which would dump the whole server cache), but it's no longer cursorless, so every gap *after* that first subscription is caught. (Without this a topic that only ever receives messages while the app is closed would stay cursorless forever and never catch up.) Replayed messages are **tagged `IsBackfill`**: ntfy sends no live/replay delimiter, so `TopicConnection` bounds it by time — a message whose `time` predates the attempt's connect instant (captured per attempt) is backlog. Backfill messages still flow to history/feed/unread; instead of one toast each, `ShowToastNotification` records them with `BackfillSummaryNotifier`, which debounces the burst (ntfy sends no end-of-backlog marker) and fires a single **"N messages while you were away"** summary toast — so a reconnect never re-toasts each already-missed message. Only messages that would have notified live are counted (the same pause/priority/active-hours gate is applied first).
+- `TopicConnection` refuses to send the `Authorization` header over cleartext (`ws://` or `http://`). The header value comes from `ServerConfig.GetAuthorizationHeader()` — `Bearer <token>` or `Basic <base64(user:pass)>` depending on the server's `AuthMethod` — the single source of truth for authenticating any request to a server (subscribe socket + attachment download).
+- **Catch-up on missed messages:** every connect attempt resumes with ntfy's `?since=<unix-timestamp>` (`HistoryRepository.GetSinceValue`, re-read per attempt via a `Func<string?>`). The server replays cached messages from that time, then streams live on the same connection — so both an app-restart gap and any mid-session reconnect gap backfill automatically. On subscribe, `ConnectionManager` calls `HistoryRepository.EnsureCursor(topicId, now)` to **prime a baseline** for a topic that has none — its first connect pulls no backlog (never `since=all`, which would dump the whole server cache), but it's no longer cursorless, so every gap *after* that first subscription is caught. (Without this a topic that only ever receives messages while the app is closed would stay cursorless forever and never catch up.) Replayed messages are **tagged `IsBackfill`**: ntfy sends no live/replay delimiter, so `TopicConnection` bounds it by time — a message whose `time` predates the attempt's connect instant (captured per attempt) is backlog. Backfill messages still flow to history/feed/unread; instead of one toast each, `ShowToastNotification` records them with `BackfillSummaryNotifier`, which debounces the burst (ntfy sends no end-of-backlog marker) and fires a single **"N messages while you were away"** summary toast — so a reconnect never re-toasts each already-missed message. Only messages that would have notified live are counted (the same pause/priority/active-hours gate is applied first).
 - **`since` is a timestamp, not a message id, on purpose.** `since=<id>` only works while that id is still in the server cache (ntfy default ~12h); once it ages out, ntfy can't locate the id and returns **nothing** — so a topic quiet longer than the cache window would never catch up (even brand-new messages wouldn't replay). `since=<timestamp>` degrades gracefully: a stale value just returns whatever's still cached after it. A timestamp `since` is *inclusive* of its boundary second, so it re-delivers already-stored messages — `HistoryRepository.Insert` therefore returns whether the row was genuinely new (`INSERT OR IGNORE` affected a row), and **both** downstream fan-outs are gated on it: `Insert` publishes `MessageInserted` only when new, and `ConnectionManager` publishes `NtfyMessageReceived` only when new. Otherwise the re-delivered boundary message would duplicate a feed row / unread bump and inflate the catch-up summary (neither the feed nor `UnreadTracker` dedupes on message id).
 - **The cursor is stored separately from message history** (`topic_cursor` table: `topic_id`, `message_id`, `time`), advanced forward-only on every `Insert` and seeded once from existing history on table creation. It is deliberately *not* derived from `messages`: retention sweeps and user deletes only touch `messages`, so the cursor can't rewind and make the server replay (resurrect) deleted/pruned messages on reconnect. (`DevRewindCursors`, Debug-only, deliberately rewinds it to re-test catch-up.)
 
@@ -59,6 +60,13 @@ NtfyDesktop/
 - Publishes `NotificationsStatusChanged` (global) and `TopicNotificationsStatusChanged(id, isPaused)` (per topic) on the bus.
 
 `ShowToastNotification` handles `NtfyMessageReceived` and gates delivery through `NotificationGate`. If the gate says suppressed, the message is still written to history — only the toast is dropped.
+
+The gate also owns the two muting axes beyond manual pause:
+
+- **Timed snooze** — a global or per-topic deadline persisted in `AppSettings.SnoozeUntil` / `TopicSettings.SnoozeUntil`. While it holds, the gate suppresses like pause; one expiry timer (re-armed on construction, so a restart cannot strand a snooze) clears the deadline and publishes the matching status event. The caution strip and topic menus show the remaining time and offer "End snooze".
+- **Focus Assist** — `FocusAssistService` polls `SHQueryUserNotificationState` every 10 s (no permission grant, unlike `UserNotificationListener`) and publishes `FocusAssistChanged` for the `QuietTime` / `PresentationMode` / `RunningD3DFullScreen` / `Busy` states. With `AppSettings.SilenceOnFocusAssist` on, `ShowToastNotification` drops toasts while Focus Assist holds; the banner and settings page surface the toggle.
+
+Per-topic media rides on delivery only: `TopicMedia` resolves a topic's chosen sound (`TopicSettings.Sound`) and toast icon (`TopicSettings.Icon`) from the bundled `assets/sounds` / `assets/icons` library or a `custom:` copy under the data dir (imported so the user's source file moving can't break the toast), falling back to the app default.
 
 ### Connection ↔ Notification separation
 
@@ -99,6 +107,12 @@ The Velopack updater (Features/Updates) follows a user-selectable channel: `AppS
 
 - **Markdown bodies (subset).** When ntfy flags a message `text/markdown` (the `content_type` field, set by the `Markdown:` publish header), the feed renders a deliberately small subset — **bold, italic, inline code, fenced code blocks, links, and line breaks** — via a hand-written renderer (`Features/Feed/Markdown/MarkdownRenderer.cs`); no CommonMark library, so the dependency footprint stays nil. Headings, lists, tables and blockquotes are out of scope and pass through as plain text. The renderer is a recursive-descent inline parser (anything that isn't a *valid* span is emitted as literal text, so a stray `*` or unmatched `[` never eats content) that produces WPF block elements; `_` emphasis honours the CommonMark intraword rule so `snake_case`/`_filename_` tokens inside a markdown body aren't italicised, and a link only becomes a clickable `Hyperlink` when its URL passes `SafeUrl` (others render as inert label text). The row body is a `StackPanel` filled by the `MarkdownBody` attached properties (`Text` + `IsMarkdown`), re-rendering when a virtualized row recycles onto a new message; **rendering is gated on the `content_type` flag and never auto-detected** in a plain body (auto-detecting would mangle plain text like `_underscored_filenames_`). `content_type` rides through the pipeline like the other message fields (`NtfyMessage` → a `content_type` column on `messages` via `EnsureColumn` → `HistoryMessage.IsMarkdown`). Toasts still show the raw text — the Windows toast template can't render markdown — so this is a feed-only enrichment.
 
+### Compose
+
+`App.ShowCompose()` (tray "Publish message…" / compose action) opens a transient `ComposeWindow` — transient on purpose, so it leaves memory with `Close()`. `ComposeViewModel` validates the form inline (topic required, ≤3 actions) and hands a built `PublishRequest` to `PublishClient`; it never shows dialogs itself.
+
+`PublishClient` POSTs ntfy's own JSON publish shape to `{server}/{topic}` over one shared `HttpClient` (30 s timeout). Credentials follow the receiver's rule: `Authorization` only on `https` URLs, because a cleartext request would expose the token on the wire. Server and network failures come back as a failed `PublishResult` (status 0, body = message) and render inline. `PublishRequest`/`PublishAction` omit blank optional fields so the server applies its defaults instead of receiving empty strings.
+
 ### Unread
 
 `UnreadTracker` (singleton) owns unread counts surfaced as rail badges. It caches per-topic counts in memory, updating incrementally on the bus `MessageInserted` event and re-seeding (`GetUnreadCounts`) on `MessagesDeleted`; it publishes `UnreadCountChanged` for the rail badges and tray. (It no longer depends on `ConnectionManager` — topic-set changes that affect counts always go through a delete.) A topic is marked read only in the context of **its own** feed — navigating to that topic's feed, a message arriving for it while that feed is active and focused, or the window regaining focus while that feed is active (`SetActiveView` / `SetWindowActive` / `MarksRead`, all keyed on a concrete `TopicId`). The combined **All topics** feed is a passive overview and marks nothing read: otherwise opening the app — which lands on All topics — would wipe every unread badge and hide which messages were missed during catch-up. Bulk clearing is therefore explicit: a per-topic **Mark as read** (rail context menu) and **Mark all read** (the All-topics item's context menu), calling `MarkTopicRead` / `MarkAllRead`. The badge itself is a `BadgeAdorner` overlaid on each `NavigationViewItem`'s icon — the Icon slot only accepts an `IconElement`, so an adorner is the only way to sit a count bubble on top of the glyph. `MainWindow.xaml` wraps its content in an `AdornerDecorator` to guarantee an adorner layer.
@@ -129,6 +143,8 @@ The notification rule engine (`Features/Rules/`) suppresses noise, folds paired 
 `TrayIconHost` drives the tray icon colour from `ConnectionStatus` only. The tooltip composes all three axes ("connected, notifications paused, N unread") — the unread total comes from `UnreadTracker.Total`. (An on-icon count badge was tried but dropped: illegible at the tray's effective 16px size.)
 
 `MainWindow` is transient and leaves memory when it leaves the foreground: closing it to the tray or minimizing closes the window for real (its bus subscriptions are unregistered first), the app collects the tree and trims the working set, and the next show rebuilds the window from the persisted placement. Singleton VMs keep feed, search and topic state; window-local state (current page, scroll) resets.
+
+Per-user protocol registration is HKCU-only (`ProtocolRegistration`): `ntfy-desktop://` for toast click-backs and `ntfy://` for ecosystem links, both `"<exe>" "%1"`. An `ntfy://host/topic?...` activation is parsed on the second-instance pipe (`TopicUri`), matched against the configured servers, and opens `TopicEditorDialog` prefilled (topic, title/priority/tags/actions as supported by the query) — never auto-subscribing. Batch opens start minimized, so a burst of links doesn't pop a window per message.
 
 ## Messaging (event bus)
 

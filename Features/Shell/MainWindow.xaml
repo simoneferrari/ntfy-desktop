@@ -128,7 +128,7 @@
                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="16,8,16,8"
-                Visibility="{Binding IsGloballyPaused, Converter={StaticResource BoolToVis}}">
+                Visibility="{Binding ShowBanner, Converter={StaticResource BoolToVis}}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -142,7 +142,7 @@
                                VerticalAlignment="Center"
                                Margin="0,0,10,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <ui:TextBlock FontTypography="BodyStrong" Text="Notifications are paused" />
+                    <ui:TextBlock FontTypography="BodyStrong" Text="{Binding BannerText}" />
                     <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                                   FontTypography="Caption"
                                   Text="Connections remain active and messages are still recorded — only toasts are suppressed." />
