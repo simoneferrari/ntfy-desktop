@@ -52,7 +52,13 @@ public partial class App : Application
     private const string ShowActivation = "ntfy-desktop://show-window";
 
     private IHost? _host;
-    private MainWindow? _window;
+    private volatile MainWindow? _window;
+    private int _releaseScheduled;
+    private bool _showInFlight;
+
+    // True while ShowMainWindowCore is on the stack: a minimize arriving then must not
+    // close the window out from under Show(); the show tail closes it instead.
+    internal bool IsShowingWindow => _showInFlight;
     private bool _startMinimized;
     private Mutex? _mutex;
     private TrayIconHost? _trayIcon;
@@ -65,9 +71,20 @@ public partial class App : Application
         ((App)Current)._host?.Services
             ?? throw new InvalidOperationException("Host not started yet.");
 
+    internal static void Trace(string message)
+    {
+        try
+        {
+            File.AppendAllText(Path.Combine(Path.GetTempPath(), "ntfy-trace.log"),
+                $"{DateTime.Now:HH:mm:ss.fff} [{Environment.CurrentManagedThreadId}] {message}\n");
+        }
+        catch { /* tracing is best-effort */ }
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Trace("startup in");
 
         _startMinimized = e.Args.Contains("--minimized", StringComparer.Ordinal);
 
@@ -138,34 +155,45 @@ public partial class App : Application
         builder.Services.AddNtfyDesktop();
 
         _host = builder.Build();
+        Trace("host built");
 
         _host.Services.UseMessaging();
 
         await _host.StartAsync();
+        Trace("host started");
 
         ApplicationThemeManager.ApplySystemTheme();
+        Trace("theme applied");
 
         // Pre-warm the feed VM so the SQLite backfill happens before the user
         // opens the window. By the time they click Show, Messages is populated.
         _ = _host.Services.GetRequiredService<FeedViewModel>();
+        Trace("feed prewarmed");
 
         _trayIcon = new(this);
+        Trace("tray built");
 
         // Tray reflects two independent axes — wire each.
         var conn = _host.Services.GetRequiredService<ConnectionManager>();
+        Trace("conn resolved");
         var gate = _host.Services.GetRequiredService<NotificationGate>();
+        Trace("gate resolved");
 
         var unread = _host.Services.GetRequiredService<UnreadTracker>();
+        Trace("unread resolved");
 
         _trayIcon.SetConnectionStatus(conn.GetConnectionStatus());
         _trayIcon.SetNotificationStatus(gate.GlobalStatus);
         _trayIcon.SetSnoozeUntil(gate.GlobalSnoozeUntil);
+        Trace("tray status primed");
         var focus = _host.Services.GetRequiredService<FocusAssistService>();
         _trayIcon.SetFocusAssist(focus.IsActive);
         _trayIcon.SetUnreadCount(unread.Total);
+        Trace("tray primed");
 
         // Bus subscriptions marshaled to the UI thread, so the tray updates directly.
         var bus = _host.Services.GetRequiredService<EventBus>();
+        Trace("bus resolved");
         bus.Subscribe<ConnectionStatusChanged>(this,
             _ => _trayIcon?.SetConnectionStatus(conn.GetConnectionStatus()), ThreadOption.UIThread);
         bus.Subscribe<NotificationsStatusChanged>(this, _ =>
@@ -192,8 +220,14 @@ public partial class App : Application
         DispatchActivation(url);
     }
 
+    // Never block the pipe thread on the UI thread: a busy UI would otherwise hold the
+    // pipe instance, so every later launch stalls and then drops its activation.
     private void OnActivationReceived(object? sender, string url) =>
-        Dispatcher.Invoke(() => DispatchActivation(url));
+        _ = Dispatcher.InvokeAsync(() =>
+        {
+            try { DispatchActivation(url); }
+            catch { /* dispatch is best-effort; the app stays usable */ }
+        });
 
     private void DispatchActivation(string url)
     {
@@ -399,6 +433,20 @@ public partial class App : Application
 
     private void ShowMainWindowCore(bool minimized)
     {
+        _showInFlight = true;
+        try
+        {
+            ShowMainWindowCoreCore(minimized);
+        }
+        finally
+        {
+            _showInFlight = false;
+        }
+    }
+
+    private void ShowMainWindowCoreCore(bool minimized)
+    {
+        Trace($"show-core in minimized={minimized}");
         if (_window == null)
         {
             _window = _host!.Services.GetRequiredService<MainWindow>();
@@ -407,6 +455,7 @@ public partial class App : Application
         }
 
         var window = _window;
+        Trace($"show-core window={window.GetHashCode()} visible={window.IsVisible} state={window.WindowState} loaded={window.IsLoaded}");
 
         if (minimized)
         {
@@ -426,22 +475,56 @@ public partial class App : Application
             return;
         }
 
-        if (!window.IsVisible)
+        // Creating the HWND at the final maximized size makes the first layout — and the
+        // UI Automation events that layout raises — run inside Show(), which crawls while
+        // a UIA client is attached. Start normal and re-maximize once Show has returned,
+        // so the window is up first.
+        var willShow = !window.IsVisible;
+        if (willShow && window.WindowState == WindowState.Maximized)
+            window.PrepareUnfocusedShow();
+
+        if (willShow)
             window.Show();
 
+        Trace($"show-core after-show visible={window.IsVisible} state={window.WindowState}");
+
+        // Show() costs minutes on a loaded box, so the user can minimize (which closes the
+        // window) or close it while Show() is still on the stack; the tail must not touch
+        // the stale instance.
+        if (!ReferenceEquals(_window, window) || !window.IsLoaded)
+        {
+            Trace("show-core window gone during show");
+            return;
+        }
+
+        // Minimized during the show: honor it and release instead of re-maximizing.
         if (window.WindowState == WindowState.Minimized)
+        {
+            Trace("show-core minimized during show");
+            window.Close();
+            return;
+        }
+
+        if (willShow)
             window.WindowState = window.RestoreWindowState;
 
         window.Activate();
-        window.Topmost = true;
-        window.Topmost = false;
+        // The topmost flip forces the window forward, but each toggle is a SetWindowPos;
+        // only pay it when activation did not stick.
+        if (!window.IsActive)
+        {
+            window.Topmost = true;
+            window.Topmost = false;
+        }
         window.Focus();
+        Trace($"show-core done visible={window.IsVisible} state={window.WindowState}");
     }
 
     // The window closes for real whenever it leaves the foreground (tray close or
     // minimize) so its visual tree can be collected; the next show rebuilds it.
     private void OnMainWindowClosed(object? sender, EventArgs e)
     {
+        Trace("closed");
         var window = sender as MainWindow;
         if (window != null) window.Closed -= OnMainWindowClosed;
         _window = null;
@@ -450,18 +533,31 @@ public partial class App : Application
         // The closed tree is unreachable now. Let the close stack unwind (`Closed` is
         // still on it), then collect eagerly — an idle tray app may not allocate enough
         // to trigger a GC for a long time — and hand the freed pages back to the OS.
-        _ = ReleaseWindowMemoryAsync();
+        // One release at a time: back-to-back closes would otherwise stack full GCs.
+        if (Interlocked.Exchange(ref _releaseScheduled, 1) == 0)
+            _ = ReleaseWindowMemoryAsync();
     }
 
-    private static async Task ReleaseWindowMemoryAsync()
+    private async Task ReleaseWindowMemoryAsync()
     {
-        await Task.Delay(1500).ConfigureAwait(false);
+        try
+        {
+            await Task.Delay(4000).ConfigureAwait(false);
 
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        GC.WaitForPendingFinalizers();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
-        using var self = Process.GetCurrentProcess();
-        SetProcessWorkingSetSize(self.Handle, -1, -1);
+            // A show may have rebuilt the window meanwhile; trimming then would page its
+            // fresh working set out under the user. The next close re-schedules.
+            if (_window is not null) return;
+
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            GC.WaitForPendingFinalizers();
+            GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
+            using var self = Process.GetCurrentProcess();
+            SetProcessWorkingSetSize(self.Handle, -1, -1);
+        }
+        finally
+        {
+            Volatile.Write(ref _releaseScheduled, 0);
+        }
     }
 
     [DllImport("kernel32.dll")]

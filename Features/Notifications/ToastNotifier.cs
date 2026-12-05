@@ -13,6 +13,21 @@ public class ToastNotifier(AppSettings settings)
     private const string APP_ID = "NtfyDesktop";
     private Windows.UI.Notifications.ToastNotifier? _notifier;
 
+    // Windows toast display is a synchronous shell call, and it is reached from the
+    // socket read loop through the event bus. A single background chain keeps toast
+    // order while a slow or wedged shell never stalls message reading.
+    private readonly object _queueLock = new();
+    private Task _queue = Task.CompletedTask;
+
+    private void Enqueue(Action show)
+    {
+        lock (_queueLock)
+        {
+            _queue = _queue.ContinueWith(_ => show(), CancellationToken.None,
+                TaskContinuationOptions.None, TaskScheduler.Default);
+        }
+    }
+
     // Registers the AUMID in the registry so Windows can attribute toasts to this app.
     // No Start Menu shortcut or COM server needed for display-only toasts.
     public void Register()
@@ -35,7 +50,10 @@ public class ToastNotifier(AppSettings settings)
         }
     }
 
-    public void Show(NtfyMessage message, Guid topicId, bool silent = false)
+    public void Show(NtfyMessage message, Guid topicId, bool silent = false) =>
+        Enqueue(() => ShowCore(message, topicId, silent));
+
+    private void ShowCore(NtfyMessage message, Guid topicId, bool silent)
     {
         if (_notifier == null) return;
 
@@ -80,7 +98,10 @@ public class ToastNotifier(AppSettings settings)
     /// (see <see cref="BackfillSummaryNotifier"/>), rather than one toast per missed message.
     /// Clicking it opens the single topic, or the combined feed when several topics are involved.
     /// </summary>
-    public void ShowBackfillSummary(int total, IReadOnlyList<(string Label, int Count)> topics, Guid clickTopicId)
+    public void ShowBackfillSummary(int total, IReadOnlyList<(string Label, int Count)> topics, Guid clickTopicId) =>
+        Enqueue(() => ShowBackfillSummaryCore(total, topics, clickTopicId));
+
+    private void ShowBackfillSummaryCore(int total, IReadOnlyList<(string Label, int Count)> topics, Guid clickTopicId)
     {
         if (_notifier == null || total <= 0) return;
 
@@ -141,7 +162,10 @@ public class ToastNotifier(AppSettings settings)
     public void ShowUpdateCheckFailed() =>
         ShowAppToast("Couldn't check for updates", "Please try again later.", launchUrl: null);
 
-    private void ShowAppToast(string title, string body, string? launchUrl)
+    private void ShowAppToast(string title, string body, string? launchUrl) =>
+        Enqueue(() => ShowAppToastCore(title, body, launchUrl));
+
+    private void ShowAppToastCore(string title, string body, string? launchUrl)
     {
         if (_notifier == null) return;
 

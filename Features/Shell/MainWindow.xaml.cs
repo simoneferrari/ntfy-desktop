@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Threading;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Shapes;
@@ -105,6 +106,7 @@ public partial class MainWindow
         EventBus eventBus,
         IServiceProvider services)
     {
+        App.Trace("ctor in");
         InitializeComponent();
 
         Title = App.NAME;
@@ -165,6 +167,7 @@ public partial class MainWindow
         // visual tree is released (App rebuilds it from placement on the next show).
         StateChanged += (_, _) =>
         {
+            App.Trace($"state={WindowState} visible={IsVisible} loaded={IsLoaded}");
             if (WindowState == WindowState.Minimized)
             {
                 // Deferred: Close() re-enters the state change on some WMs, and a
@@ -192,13 +195,26 @@ public partial class MainWindow
         RootNavigation.Navigated  += OnNavigationViewNavigated;
 
         SystemThemeWatcher.Watch(this);
+        App.Trace("ctor done");
     }
 
     private void OnFirstLoaded(object sender, RoutedEventArgs e)
     {
+        App.Trace("first-loaded in");
         Loaded -= OnFirstLoaded;
 
+        // Build straight away rather than posting at Background: Background sits below
+        // Render, and the render pass that follows a show (plus the UIA subtree events it
+        // raises) can keep the queue busy for minutes on a loaded machine — a posted build
+        // never runs and the window stays empty. The extra cost here is one turn.
+        BuildInitialUi();
+    }
+
+    private void BuildInitialUi()
+    {
+        App.Trace("initial-ui in");
         _allTopicsBadge = new IconBadge(AllTopicsIcon);
+        App.Trace("first-loaded badge");
 
         // "All topics" is a drop target for ungrouping: drag a topic onto it to pull
         // it out of its group. (It's a drop target only — never a drag source.)
@@ -207,9 +223,12 @@ public partial class MainWindow
         AllTopicsItem.Drop += (s, e1) => OnRailDrop((NavigationViewItem)s, e1);
 
         RebuildTopicItems();
+        App.Trace("first-loaded rail");
         // Navigating to FeedPage marks AllTopicsItem (TargetPageType=FeedPage) as active.
         RootNavigation.Navigate(typeof(FeedPage));
+        App.Trace("first-loaded navigated");
         RefreshBadges();
+        App.Trace("first-loaded badges");
     }
 
     // Rebuild rather than incrementally insert the one new item. WPF-UI's NavigationView
@@ -1171,6 +1190,10 @@ public partial class MainWindow
 
     private void ReleaseWhileMinimized()
     {
+        App.Trace($"release-while-minimized state={WindowState}");
+        // Show() may still be on the stack; closing now would tear the window down
+        // underneath it. The show tail closes it once Show() has returned.
+        if (((App)Application.Current).IsShowingWindow) return;
         if (WindowState == WindowState.Minimized) Close();
     }
 

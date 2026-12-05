@@ -516,16 +516,39 @@ public class HistoryRepository
     private SqliteConnection Open()
     {
         // SqliteConnectionStringBuilder (not string interpolation) so the path is escaped.
-        // Pooling stays on (default): the pool reuses the keyed sqlite3 handle, so the
-        // cipher's per-open PBKDF2 key derivation is paid once per physical connection, not
-        // on every Open() (the repo opens one per call).
         var conn = new SqliteConnection(new SqliteConnectionStringBuilder
         {
             DataSource = _dbPath,
         }.ToString());
         conn.Open();
-        ApplyKey(conn);
+
+        // `PRAGMA key` runs SQLCipher's PBKDF2 from scratch every time it is issued — it is
+        // NOT free on a pooled (already-keyed) handle, and the repo opens one connection per
+        // call, so startup paid that derivation dozens of times. Probe page 1 instead and key
+        // only a handle that is still locked, or a brand-new file (0 bytes: no page 1 to lose
+        // a key to, and it must be created encrypted).
+        var isNewFile = !File.Exists(_dbPath) || new FileInfo(_dbPath).Length == 0;
+        if (isNewFile || !IsKeyed(conn))
+            ApplyKey(conn);
         return conn;
+    }
+
+    // True when the connection can already read (its handle carries the key from the pool).
+    // An encrypted-but-unkeyed handle fails on this first page read with "file is not a
+    // database"; SQLCipher re-reads page 1 once a key is set afterwards.
+    private static bool IsKeyed(SqliteConnection conn)
+    {
+        try
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT 1 FROM sqlite_master LIMIT 1";
+            cmd.ExecuteScalar();
+            return true;
+        }
+        catch (SqliteException)
+        {
+            return false;
+        }
     }
 
     // Unlocks (and, on a brand-new file, encrypts) the connection with the history key.
