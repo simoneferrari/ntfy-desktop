@@ -14,6 +14,7 @@ using NtfyDesktop.Features.Settings;
 using NtfyDesktop.Features.Settings.Events;
 using NtfyDesktop.Features.Topics;
 using NtfyDesktop.Features.Topics.Events;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Feed;
 
@@ -47,12 +48,14 @@ public sealed partial class FeedViewModel : ObservableObject
     public ObservableCollection<HistoryMessage> Messages { get; } = [];
 
     public string Title =>
-        CurrentTopicId is null ? "All topics" : TopicName() ?? "Topic";
+        CurrentTopicId is null
+            ? Strings.Get("Main_AllTopics")
+            : TopicName() ?? Strings.Get("Feed_TopicFallback");
 
     public string Subtitle =>
         CurrentTopicId is null
-            ? "Messages from every subscribed topic."
-            : $"Messages from {TopicName() ?? "this topic"}.";
+            ? Strings.Get("Feed_SubtitleAll")
+            : Strings.Format("Feed_SubtitleTopic", TopicName() ?? Strings.Get("Feed_ThisTopic"));
 
     private string? TopicName() =>
         CurrentTopicId is { } id ? _settings.GetTopicById(id)?.EffectiveDisplayName : null;
@@ -67,6 +70,11 @@ public sealed partial class FeedViewModel : ObservableObject
         _settings = settings;
         _images = images;
         _actions = actions;
+        Strings.Current.LanguageChanged += (_, _) =>
+        {
+            OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(Subtitle));
+        };
 
         // All handlers run on the UI thread (the bus marshals), so they touch Messages
         // and observable state directly — no Dispatcher.Invoke here.

@@ -9,6 +9,7 @@ using NtfyDesktop.Features.History;
 using NtfyDesktop.Features.Rules.Ai;
 using NtfyDesktop.Features.Settings.Events;
 using NtfyDesktop.Features.Updates;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Settings;
 
@@ -68,6 +69,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private int _autoDownloadMaxFileMb = 5;
     [ObservableProperty] private int _attachmentCacheMaxMb = 100;
     [ObservableProperty] private bool _autoUpdateCheckEnabled = true;
+    [ObservableProperty] private AppLanguage _language = AppLanguage.System;
 
     // ===== Notification rules + AI authoring =====
     [ObservableProperty] private bool _rulesEnabled = true;
@@ -102,7 +104,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     // Carries the full SemVer including any pre-release suffix (e.g. 0.7.0-dev.1),
     // resolved once by AppVersion.
     public string CurrentVersion => AppVersion.Current;
-    public string CurrentVersionText => $"You're running version {CurrentVersion}.";
+    public string CurrentVersionText => Strings.Format("Update_RunningVersion", CurrentVersion);
+
+    // ===== Language (snapshot-tracked; applied on Save) =====
+    public IReadOnlyList<LanguageOption> LanguageOptions => Strings.Current.LanguageOptions;
 
     // ===== Update channel (immediate action, not part of the saved form) =====
     // Whether the channel selector is meaningful — only on a Velopack install (hidden
@@ -119,21 +124,25 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string TargetChannel =>
         InstalledChannel == UpdateChannels.Stable ? UpdateChannels.Dev : UpdateChannels.Stable;
 
-    public string SwitchButtonText => $"Switch to {TargetChannel} channel";
-    public string RevertButtonText => $"Stay on {InstalledChannel}";
+    public string SwitchButtonText => Strings.Format("Update_SwitchTo", ChannelDisplay(TargetChannel));
+    public string RevertButtonText => Strings.Format("Update_StayOn", ChannelDisplay(InstalledChannel));
 
     public string ChannelStatusText
     {
         get
         {
             if (IsChannelSwitchPending)
-                return $"Switching to the {SelectedChannel} channel — use the update banner to " +
-                       "apply it, or revert below.";
+                return Strings.Format("Update_SwitchingTo", ChannelDisplay(SelectedChannel));
             return InstalledChannel == UpdateChannels.Dev
-                ? "You're on the dev channel — new features land here first, but builds may be less stable."
-                : "You're on the stable channel. Switch to dev to get new features early (they may be less stable).";
+                ? Strings.Get("Update_OnDev")
+                : Strings.Get("Update_OnStable");
         }
     }
+
+    private static string ChannelDisplay(string channel) =>
+        channel == UpdateChannels.Dev
+            ? Strings.Get("Update_ChannelDev")
+            : Strings.Get("Update_ChannelStable");
 
     public SettingsViewModel(AppSettings settings, ConnectionManager connections,
         HistoryRepository history, UpdateService updates,
@@ -145,6 +154,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _updates = updates;
         _providers = providers;
         _modelCatalog = modelCatalog;
+        Strings.Current.LanguageChanged += OnLanguageChanged;
         Load();
     }
 
@@ -162,6 +172,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AutoDownloadMaxFileMb   = _settings.AutoDownloadMaxFileMb;
         AttachmentCacheMaxMb    = _settings.AttachmentCacheMaxMb;
         AutoUpdateCheckEnabled  = _settings.AutoUpdateCheckEnabled;
+        Language                = _settings.Language;
 
         // Notification rules + AI endpoint.
         RulesEnabled = _settings.RulesEnabled;
@@ -200,6 +211,16 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(ChannelStatusText));
         OnPropertyChanged(nameof(SwitchButtonText));
         OnPropertyChanged(nameof(RevertButtonText));
+    }
+
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(LanguageOptions));
+        OnPropertyChanged(nameof(CurrentVersionText));
+        RefreshChannel();
+        // Transient update-check feedback was rendered in the previous language. Clear it
+        // rather than leave a stale-language sentence next to the translated controls.
+        if (UpdateStatus.Length > 0) UpdateStatus = "";
     }
 
     public void ReloadServers()
@@ -302,11 +323,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     private Task SaveAsync()
     {
         var railChanged = _settings.ShowServerLabel != ShowServerLabel;
+        var languageChanged = _settings.Language != Language;
 
         _settings.GlobalMinPriority    = GlobalMinPriority;
         _settings.HistoryRetentionDays = HistoryRetentionDays;
         _settings.ActiveHoursEnabled   = ActiveHoursEnabled;
         _settings.ShowServerLabel      = ShowServerLabel;
+        _settings.Language             = Language;
         _settings.AutoDownloadAttachments = AutoDownloadAttachments;
         _settings.AutoDownloadMaxFileMb   = AutoDownloadMaxFileMb;
         _settings.AttachmentCacheMaxMb    = AttachmentCacheMaxMb;
@@ -326,6 +349,11 @@ public sealed partial class SettingsViewModel : ObservableObject
 
         _settings.Save();
         StartupManager.Apply(StartWithWindows);
+
+        // The preference is persisted before applying, so a crash/restart can't lose it.
+        // Apply raises LanguageChanged, which refreshes XAML bindings and code-built text.
+        if (languageChanged)
+            Strings.Current.Apply(Language);
 
         _snapshot = TakeSnapshot();
         IsDirty = false;
@@ -396,15 +424,15 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = "Checking…";
+        UpdateStatus = Strings.Get("Update_Checking");
         try
         {
             UpdateStatus = await _updates.CheckAsync() switch
             {
-                UpdateCheckResult.UpdateAvailable => $"Version {_updates.PendingVersion} is available — use the banner to install it.",
-                UpdateCheckResult.UpToDate        => "You're on the latest version.",
-                UpdateCheckResult.Failed          => "Couldn't check for updates. Please try again later.",
-                _                                 => "Automatic updates aren't available in this build.",
+                UpdateCheckResult.UpdateAvailable => Strings.Format("Update_Available", _updates.PendingVersion),
+                UpdateCheckResult.UpToDate        => Strings.Get("Update_UpToDate"),
+                UpdateCheckResult.Failed          => Strings.Get("Update_CheckFailed"),
+                _                                 => Strings.Get("Update_NotAvailable"),
             };
         }
         finally
@@ -422,13 +450,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         if (IsCheckingUpdate) return;
 
         IsCheckingUpdate = true;
-        UpdateStatus = "Checking…";
+        UpdateStatus = Strings.Get("Update_Checking");
         try
         {
             await _updates.SetChannelAsync(channel);
             UpdateStatus = _updates.IsUpdatePending
-                ? $"Version {_updates.PendingVersion} is available on the {channel} channel — use the banner to install it."
-                : $"You're on the latest {channel} version.";
+                ? Strings.Format("Update_AvailableOnChannel", _updates.PendingVersion, ChannelDisplay(channel))
+                : Strings.Format("Update_LatestOnChannel", ChannelDisplay(channel));
         }
         finally
         {
@@ -449,6 +477,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         AutoDownloadMaxFileMb,
         AttachmentCacheMaxMb,
         AutoUpdateCheckEnabled,
+        Language,
         RulesEnabled,
         AiProviderName,
         AiBaseUrl,
@@ -466,6 +495,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         int AutoDownloadMaxFileMb,
         int AttachmentCacheMaxMb,
         bool AutoUpdateCheckEnabled,
+        AppLanguage Language,
         bool RulesEnabled,
         string AiProviderName,
         string AiBaseUrl,
@@ -473,7 +503,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         public static readonly FormSnapshot Empty = new(
             Priority.Min, 0, false, false, string.Empty, string.Empty, true, false, 5, 100, true,
-            true, "Custom", string.Empty, string.Empty);
+            AppLanguage.System, true, "Custom", string.Empty, string.Empty);
     }
 }
 
@@ -483,4 +513,3 @@ public sealed record ServerRowVm(ServerConfig Server, bool IsDefault)
     public string Name => Server.DisplayLabel;
     public string Url => Server.Url;
 }
-

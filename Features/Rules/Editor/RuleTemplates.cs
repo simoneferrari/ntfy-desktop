@@ -1,5 +1,6 @@
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Rules.Model;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Editor;
 
@@ -35,7 +36,7 @@ public static class RuleTemplates
             When = { TitleMode = MatchMode.Contains, TitleRegex = "success" },
             EveryAmount = 24, EveryUnit = DurationUnit.Hours,
             GraceAmount = 1, GraceUnit = DurationUnit.Hours,
-            AbsencePriority = Priority.High, AbsenceTitle = "Heartbeat missed",
+            AbsencePriority = Priority.High, AbsenceTitle = Strings.Get("Rule_Template_HeartbeatAlertTitle"),
         },
         _ => new MatchRuleViewModel // "suppress-success"
         {

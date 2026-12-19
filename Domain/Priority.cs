@@ -1,3 +1,5 @@
+using NtfyDesktop.Localization;
+
 namespace NtfyDesktop.Domain;
 
 public enum Priority
@@ -15,11 +17,11 @@ public static class PriorityExtensions
     {
         public string Label => p switch
         {
-            Priority.Min => "Min",
-            Priority.Low => "Low",
-            Priority.Default => "Default",
-            Priority.High => "High",
-            Priority.Urgent => "Urgent",
+            Priority.Min => Strings.Get("Priority_Min"),
+            Priority.Low => Strings.Get("Priority_Low"),
+            Priority.Default => Strings.Get("Priority_Default"),
+            Priority.High => Strings.Get("Priority_High"),
+            Priority.Urgent => Strings.Get("Priority_Urgent"),
             _ => p.ToString()
         };
     }

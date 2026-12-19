@@ -6,9 +6,10 @@
       xmlns:converters="clr-namespace:NtfyDesktop.Features.Shell.Converters"
       xmlns:domain="clr-namespace:NtfyDesktop.Domain"
       xmlns:md="clr-namespace:NtfyDesktop.Features.Feed.Markdown"
+      xmlns:loc="clr-namespace:NtfyDesktop.Localization"
       Background="Transparent"
       ScrollViewer.CanContentScroll="False"
-      Title="Feed">
+      Title="{loc:Loc Feed_Title}">
 
     <Page.Resources>
         <converters:PriorityToBrushConverter x:Key="PriorityBrush" />
@@ -68,18 +69,18 @@
                               Text="{Binding Subtitle}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <ui:ToggleSwitch Content="Show suppressed"
+                <ui:ToggleSwitch Content="{loc:Loc Feed_ShowSuppressed}"
                                  IsChecked="{Binding ShowSuppressed, Mode=TwoWay}"
                                  Margin="0,0,12,0"
                                  VerticalAlignment="Center" />
                 <ui:Button Appearance="Secondary"
-                           Content="Reconnect"
+                           Content="{loc:Loc Common_Reconnect}"
                            Icon="{ui:SymbolIcon ArrowSync24}"
                            Margin="0,0,8,0"
                            Command="{Binding ReconnectCommand}"
                            Visibility="{Binding ShowReconnectButton, Converter={StaticResource BoolToVis}}" />
                 <ui:Button Appearance="Secondary"
-                           Content="Clear"
+                           Content="{loc:Loc Feed_Clear}"
                            Icon="{ui:SymbolIcon Delete24}"
                            Command="{Binding ClearCommand}" />
             </StackPanel>
@@ -91,13 +92,19 @@
                 <ColumnDefinition Width="180" />
             </Grid.ColumnDefinitions>
             <ui:TextBox Grid.Column="0"
-                        PlaceholderText="Search title, body, tags"
+                        PlaceholderText="{loc:Loc Feed_SearchPlaceholder}"
                         Icon="{ui:SymbolIcon Search24}"
                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" />
             <ComboBox Grid.Column="1"
                       Margin="12,0,0,0"
                       ItemsSource="{Binding Source={StaticResource Priorities}}"
-                      SelectedItem="{Binding MinPriority}" />
+                      SelectedItem="{Binding MinPriority}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{loc:LocalizedEnum}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
         </Grid>
 
         <Grid Margin="32,0,0,0">
@@ -115,13 +122,13 @@
                 Margin="0,12,0,4"
                               FontTypography="Subtitle"
                               HorizontalAlignment="Center"
-                              Text="No notifications" />
+                              Text="{loc:Loc Feed_EmptyTitle}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
                               HorizontalAlignment="Center"
                               TextAlignment="Center"
                               TextWrapping="Wrap"
-                              Text="Nothing here yet. Messages arrive in real time once topics start sending." />
+                              Text="{loc:Loc Feed_EmptyDesc}" />
             </StackPanel>
 
             <ListBox ItemsSource="{Binding Messages}"
@@ -266,7 +273,7 @@
                                             BorderThickness="0"
                                             Cursor="Hand"
                                             Focusable="False"
-                                            ToolTip="Open image"
+                                            ToolTip="{loc:Loc Feed_OpenImage}"
                                             Visibility="{Binding HasImageAttachment, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}">
@@ -291,7 +298,7 @@
                                             HorizontalAlignment="Left"
                                             Cursor="Hand"
                                             Focusable="False"
-                                            ToolTip="Open attachment"
+                                            ToolTip="{loc:Loc Feed_OpenAttachment}"
                                             Visibility="{Binding HasFileAttachment, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}">
@@ -367,7 +374,7 @@
                                          MouseBinding from firing twice by being a Button. -->
                                     <Button Style="{StaticResource MessageRowButton}"
                                             Margin="8,0,0,0"
-                                            ToolTip="Open link"
+                                            ToolTip="{loc:Loc Feed_OpenLink}"
                                             Visibility="{Binding HasClick, Converter={StaticResource BoolToVis}}"
                                             Command="{Binding DataContext.OpenClickCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}">
@@ -377,7 +384,7 @@
                                          brightens on hover via the button's own template. -->
                                     <Button Style="{StaticResource MessageRowButton}"
                                             Margin="8,0,0,0"
-                                            ToolTip="Delete this message"
+                                            ToolTip="{loc:Loc Feed_DeleteMessage}"
                                             Command="{Binding DataContext.DeleteMessageCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                             CommandParameter="{Binding}">
                                         <ui:SymbolIcon Symbol="Dismiss24" FontSize="14" />

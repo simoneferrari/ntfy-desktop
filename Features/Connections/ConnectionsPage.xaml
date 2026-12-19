@@ -2,9 +2,10 @@
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:loc="clr-namespace:NtfyDesktop.Localization"
       Background="Transparent"
       ScrollViewer.CanContentScroll="False"
-      Title="Connections">
+      Title="{loc:Loc Connections_Title}">
 
     <Page.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
@@ -18,25 +19,25 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
-                <ui:TextBlock FontTypography="TitleLarge" Text="Connections" />
+                <ui:TextBlock FontTypography="TitleLarge" Text="{loc:Loc Connections_Title}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
-                              Text="Live connection status for each subscribed topic." />
+                              Text="{loc:Loc Connections_Subtitle}" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:Button Appearance="Secondary"
-                           Content="Reset catch-up (dev)"
+                           Content="{loc:Loc Connections_ResetCatchUpDev}"
                            Icon="{ui:SymbolIcon ArrowReset24}"
                            Margin="0,0,8,0"
                            Visibility="{Binding ShowDevTools, Converter={StaticResource BoolToVis}}"
                            Command="{Binding DevResetCatchUpCommand}" />
                 <ui:Button Appearance="Secondary"
-                           Content="Disconnect all"
+                           Content="{loc:Loc Connections_DisconnectAll}"
                            Icon="{ui:SymbolIcon PlugDisconnected24}"
                            Margin="0,0,8,0"
                            Command="{Binding DisconnectAllCommand}" />
                 <ui:Button Appearance="Secondary"
-                           Content="Reconnect all"
+                           Content="{loc:Loc Connections_ReconnectAll}"
                            Icon="{ui:SymbolIcon ArrowSync24}"
                            Command="{Binding ReconnectAllCommand}" />
             </StackPanel>
@@ -56,13 +57,13 @@
                 <ui:TextBlock Margin="0,12,0,4"
                               FontTypography="Subtitle"
                               HorizontalAlignment="Center"
-                              Text="No topics configured" />
+                              Text="{loc:Loc Connections_EmptyTitle}" />
                 <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               FontTypography="Body"
                               HorizontalAlignment="Center"
                               TextAlignment="Center"
                               TextWrapping="Wrap"
-                              Text="Use the ‘Add topic’ entry in the sidebar to start receiving notifications." />
+                              Text="{loc:Loc Connections_EmptyDesc}" />
             </StackPanel>
 
             <ScrollViewer VerticalScrollBarVisibility="Auto"
@@ -110,7 +111,7 @@
                                     <ui:Button Grid.Column="2"
                                                Appearance="Secondary"
                                                Icon="{ui:SymbolIcon ArrowSync24}"
-                                               Content="Reconnect"
+                                               Content="{loc:Loc Common_Reconnect}"
                                                VerticalAlignment="Center"
                                                Command="{Binding DataContext.ReconnectCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                                                CommandParameter="{Binding TopicId}" />

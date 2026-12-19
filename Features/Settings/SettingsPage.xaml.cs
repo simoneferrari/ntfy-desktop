@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NtfyDesktop.Features.Rules.Ai;
 using NtfyDesktop.Features.Settings.Dialogs;
 using NtfyDesktop.Features.Updates;
+using NtfyDesktop.Localization;
 using Button = Wpf.Ui.Controls.Button;
 using MessageBox = System.Windows.MessageBox;
 
@@ -37,6 +38,9 @@ public partial class SettingsPage : Page
         _vm.AiApiKey = AiKeyBox.Password;
     }
 
+    private static void ShowUnexpectedError(Exception ex) =>
+        MessageBox.Show(Strings.Format("Error_Unexpected", ex.Message));
+
     private void OnManagePacksClicked(object sender, RoutedEventArgs e)
     {
         try
@@ -47,7 +51,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -59,7 +63,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -70,21 +74,22 @@ public partial class SettingsPage : Page
     private async void OnSwitchChannelClicked(object sender, RoutedEventArgs e)
     {
         var target = _vm.TargetChannel;
+        var targetName = target == UpdateChannels.Dev
+            ? Strings.Get("Update_ChannelDev")
+            : Strings.Get("Update_ChannelStable");
 
         // Opting into dev warns about stability; going to stable warns it may move you
         // to an earlier (downgrade) build, since the latest stable can trail the dev build.
         var content = target == UpdateChannels.Dev
-            ? "Dev builds get new features early but can be less stable. You'll get the latest " +
-              "dev build the next time you update.\n\nSwitch to the dev channel?"
-            : "The stable channel may be an earlier version than your current dev build, so the " +
-              "next update can move you to an older but more stable release.\n\nSwitch to the stable channel?";
+            ? Strings.Get("Dialog_SwitchChannel_DevContent")
+            : Strings.Get("Dialog_SwitchChannel_StableContent");
 
         var dialog = new Wpf.Ui.Controls.MessageBox
         {
-            Title = $"Switch to {target} channel",
+            Title = Strings.Format("Dialog_SwitchChannel_Title", targetName),
             Content = content,
-            PrimaryButtonText = $"Switch to {target}",
-            CloseButtonText = "Cancel",
+            PrimaryButtonText = Strings.Format("Dialog_SwitchChannel_Primary", targetName),
+            CloseButtonText = Strings.Get("Common_Cancel"),
         };
 
         if (await dialog.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
@@ -95,7 +100,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -109,7 +114,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -125,7 +130,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -140,7 +145,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 
@@ -154,9 +159,9 @@ public partial class SettingsPage : Page
         {
             var info = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = "You must keep at least one server.",
-                CloseButtonText = "OK",
+                Title = Strings.Get("Dialog_RemoveServer_Title"),
+                Content = Strings.Get("Dialog_RemoveServer_LastOne"),
+                CloseButtonText = Strings.Get("Common_OK"),
             };
             await info.ShowDialogAsync();
             return;
@@ -171,12 +176,11 @@ public partial class SettingsPage : Page
             // Three-way: keep history, delete history, or cancel.
             var dialog = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = $"Remove “{server.DisplayLabel}” and its {topicCount} topic(s)?\n\n" +
-                          "Keep their message history (still browsable under “All topics”), or delete it too?",
-                PrimaryButtonText = "Keep history",
-                SecondaryButtonText = "Delete history",
-                CloseButtonText = "Cancel",
+                Title = Strings.Get("Dialog_RemoveServer_Title"),
+                Content = Strings.Format("Dialog_RemoveServer_WithTopics", server.DisplayLabel, topicCount),
+                PrimaryButtonText = Strings.Get("Dialog_KeepHistory"),
+                SecondaryButtonText = Strings.Get("Dialog_DeleteHistory"),
+                CloseButtonText = Strings.Get("Common_Cancel"),
             };
 
             var result = await dialog.ShowDialogAsync();
@@ -192,10 +196,10 @@ public partial class SettingsPage : Page
             // No topics → no history to worry about.
             var confirm = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Remove server",
-                Content = $"Remove “{server.DisplayLabel}”?",
-                PrimaryButtonText = "Remove",
-                CloseButtonText = "Cancel",
+                Title = Strings.Get("Dialog_RemoveServer_Title"),
+                Content = Strings.Format("Dialog_RemoveServer_Confirm", server.DisplayLabel),
+                PrimaryButtonText = Strings.Get("Common_Remove"),
+                CloseButtonText = Strings.Get("Common_Cancel"),
             };
             if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) return;
             deleteHistory = false;
@@ -207,7 +211,7 @@ public partial class SettingsPage : Page
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Unexpected error: " + ex.Message);
+            ShowUnexpectedError(ex);
         }
     }
 }

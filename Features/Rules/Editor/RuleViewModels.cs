@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Rules.Ai;
 using NtfyDesktop.Features.Rules.Model;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Editor;
 
@@ -20,7 +21,7 @@ public abstract partial class RuleViewModel : ObservableObject
 
 public sealed partial class MatchRuleViewModel : RuleViewModel
 {
-    public override string Kind => "Match";
+    public override string Kind => Strings.Get("Rule_Kind_Match");
     public MatcherViewModel When { get; init; } = new();
     [ObservableProperty] private bool _suppressToast = true;
     [ObservableProperty] private string _tagValue = "";
@@ -44,12 +45,12 @@ public sealed partial class MatchRuleViewModel : RuleViewModel
     {
         if (!When.TryValidate(out error)) return false;
         if (!SuppressToast && string.IsNullOrWhiteSpace(TagValue))
-        { error = "A match rule must suppress the toast or add a tag."; return false; }
+        { error = Strings.Get("Rule_Validate_MatchAction"); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [ToModelSafe()], [], [])).FirstOrDefault() ?? "Match rule";
+        PackSummarizer.Summarize(new RulePack("", [ToModelSafe()], [], [])).FirstOrDefault() ?? Strings.Get("Rule_Fallback_Match");
 
     private MatchRule ToModelSafe() => new(When.ToModel(),
         SuppressToast ? [new RuleAction(RuleActionKind.SuppressToast)] : []) { Id = Id, Enabled = Enabled };
@@ -63,7 +64,7 @@ public enum KeyIdType { Number, Word, Anything }
 
 public sealed partial class CorrelateRuleViewModel : RuleViewModel
 {
-    public override string Kind => "Correlate";
+    public override string Kind => Strings.Get("Rule_Kind_Correlate");
     public MatcherViewModel Open { get; init; } = new();
     public MatcherViewModel Close { get; init; } = new();
     [ObservableProperty] private KeyField _keyFrom = KeyField.Body;
@@ -122,14 +123,14 @@ public sealed partial class CorrelateRuleViewModel : RuleViewModel
         if (!Open.TryValidate(out error) || !Close.TryValidate(out error)) return false;
         var rx = EffectiveKeyRegex();
         if (string.IsNullOrWhiteSpace(rx))
-        { error = "A correlate rule needs a correlation key (set the id text or a regex)."; return false; }
+        { error = Strings.Get("Rule_Validate_KeyMissing"); return false; }
         try { _ = new System.Text.RegularExpressions.Regex(rx); }
-        catch (Exception ex) { error = $"Key regex is invalid: {ex.Message}"; return false; }
+        catch (Exception ex) { error = Strings.Format("Rule_Validate_KeyRegex", ex.Message); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [], [ToModel()], [])).FirstOrDefault() ?? "Correlate rule";
+        PackSummarizer.Summarize(new RulePack("", [], [ToModel()], [])).FirstOrDefault() ?? Strings.Get("Rule_Fallback_Correlate");
 }
 
 /// <summary>Unit for the expect-rule duration pickers — keeps "every"/"grace" valid by
@@ -138,7 +139,7 @@ public enum DurationUnit { Minutes, Hours, Days }
 
 public sealed partial class ExpectRuleViewModel : RuleViewModel
 {
-    public override string Kind => "Expect";
+    public override string Kind => Strings.Get("Rule_Kind_Expect");
     public MatcherViewModel When { get; init; } = new();
     [ObservableProperty] private int _everyAmount = 24;
     [ObservableProperty] private DurationUnit _everyUnit = DurationUnit.Hours;
@@ -180,14 +181,14 @@ public sealed partial class ExpectRuleViewModel : RuleViewModel
     public override bool TryValidate(out string error)
     {
         if (!When.TryValidate(out error)) return false;
-        if (EveryAmount <= 0) { error = "‘Every’ must be greater than zero."; return false; }
-        if (GraceAmount < 0) { error = "‘Grace’ can’t be negative."; return false; }
-        if (string.IsNullOrWhiteSpace(AbsenceTitle)) { error = "An expect rule needs an absence-alert title."; return false; }
+        if (EveryAmount <= 0) { error = Strings.Get("Rule_Validate_Every"); return false; }
+        if (GraceAmount < 0) { error = Strings.Get("Rule_Validate_Grace"); return false; }
+        if (string.IsNullOrWhiteSpace(AbsenceTitle)) { error = Strings.Get("Rule_Validate_AbsenceTitle"); return false; }
         error = ""; return true;
     }
 
     public override string Summary =>
-        PackSummarizer.Summarize(new RulePack("", [], [], [ToModel()])).FirstOrDefault() ?? "Expect rule";
+        PackSummarizer.Summarize(new RulePack("", [], [], [ToModel()])).FirstOrDefault() ?? Strings.Get("Rule_Fallback_Expect");
 
     private static TimeSpan ToSpan(int amount, DurationUnit unit) => unit switch
     {

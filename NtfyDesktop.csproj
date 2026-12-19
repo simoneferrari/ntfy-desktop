@@ -83,6 +83,11 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Domain\Emojis\emoji.json" />
+    <!-- File names deliberately avoid culture suffixes (.en/.zh-CN): MSBuild would otherwise
+         compile them into satellite assemblies according to the process culture. Both tables
+         are embedded in the main assembly under explicit logical names instead. -->
+    <EmbeddedResource Include="Localization\Strings.english.json" LogicalName="NtfyDesktop.Localization.Strings.en-US.json" />
+    <EmbeddedResource Include="Localization\Strings.simplified-chinese.json" LogicalName="NtfyDesktop.Localization.Strings.zh-CN.json" />
   </ItemGroup>
 
   <ItemGroup>

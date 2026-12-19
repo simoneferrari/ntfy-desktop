@@ -16,6 +16,7 @@ using NtfyDesktop.Features.Shell;
 using NtfyDesktop.Features.Unread;
 using NtfyDesktop.Features.Unread.Events;
 using NtfyDesktop.Features.Updates;
+using NtfyDesktop.Localization;
 using Wpf.Ui.Appearance;
 using FeedViewModel = NtfyDesktop.Features.Feed.FeedViewModel;
 
@@ -124,6 +125,12 @@ public partial class App : Application
         builder.Services.AddNtfyDesktop();
 
         _host = builder.Build();
+
+        // Apply the saved UI language before any window, page, tray menu or toast text is
+        // created. AppSettings.Load() above has already deserialised the preference; older
+        // settings files without it default to System (follow the Windows display language).
+        var startupSettings = _host.Services.GetRequiredService<AppSettings>();
+        Strings.Current.Apply(startupSettings.Language);
 
         _host.Services.UseMessaging();
 

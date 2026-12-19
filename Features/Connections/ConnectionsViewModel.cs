@@ -7,6 +7,7 @@ using NtfyDesktop.Features.History;
 using NtfyDesktop.Features.Settings;
 using NtfyDesktop.Features.Settings.Events;
 using NtfyDesktop.Features.Topics.Events;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Connections;
 
@@ -49,6 +50,7 @@ public sealed partial class ConnectionsViewModel : ObservableObject
         bus.Subscribe<TopicDeleted>(this, _ => Refresh(), ThreadOption.UIThread);
         bus.Subscribe<ServerDisplayChanged>(this, _ => Refresh(), ThreadOption.UIThread);
         bus.Subscribe<ServerDeleted>(this, _ => Refresh(), ThreadOption.UIThread);
+        Strings.Current.LanguageChanged += (_, _) => Refresh();
 
         Refresh();
     }

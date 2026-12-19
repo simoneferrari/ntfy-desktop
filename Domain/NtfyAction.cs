@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Domain;
 
@@ -85,10 +86,10 @@ public sealed record NtfyAction
         get
         {
             if (IsSupported) return null;
-            if (IsBroadcast) return "Broadcast actions are Android-only.";
-            if (IsView || IsHttp) return "This action has no valid http(s) URL.";
-            if (IsCopy) return "This action has nothing to copy.";
-            return "This action type isn't supported.";
+            if (IsBroadcast) return Strings.Get("Action_Disabled_Broadcast");
+            if (IsView || IsHttp) return Strings.Get("Action_Disabled_NoUrl");
+            if (IsCopy) return Strings.Get("Action_Disabled_NothingToCopy");
+            return Strings.Get("Action_Disabled_Unsupported");
         }
     }
 }

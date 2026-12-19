@@ -6,6 +6,7 @@ using NtfyDesktop.Core.Messaging;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Settings.Events;
 using NtfyDesktop.Features.Topics;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Settings;
 
@@ -238,6 +239,10 @@ public class AppSettings
     /// <summary>Show each topic's server as a subtitle in the rail (only meaningful
     /// with more than one server). Replaces the old by-server grouping.</summary>
     public bool ShowServerLabel { get; set; } = true;
+
+    /// <summary>UI language preference. Defaults to following the Windows display language;
+    /// existing settings files without this field deserialize as <see cref="AppLanguage.System"/>.</summary>
+    public AppLanguage Language { get; set; } = AppLanguage.System;
 
     /// <summary>Periodically check GitHub Releases for a newer version and surface it
     /// via the in-app banner and a Windows notification. Updates are only downloaded

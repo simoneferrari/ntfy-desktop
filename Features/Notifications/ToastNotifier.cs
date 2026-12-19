@@ -4,6 +4,7 @@ using Windows.UI.Notifications;
 using Microsoft.Win32;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Shell;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Notifications;
 
@@ -123,18 +124,18 @@ public class ToastNotifier
     public void ShowUpdateAvailable(string version)
     {
         var body = string.IsNullOrEmpty(version)
-            ? "A new version is ready. Open ntfy Desktop to install it."
-            : $"Version {version} is ready. Open ntfy Desktop to install it.";
-        ShowAppToast("Update available", body, $"{ProtocolRegistration.SCHEME}://update");
+            ? Strings.Get("Toast_UpdateAvailable_BodyGeneric")
+            : Strings.Format("Toast_UpdateAvailable_BodyVersion", version);
+        ShowAppToast(Strings.Get("Toast_UpdateAvailable_Title"), body, $"{ProtocolRegistration.SCHEME}://update");
     }
 
     /// <summary>Feedback for a manual check that found nothing newer.</summary>
     public void ShowUpToDate() =>
-        ShowAppToast("You're up to date", "ntfy Desktop is running the latest version.", launchUrl: null);
+        ShowAppToast(Strings.Get("Toast_UpToDate_Title"), Strings.Get("Toast_UpToDate_Body"), launchUrl: null);
 
     /// <summary>Feedback for a manual check that couldn't reach GitHub.</summary>
     public void ShowUpdateCheckFailed() =>
-        ShowAppToast("Couldn't check for updates", "Please try again later.", launchUrl: null);
+        ShowAppToast(Strings.Get("Toast_UpdateCheckFailed_Title"), Strings.Get("Toast_UpdateCheckFailed_Body"), launchUrl: null);
 
     private void ShowAppToast(string title, string body, string? launchUrl)
     {
@@ -166,15 +167,15 @@ public class ToastNotifier
 
     private static (string Title, string Body) FormatSummary(int total, IReadOnlyList<(string Label, int Count)> topics)
     {
-        var title = $"{total} {(total == 1 ? "message" : "messages")} while you were away";
+        var title = Strings.Format(total == 1 ? "Toast_Summary_Single" : "Toast_Summary_Multiple", total);
 
         if (topics.Count == 1)
-            return (title, $"in {topics[0].Label}");
+            return (title, Strings.Format("Toast_Summary_FromTopic", topics[0].Label));
 
         const int max = 4;
         var body = string.Join(", ", topics.Take(max).Select(t => $"{t.Label} ({t.Count})"));
         if (topics.Count > max)
-            body += $", +{topics.Count - max} more";
+            body += Strings.Format("Toast_Summary_More", topics.Count - max);
 
         return (title, body);
     }
@@ -248,7 +249,7 @@ public class ToastNotifier
                 ? $"{ProtocolRegistration.SCHEME}://view?url={Uri.EscapeDataString(action.Url!)}"
                 : $"{ProtocolRegistration.SCHEME}://action?msg={Uri.EscapeDataString(messageId)}&i={i}";
 
-            var label = string.IsNullOrWhiteSpace(action.Label) ? "Open" : action.Label;
+            var label = string.IsNullOrWhiteSpace(action.Label) ? Strings.Get("Toast_Open") : action.Label;
 
             buttons.Add(
                 $"""<action content="{EscapeXml(label)}" activationType="protocol" arguments="{EscapeXml(arguments)}" />""");
@@ -259,10 +260,10 @@ public class ToastNotifier
 
     private static string FormatAttribution(string topic, Priority priority) => priority switch
     {
-        Priority.Urgent => $"🔴 Urgent · {topic}",
-        Priority.High   => $"🟠 High · {topic}",
-        Priority.Low    => $"🔵 Low · {topic}",
-        Priority.Min    => $"⚪ Min · {topic}",
+        Priority.Urgent => Strings.Format("Toast_Attribution_Urgent", topic),
+        Priority.High   => Strings.Format("Toast_Attribution_High", topic),
+        Priority.Low    => Strings.Format("Toast_Attribution_Low", topic),
+        Priority.Min    => Strings.Format("Toast_Attribution_Min", topic),
         _               => topic, // Default: no prefix
     };
 

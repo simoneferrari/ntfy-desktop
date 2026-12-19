@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using NtfyDesktop.Domain;
 using NtfyDesktop.Features.Settings;
+using NtfyDesktop.Localization;
 using Wpf.Ui.Controls;
 
 namespace NtfyDesktop.Features.Topics.Dialogs;
@@ -18,7 +19,7 @@ public partial class TopicEditorDialog : FluentWindow
         InitializeComponent();
         _vm = TopicEditorViewModel.FromTopic(existing, servers, defaultServerId, groups);
         DataContext = _vm;
-        Title = existing is null ? "Add topic" : "Edit topic";
+        Title = Strings.Get(existing is null ? "Topic_AddTitle" : "Topic_EditTitle");
 
         StartBox.Text = _vm.ActiveHoursStart.ToString("HH:mm", CultureInfo.InvariantCulture);
         EndBox.Text   = _vm.ActiveHoursEnd.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -34,14 +35,14 @@ public partial class TopicEditorDialog : FluentWindow
     {
         if (string.IsNullOrWhiteSpace(_vm.Name))
         {
-            System.Windows.MessageBox.Show(this, "Topic name is required.", "Validation",
+            System.Windows.MessageBox.Show(this, Strings.Get("Topic_NameRequired"), Strings.Get("Validation_Title"),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }
 
         if (_vm.SelectedServer is null)
         {
-            System.Windows.MessageBox.Show(this, "Select a server for this topic.", "Validation",
+            System.Windows.MessageBox.Show(this, Strings.Get("Topic_ServerRequired"), Strings.Get("Validation_Title"),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }

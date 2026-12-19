@@ -1,4 +1,5 @@
 using NtfyDesktop.Features.Rules.Model;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Ai;
 
@@ -21,18 +22,18 @@ public sealed class PackDraftService(IChatClient client)
         }
         catch (Exception ex)
         {
-            return Fail($"The AI request failed: {ex.Message}");
+            return Fail(Strings.Format("Ai_Fail_Request", ex.Message));
         }
 
         var json = JsonExtraction.ExtractObject(raw);
-        if (json is null) return Fail("The model didn't return any JSON. Try again or refine your intent.");
+        if (json is null) return Fail(Strings.Get("Ai_Fail_NoJson"));
 
         RulePack pack;
         try { pack = PackParser.Parse(json); }
-        catch (Exception ex) { return Fail($"The drafted pack wasn't valid JSON: {ex.Message}"); }
+        catch (Exception ex) { return Fail(Strings.Format("Ai_Fail_InvalidPack", ex.Message)); }
 
         if (pack.MatchRules.Count == 0 && pack.CorrelateRules.Count == 0 && pack.ExpectRules.Count == 0)
-            return Fail("The model didn't produce any usable rules. Try adding more samples or an intent.");
+            return Fail(Strings.Get("Ai_Fail_NoRules"));
 
         return new DraftResult(true, pack, json, PackSummarizer.Summarize(pack), null);
     }

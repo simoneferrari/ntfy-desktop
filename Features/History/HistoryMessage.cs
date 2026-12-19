@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using NtfyDesktop.Domain;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.History;
 
@@ -57,7 +58,9 @@ public partial class HistoryMessage : ObservableObject
     {
         get
         {
-            var name = string.IsNullOrWhiteSpace(Attachment?.Name) ? "attachment" : Attachment!.Name!;
+            var name = string.IsNullOrWhiteSpace(Attachment?.Name)
+                ? Strings.Get("History_AttachmentFallback")
+                : Attachment!.Name!;
             return Attachment?.Size is { } size && size > 0 ? $"{name} · {FormatSize(size)}" : name;
         }
     }

@@ -1,4 +1,5 @@
 using System.Windows;
+using NtfyDesktop.Localization;
 using Wpf.Ui.Controls;
 
 namespace NtfyDesktop.Features.Settings.Dialogs;
@@ -15,7 +16,7 @@ public partial class ServerEditorDialog : FluentWindow
         InitializeComponent();
         _vm = ServerEditorViewModel.FromServer(existing);
         DataContext = _vm;
-        Title = existing is null ? "Add server" : "Edit server";
+        Title = Strings.Get(existing is null ? "Server_AddTitle" : "Server_EditTitle");
 
         // PasswordBox.Password isn't bindable; pump both secret fields in manually.
         _suspendSecretSync = true;
@@ -46,7 +47,7 @@ public partial class ServerEditorDialog : FluentWindow
     {
         if (_vm.HasUrlError)
         {
-            System.Windows.MessageBox.Show(this, _vm.UrlError, "Validation",
+            System.Windows.MessageBox.Show(this, _vm.UrlError, Strings.Get("Validation_Title"),
                 System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
             return;
         }

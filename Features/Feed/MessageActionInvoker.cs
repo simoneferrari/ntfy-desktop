@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Text;
 using System.Windows;
 using NtfyDesktop.Domain;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Feed;
 
@@ -52,10 +53,10 @@ public sealed class MessageActionInvoker
         // do anything. Only proceed on explicit confirmation.
         var confirm = new Wpf.Ui.Controls.MessageBox
         {
-            Title = "Run action?",
-            Content = $"This will send a request:\n\n{action.EffectiveMethod} {action.Url}\n\nProceed?",
-            PrimaryButtonText = "Send",
-            CloseButtonText = "Cancel",
+            Title = Strings.Get("Action_RunTitle"),
+            Content = Strings.Format("Action_RunContent", action.EffectiveMethod, action.Url),
+            PrimaryButtonText = Strings.Get("Action_Send"),
+            CloseButtonText = Strings.Get("Common_Cancel"),
         };
 
         if (await confirm.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary)
@@ -81,9 +82,9 @@ public sealed class MessageActionInvoker
         {
             var error = new Wpf.Ui.Controls.MessageBox
             {
-                Title = "Action failed",
-                Content = $"The request could not be sent:\n\n{ex.Message}",
-                CloseButtonText = "OK",
+                Title = Strings.Get("Action_FailedTitle"),
+                Content = Strings.Format("Action_FailedContent", ex.Message),
+                CloseButtonText = Strings.Get("Common_OK"),
             };
             await error.ShowDialogAsync();
         }

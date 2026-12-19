@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NtfyDesktop.Features.History;
 using NtfyDesktop.Features.Settings;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Ai;
 
@@ -72,7 +73,7 @@ public sealed partial class DraftRulesViewModel(
     public void Initialize(Guid? topicId)
     {
         Topics.Clear();
-        Topics.Add(new TopicChoice(null, "All topics"));
+        Topics.Add(new TopicChoice(null, Strings.Get("Main_AllTopics")));
         foreach (var t in settings.Topics)
             Topics.Add(new TopicChoice(t.Id, t.EffectiveDisplayName));
 
@@ -133,7 +134,7 @@ public sealed partial class DraftRulesViewModel(
         var samples = GatherSamples();
         if (samples.Count == 0)
         {
-            ErrorText = "Select at least one sample message (or paste some).";
+            ErrorText = Strings.Get("Ai_Error_NoSamples");
             return;
         }
 
@@ -145,7 +146,7 @@ public sealed partial class DraftRulesViewModel(
             var result = await draft.DraftAsync(samples, Intent, model, CancellationToken.None);
             if (!result.Ok)
             {
-                ErrorText = result.Error ?? "Couldn't draft a pack.";
+                ErrorText = result.Error ?? Strings.Get("Ai_Error_DraftFallback");
                 return; // stay on the input step
             }
 
@@ -196,7 +197,7 @@ public sealed partial class DraftRulesViewModel(
     {
         if (string.IsNullOrWhiteSpace(DraftJson))
         {
-            ErrorText = "Nothing to save — generate a pack first.";
+            ErrorText = Strings.Get("Ai_Error_NothingToSave");
             return false;
         }
 
@@ -204,7 +205,7 @@ public sealed partial class DraftRulesViewModel(
         try { name = new RulePackName(PackParser.Parse(DraftJson).Name); }
         catch (Exception ex)
         {
-            ErrorText = $"The pack JSON isn't valid: {ex.Message}";
+            ErrorText = Strings.Format("Ai_Error_InvalidJson", ex.Message);
             return false;
         }
 

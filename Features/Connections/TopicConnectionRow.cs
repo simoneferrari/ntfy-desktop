@@ -1,4 +1,5 @@
 using System.Windows.Media;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Connections;
 
@@ -46,10 +47,10 @@ public sealed class TopicConnectionRow
 
     public string StatusText => ConnectionStatus switch
     {
-        TopicConnectionStatus.Connected    => "Connected",
-        TopicConnectionStatus.Connecting   => "Connecting…",
-        TopicConnectionStatus.Disconnected => "Disconnected",
-        _ => "—",
+        TopicConnectionStatus.Connected    => Strings.Get("Status_Connected"),
+        TopicConnectionStatus.Connecting   => Strings.Get("Status_Connecting"),
+        TopicConnectionStatus.Disconnected => Strings.Get("Status_Disconnected"),
+        _ => Strings.Get("Status_Dash"),
     };
 
     public Brush StatusBrush => ConnectionStatus switch

@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Ai;
 
@@ -17,8 +18,8 @@ public sealed class OpenAiChatClient(Func<(string BaseUrl, string Model, string 
     {
         var (baseUrl, cfgModel, apiKey) = config();
         var useModel = string.IsNullOrWhiteSpace(model) ? cfgModel : model;
-        if (string.IsNullOrWhiteSpace(baseUrl)) throw new InvalidOperationException("No AI endpoint configured.");
-        if (string.IsNullOrWhiteSpace(useModel)) throw new InvalidOperationException("No model selected.");
+        if (string.IsNullOrWhiteSpace(baseUrl)) throw new InvalidOperationException(Strings.Get("Ai_NoEndpoint"));
+        if (string.IsNullOrWhiteSpace(useModel)) throw new InvalidOperationException(Strings.Get("Ai_NoModel"));
 
         using var req = new HttpRequestMessage(HttpMethod.Post, baseUrl.TrimEnd('/') + "/chat/completions")
         {

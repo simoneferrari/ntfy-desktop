@@ -7,6 +7,7 @@ using NtfyDesktop.Features.Notifications;
 using NtfyDesktop.Features.Notifications.Events;
 using NtfyDesktop.Features.Updates;
 using NtfyDesktop.Features.Updates.Events;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Shell;
 
@@ -30,7 +31,9 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowPauseButton))]
     private bool _isGloballyPaused;
 
-    public string PauseButtonLabel => IsGloballyPaused ? "Resume notifications" : "Pause notifications";
+    public string PauseButtonLabel => IsGloballyPaused
+        ? Strings.Get("Main_ResumeNotifications")
+        : Strings.Get("Main_PauseNotifications");
 
     // When paused, the banner takes over as the resume entry point — the
     // title-bar button is hidden to avoid two redundant controls.
@@ -61,14 +64,18 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private int _downloadProgress;
 
     public string UpdateBannerText =>
-        UpdateVersion.Length > 0 ? $"Version {UpdateVersion} is available" : "An update is available";
+        UpdateVersion.Length > 0
+            ? Strings.Format("Main_UpdateAvailable", UpdateVersion)
+            : Strings.Get("Main_UpdateAvailableGeneric");
 
     // While downloading, show live progress; otherwise the standing explanation.
     public string UpdateBannerSubtext => IsApplyingUpdate
-        ? $"Downloading… {DownloadProgress}%"
-        : "The update downloads in the background, then the app restarts to finish.";
+        ? Strings.Format("Main_UpdateDownloading", DownloadProgress)
+        : Strings.Get("Main_UpdateBannerDetail");
 
-    public string UpdateButtonLabel => IsApplyingUpdate ? "Updating…" : "Restart & update";
+    public string UpdateButtonLabel => IsApplyingUpdate
+        ? Strings.Get("Main_Updating")
+        : Strings.Get("Main_RestartUpdate");
 
     public bool CanApplyUpdate => !IsApplyingUpdate;
 
@@ -78,6 +85,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         _connections = connections;
         _gate = gate;
         _updates = updates;
+        Strings.Current.LanguageChanged += OnLanguageChanged;
 
         // Aggregate displays — re-read on the coarse events (handlers run on the UI thread).
         bus.Subscribe<ConnectionStatusChanged>(this, _ => Refresh(), ThreadOption.UIThread);
@@ -108,6 +116,15 @@ public sealed partial class MainWindowViewModel : ObservableObject
         else                        _gate.PauseAll();
     }
 
+    private void OnLanguageChanged(object? sender, EventArgs e)
+    {
+        OnPropertyChanged(nameof(PauseButtonLabel));
+        OnPropertyChanged(nameof(UpdateBannerText));
+        OnPropertyChanged(nameof(UpdateBannerSubtext));
+        OnPropertyChanged(nameof(UpdateButtonLabel));
+        Refresh();
+    }
+
     // Download the pending update and restart into it. The process exits inside
     // DownloadAndApplyAsync on success; on failure we drop the busy state so the
     // user can retry (and the next daily check will surface it again anyway).
@@ -136,10 +153,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         ConnectionStatus = _connections.GetConnectionStatus();
         ConnectionStatusText = ConnectionStatus switch
         {
-            ConnectionStatus.Connected    => "Connected",
-            ConnectionStatus.Degraded     => "Reconnecting…",
-            ConnectionStatus.Disconnected => "Disconnected",
-            _                             => "—",
+            ConnectionStatus.Connected    => Strings.Get("Status_Connected"),
+            ConnectionStatus.Degraded     => Strings.Get("Status_Reconnecting"),
+            ConnectionStatus.Disconnected => Strings.Get("Status_Disconnected"),
+            _                             => Strings.Get("Status_Dash"),
         };
         IsGloballyPaused = _gate.IsGloballyPaused;
     }

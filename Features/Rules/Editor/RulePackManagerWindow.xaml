@@ -3,7 +3,9 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:editor="clr-namespace:NtfyDesktop.Features.Rules.Editor"
-                 Title="Manage rule packs"
+                 xmlns:conv="clr-namespace:NtfyDesktop.Features.Shell.Converters"
+                 xmlns:loc="clr-namespace:NtfyDesktop.Localization"
+                 Title="{loc:Loc Rules_Title}"
                  Width="1180"
                  Height="720"
                  MinWidth="960"
@@ -17,6 +19,7 @@
     <ui:FluentWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <editor:NullToVisibilityConverter x:Key="NullToVis" />
+        <conv:RuleCountConverter x:Key="RuleCount" />
 
         <!-- Reusable matcher editor: topic dropdown + per-field match mode + 'pick from message' -->
         <DataTemplate x:Key="MatcherTemplate" DataType="{x:Type editor:MatcherViewModel}">
@@ -28,19 +31,25 @@
                         <ColumnDefinition Width="150" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <ui:TextBlock FontTypography="Caption" Text="Topic" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Topic}" />
                         <ComboBox ItemsSource="{Binding DataContext.TopicOptions, RelativeSource={RelativeSource AncestorType={x:Type ui:FluentWindow}}}"
                                   DisplayMemberPath="Label" SelectedValuePath="Name"
                                   SelectedValue="{Binding Topic, Mode=TwoWay}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <ui:TextBlock FontTypography="Caption" Text="Min priority" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_MinPriority}" />
                         <ComboBox ItemsSource="{x:Static editor:MatcherViewModel.PriorityChoices}"
-                                  SelectedItem="{Binding MinPriority, Mode=TwoWay}" />
+                                  SelectedItem="{Binding MinPriority, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{loc:LocalizedEnum}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                 </Grid>
 
-                <ui:TextBlock FontTypography="Caption" Text="Title" />
+                <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Title}" />
                 <Grid Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="110" />
@@ -50,13 +59,19 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ComboBox Grid.Column="0" ItemsSource="{x:Static editor:MatcherViewModel.MatchModes}"
-                              SelectedItem="{Binding TitleMode, Mode=TwoWay}" />
+                              SelectedItem="{Binding TitleMode, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{loc:LocalizedEnum}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                     <ui:TextBox Grid.Column="2" Text="{Binding TitleRegex, UpdateSourceTrigger=PropertyChanged}" />
-                    <ui:Button Grid.Column="4" Content="Pick…" Tag="Title" Click="OnPickSample"
-                               ToolTip="Fill from a sample message" />
+                    <ui:Button Grid.Column="4" Content="{loc:Loc Rule_Pick}" Tag="Title" Click="OnPickSample"
+                               ToolTip="{loc:Loc Rule_PickTooltip}" />
                 </Grid>
 
-                <ui:TextBlock FontTypography="Caption" Text="Body" />
+                <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Body}" />
                 <Grid Margin="0,0,0,6">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="110" />
@@ -66,13 +81,19 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <ComboBox Grid.Column="0" ItemsSource="{x:Static editor:MatcherViewModel.MatchModes}"
-                              SelectedItem="{Binding BodyMode, Mode=TwoWay}" />
+                              SelectedItem="{Binding BodyMode, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{loc:LocalizedEnum}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                     <ui:TextBox Grid.Column="2" Text="{Binding BodyRegex, UpdateSourceTrigger=PropertyChanged}" />
-                    <ui:Button Grid.Column="4" Content="Pick…" Tag="Body" Click="OnPickSample"
-                               ToolTip="Fill from a sample message" />
+                    <ui:Button Grid.Column="4" Content="{loc:Loc Rule_Pick}" Tag="Body" Click="OnPickSample"
+                               ToolTip="{loc:Loc Rule_PickTooltip}" />
                 </Grid>
 
-                <ui:TextBlock FontTypography="Caption" Text="Tag" />
+                <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Tag}" />
                 <ui:TextBox Text="{Binding Tag, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
         </DataTemplate>
@@ -80,12 +101,12 @@
         <!-- Match rule form -->
         <DataTemplate DataType="{x:Type editor:MatchRuleViewModel}">
             <StackPanel>
-                <ui:TextBlock FontTypography="Subtitle" Text="When a message matches" Margin="0,0,0,4" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Match_When}" Margin="0,0,0,4" />
                 <ContentControl Content="{Binding When}" ContentTemplate="{StaticResource MatcherTemplate}" />
-                <ui:TextBlock FontTypography="Subtitle" Text="Do" Margin="0,12,0,4" />
-                <CheckBox Content="Suppress toast (and hide from feed)" IsChecked="{Binding SuppressToast}" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Do}" Margin="0,12,0,4" />
+                <CheckBox Content="{loc:Loc Rule_SuppressToast}" IsChecked="{Binding SuppressToast}" />
                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                    <ui:TextBlock VerticalAlignment="Center" Text="Add tag" />
+                    <ui:TextBlock VerticalAlignment="Center" Text="{loc:Loc Rule_AddTag}" />
                     <ui:TextBox Width="160" Margin="8,0,0,0" Text="{Binding TagValue, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
             </StackPanel>
@@ -94,24 +115,36 @@
         <!-- Correlate rule form -->
         <DataTemplate DataType="{x:Type editor:CorrelateRuleViewModel}">
             <StackPanel>
-                <ui:TextBlock FontTypography="Subtitle" Text="Open (problem) matches" Margin="0,0,0,4" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Correlate_Open}" Margin="0,0,0,4" />
                 <ContentControl Content="{Binding Open}" ContentTemplate="{StaticResource MatcherTemplate}" />
-                <ui:TextBlock FontTypography="Subtitle" Text="Close (resolved) matches" Margin="0,12,0,4" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Correlate_Close}" Margin="0,12,0,4" />
                 <ContentControl Content="{Binding Close}" ContentTemplate="{StaticResource MatcherTemplate}" />
-                <ui:TextBlock FontTypography="Subtitle" Text="Correlation key" Margin="0,12,0,2" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Correlate_Key}" Margin="0,12,0,2" />
                 <ui:TextBlock FontTypography="Caption" Margin="0,0,0,6"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               TextWrapping="Wrap"
-                              Text="The shared id that ties a problem to its resolution (e.g. an event id present in both)." />
+                              Text="{loc:Loc Rule_Correlate_KeyHint}" />
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                    <ui:TextBlock VerticalAlignment="Center" Text="Find it in the" />
+                    <ui:TextBlock VerticalAlignment="Center" Text="{loc:Loc Rule_Correlate_FindIn}" />
                     <ComboBox Width="90" Margin="8,0,0,0"
                               ItemsSource="{x:Static editor:CorrelateRuleViewModel.KeyFields}"
-                              SelectedItem="{Binding KeyFrom, Mode=TwoWay}" />
-                    <ui:TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Text="using" />
+                              SelectedItem="{Binding KeyFrom, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{loc:LocalizedEnum}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ui:TextBlock VerticalAlignment="Center" Margin="12,0,0,0" Text="{loc:Loc Rule_Correlate_Using}" />
                     <ComboBox Width="100" Margin="8,0,0,0"
                               ItemsSource="{x:Static editor:CorrelateRuleViewModel.KeyModes}"
-                              SelectedItem="{Binding KeyMode, Mode=TwoWay}" />
+                              SelectedItem="{Binding KeyMode, Mode=TwoWay}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{loc:LocalizedEnum}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </StackPanel>
 
                 <!-- Simple (guided) key -->
@@ -122,19 +155,25 @@
                         <ColumnDefinition Width="150" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <ui:TextBlock FontTypography="Caption" Text="Text just before the id (optional)" />
-                        <ui:TextBox PlaceholderText="e.g. Event ID:" Text="{Binding KeyLabel, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Correlate_KeyLabel}" />
+                        <ui:TextBox PlaceholderText="{loc:Loc Rule_Correlate_KeyPlaceholder}" Text="{Binding KeyLabel, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <ui:TextBlock FontTypography="Caption" Text="The id is a" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Correlate_IdIs}" />
                         <ComboBox ItemsSource="{x:Static editor:CorrelateRuleViewModel.KeyIdTypes}"
-                                  SelectedItem="{Binding KeyIdType, Mode=TwoWay}" />
+                                  SelectedItem="{Binding KeyIdType, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{loc:LocalizedEnum}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                 </Grid>
 
                 <!-- Raw regex key -->
                 <StackPanel Visibility="{Binding IsRegexKey, Converter={StaticResource BoolToVis}}">
-                    <ui:TextBlock FontTypography="Caption" Text="Key regex — capture (?&lt;key&gt;…) the shared id" />
+                    <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Correlate_KeyRegex}" />
                     <ui:TextBox Text="{Binding KeyRegex, UpdateSourceTrigger=PropertyChanged}" />
                 </StackPanel>
             </StackPanel>
@@ -143,7 +182,7 @@
         <!-- Expect rule form -->
         <DataTemplate DataType="{x:Type editor:ExpectRuleViewModel}">
             <StackPanel>
-                <ui:TextBlock FontTypography="Subtitle" Text="Expect a message matching" Margin="0,0,0,4" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Expect_When}" Margin="0,0,0,4" />
                 <ContentControl Content="{Binding When}" ContentTemplate="{StaticResource MatcherTemplate}" />
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
@@ -152,29 +191,41 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <ui:TextBlock FontTypography="Caption" Text="At least every" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Expect_AtLeastEvery}" />
                         <StackPanel Orientation="Horizontal">
                             <ui:NumberBox Width="130" MinWidth="130" Minimum="1" ClearButtonEnabled="False"
                                           SpinButtonPlacementMode="Inline"
                                           Value="{Binding EveryAmount, Mode=TwoWay}" />
                             <ComboBox Width="110" Margin="8,0,0,0"
                                       ItemsSource="{x:Static editor:ExpectRuleViewModel.DurationUnits}"
-                                      SelectedItem="{Binding EveryUnit, Mode=TwoWay}" />
+                                      SelectedItem="{Binding EveryUnit, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{loc:LocalizedEnum}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </StackPanel>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <ui:TextBlock FontTypography="Caption" Text="Grace" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Expect_Grace}" />
                         <StackPanel Orientation="Horizontal">
                             <ui:NumberBox Width="130" MinWidth="130" Minimum="0" ClearButtonEnabled="False"
                                           SpinButtonPlacementMode="Inline"
                                           Value="{Binding GraceAmount, Mode=TwoWay}" />
                             <ComboBox Width="110" Margin="8,0,0,0"
                                       ItemsSource="{x:Static editor:ExpectRuleViewModel.DurationUnits}"
-                                      SelectedItem="{Binding GraceUnit, Mode=TwoWay}" />
+                                      SelectedItem="{Binding GraceUnit, Mode=TwoWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{loc:LocalizedEnum}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
                         </StackPanel>
                     </StackPanel>
                 </Grid>
-                <ui:TextBlock FontTypography="Subtitle" Text="On absence — alert" Margin="0,12,0,4" />
+                <ui:TextBlock FontTypography="Subtitle" Text="{loc:Loc Rule_Expect_OnAbsence}" Margin="0,12,0,4" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="140" />
@@ -182,18 +233,24 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <ui:TextBlock FontTypography="Caption" Text="Priority" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Priority}" />
                         <ComboBox ItemsSource="{x:Static editor:RuleViewModel.AlertPriorities}"
-                                  SelectedItem="{Binding AbsencePriority, Mode=TwoWay}" />
+                                  SelectedItem="{Binding AbsencePriority, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{loc:LocalizedEnum}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <ui:TextBlock FontTypography="Caption" Text="Title" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_Title}" />
                         <ui:TextBox Text="{Binding AbsenceTitle, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </Grid>
-                <ui:TextBlock FontTypography="Caption" Text="Message (optional)" Margin="0,4,0,0" />
+                <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_MessageOptional}" Margin="0,4,0,0" />
                 <ui:TextBox Text="{Binding AbsenceMessage, UpdateSourceTrigger=PropertyChanged}" />
-                <CheckBox Content="Notify on recovery" Margin="0,12,0,4" IsChecked="{Binding HasRecovery}" />
+                <CheckBox Content="{loc:Loc Rule_NotifyRecovery}" Margin="0,12,0,4" IsChecked="{Binding HasRecovery}" />
                 <Grid Visibility="{Binding HasRecovery, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="140" />
@@ -201,12 +258,18 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <ui:TextBlock FontTypography="Caption" Text="Recovery priority" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_RecoveryPriority}" />
                         <ComboBox ItemsSource="{x:Static editor:RuleViewModel.AlertPriorities}"
-                                  SelectedItem="{Binding RecoveryPriority, Mode=TwoWay}" />
+                                  SelectedItem="{Binding RecoveryPriority, Mode=TwoWay}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{loc:LocalizedEnum}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <ui:TextBlock FontTypography="Caption" Text="Recovery title" />
+                        <ui:TextBlock FontTypography="Caption" Text="{loc:Loc Rule_RecoveryTitle}" />
                         <ui:TextBox Text="{Binding RecoveryTitle, UpdateSourceTrigger=PropertyChanged}" />
                     </StackPanel>
                 </Grid>
@@ -215,13 +278,13 @@
 
         <!-- Add-rule menu (templates + blanks) -->
         <ContextMenu x:Key="AddRuleMenu">
-            <MenuItem Header="Suppress noisy successes" Tag="template:suppress-success" Click="OnAddRuleMenu" />
-            <MenuItem Header="Pair problem ↔ resolved" Tag="template:pair-problem-resolved" Click="OnAddRuleMenu" />
-            <MenuItem Header="Heartbeat (alert if it stops)" Tag="template:heartbeat" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Template_Suppress}" Tag="template:suppress-success" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Template_Pair}" Tag="template:pair-problem-resolved" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Template_Heartbeat}" Tag="template:heartbeat" Click="OnAddRuleMenu" />
             <Separator />
-            <MenuItem Header="Blank match rule" Tag="blank:Match" Click="OnAddRuleMenu" />
-            <MenuItem Header="Blank correlate rule" Tag="blank:Correlate" Click="OnAddRuleMenu" />
-            <MenuItem Header="Blank expect rule" Tag="blank:Expect" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Blank_Match}" Tag="blank:Match" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Blank_Correlate}" Tag="blank:Correlate" Click="OnAddRuleMenu" />
+            <MenuItem Header="{loc:Loc Rule_Blank_Expect}" Tag="blank:Expect" Click="OnAddRuleMenu" />
         </ContextMenu>
     </ui:FluentWindow.Resources>
 
@@ -233,7 +296,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Manage rule packs" />
+        <ui:TitleBar Grid.Row="0" Title="{loc:Loc Rules_Title}" />
 
         <Grid Grid.Row="1" Margin="16,8,16,0">
             <Grid.ColumnDefinitions>
@@ -244,11 +307,11 @@
 
             <!-- LEFT: pack list -->
             <DockPanel Grid.Column="0">
-                <ui:TextBlock DockPanel.Dock="Top" FontTypography="Subtitle" Text="Packs" Margin="0,0,0,6" />
+                <ui:TextBlock DockPanel.Dock="Top" FontTypography="Subtitle" Text="{loc:Loc Rules_Packs}" Margin="0,0,0,6" />
                 <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                    <ui:Button Content="New" Click="OnNewBlank" />
-                    <ui:Button Content="Draft with AI…" Margin="6,0,0,0" Icon="{ui:SymbolIcon Sparkle24}" Click="OnNewWithAi" />
-                    <ui:Button Content="Delete" Margin="6,0,0,0" Appearance="Secondary" Click="OnDeletePack" />
+                    <ui:Button Content="{loc:Loc Rules_New}" Click="OnNewBlank" />
+                    <ui:Button Content="{loc:Loc Rules_DraftWithAI}" Margin="6,0,0,0" Icon="{ui:SymbolIcon Sparkle24}" Click="OnNewWithAi" />
+                    <ui:Button Content="{loc:Loc Common_Delete}" Margin="6,0,0,0" Appearance="Secondary" Click="OnDeletePack" />
                 </StackPanel>
                 <Border BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1" CornerRadius="4">
                     <ListBox ItemsSource="{Binding Packs}" SelectedItem="{Binding SelectedPack, Mode=TwoWay}"
@@ -261,7 +324,7 @@
                                         <ui:TextBlock Text="{Binding Name}" />
                                         <ui:TextBlock FontTypography="Caption"
                                                       Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                                                      Text="{Binding Rules.Count, StringFormat='{}{0} rule(s)'}" />
+                                                      Text="{Binding Rules.Count, Converter={StaticResource RuleCount}}" />
                                     </StackPanel>
                                 </StackPanel>
                             </DataTemplate>
@@ -275,7 +338,7 @@
                 <ui:TextBlock VerticalAlignment="Center" HorizontalAlignment="Center"
                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                               Visibility="{Binding SelectedPack, Converter={StaticResource NullToVis}, ConverterParameter=Invert}"
-                              Text="Select a pack on the left, or create one." />
+                              Text="{loc:Loc Rules_SelectPackHint}" />
 
                 <Grid Visibility="{Binding SelectedPack, Converter={StaticResource NullToVis}}">
                     <Grid.RowDefinitions>
@@ -289,18 +352,18 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <ui:TextBox Grid.Column="0" PlaceholderText="Pack name"
+                        <ui:TextBox Grid.Column="0" PlaceholderText="{loc:Loc Rules_PackNamePlaceholder}"
                                     Text="{Binding SelectedPack.Name, UpdateSourceTrigger=PropertyChanged}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
-                            <ui:TextBlock VerticalAlignment="Center" Text="Enabled" Margin="0,0,8,0" />
+                            <ui:TextBlock VerticalAlignment="Center" Text="{loc:Loc Rules_Enabled}" Margin="0,0,8,0" />
                             <ui:ToggleSwitch IsChecked="{Binding SelectedPack.Enabled, Mode=TwoWay}" />
                         </StackPanel>
                     </Grid>
 
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
-                        <ui:TextBlock VerticalAlignment="Center" FontTypography="Subtitle" Text="Rules" />
-                        <ui:Button Content="Add rule ▾" Margin="12,0,0,0" Click="OnAddRuleClicked" />
-                        <ui:Button Content="Delete rule" Margin="6,0,0,0" Appearance="Secondary" Click="OnDeleteRule" />
+                        <ui:TextBlock VerticalAlignment="Center" FontTypography="Subtitle" Text="{loc:Loc Rules_Rules}" />
+                        <ui:Button Content="{loc:Loc Rules_AddRule}" Margin="12,0,0,0" Click="OnAddRuleClicked" />
+                        <ui:Button Content="{loc:Loc Rules_DeleteRule}" Margin="6,0,0,0" Appearance="Secondary" Click="OnDeleteRule" />
                     </StackPanel>
 
                     <Grid Grid.Row="2">
@@ -353,18 +416,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ui:TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Test against" />
+                <ui:TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{loc:Loc Rules_TestAgainst}" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
                     <ComboBox Width="160" ItemsSource="{Binding Topics}" DisplayMemberPath="Name"
                               SelectedItem="{Binding SelectedScopeTopic, Mode=TwoWay}" />
                     <ui:TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Text="·" />
                     <ComboBox Width="110" Margin="8,0,0,0" ItemsSource="{Binding ScopeChoices}" DisplayMemberPath="Label"
                               SelectedItem="{Binding SelectedScope, Mode=TwoWay}" />
-                    <ui:TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Text="messages" />
+                    <ui:TextBlock VerticalAlignment="Center" Margin="8,0,0,0" Text="{loc:Loc Rules_Messages}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Content="Preview…" Icon="{ui:SymbolIcon Eye24}" Click="OnPreview" />
-                    <ui:Button Content="Apply to history" Margin="8,0,0,0" Appearance="Secondary" Click="OnApply" />
+                    <ui:Button Content="{loc:Loc Rules_Preview}" Icon="{ui:SymbolIcon Eye24}" Click="OnPreview" />
+                    <ui:Button Content="{loc:Loc Rules_ApplyToHistory}" Margin="8,0,0,0" Appearance="Secondary" Click="OnApply" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -380,11 +443,11 @@
                               Text="{Binding StatusText}" />
             </StackPanel>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <ui:Button Content="Apply" Margin="0,0,8,0" Click="OnApplyChanges"
-                           ToolTip="Save changes and keep this window open" />
-                <ui:Button Content="Cancel" Margin="0,0,8,0" Click="OnCancel" />
-                <ui:Button Content="Save" Appearance="Primary" Click="OnSave"
-                           ToolTip="Save changes and close" />
+                <ui:Button Content="{loc:Loc Common_Apply}" Margin="0,0,8,0" Click="OnApplyChanges"
+                           ToolTip="{loc:Loc Rules_ApplyTooltip}" />
+                <ui:Button Content="{loc:Loc Common_Cancel}" Margin="0,0,8,0" Click="OnCancel" />
+                <ui:Button Content="{loc:Loc Common_Save}" Appearance="Primary" Click="OnSave"
+                           ToolTip="{loc:Loc Rules_SaveTooltip}" />
             </StackPanel>
         </Grid>
     </Grid>

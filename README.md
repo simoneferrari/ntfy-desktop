@@ -66,6 +66,7 @@ A Windows desktop client for [ntfy](https://ntfy.sh) — subscribe to topics acr
 **Application**
 - System tray with colour-coded connection status and unread count
 - Fluent UI (WPF-UI) that follows the system light/dark theme
+- Interface language: follows the Windows display language by default, with English and Simplified Chinese (简体中文) selectable in Settings
 - Single-instance; runs in the background when closed
 - Custom data directory via `--data-path`
 

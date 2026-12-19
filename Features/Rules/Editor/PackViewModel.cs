@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using NtfyDesktop.Features.Rules.Model;
+using NtfyDesktop.Localization;
 
 namespace NtfyDesktop.Features.Rules.Editor;
 
 public sealed partial class PackViewModel : ObservableObject
 {
-    [ObservableProperty] private string _name = "New pack";
+    [ObservableProperty] private string _name = Strings.Get("Rules_NewPack");
     [ObservableProperty] private bool _enabled = true;
     public ObservableCollection<RuleViewModel> Rules { get; } = [];
 
@@ -32,9 +33,9 @@ public sealed partial class PackViewModel : ObservableObject
 
     public bool TryValidate(out string error)
     {
-        if (string.IsNullOrWhiteSpace(Name)) { error = "The pack needs a name."; return false; }
+        if (string.IsNullOrWhiteSpace(Name)) { error = Strings.Get("Rule_Validate_PackName"); return false; }
         foreach (var r in Rules)
-            if (!r.TryValidate(out error)) { error = $"{r.Kind} rule: {error}"; return false; }
+            if (!r.TryValidate(out error)) { error = Strings.Format("Rule_Validate_RulePrefix", r.Kind, error); return false; }
         error = ""; return true;
     }
 }
